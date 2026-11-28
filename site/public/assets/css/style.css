@@ -196,21 +196,10 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     font-size: clamp(3.2rem, 8vw, 6.25rem);
     line-height: .95;
     letter-spacing: -0.035em;
-    color: var(--a4n-leaf);              /* gradyanı desteklemeyen tarayıcılar için düz renk */
+    color: var(--a4n-leaf);              /* logodaki açık yeşil; koyu zeminde AA kontrast */
     margin: 0 0 1.25rem;
 }
-/* Başlıkta soldan sağa ince renk geçişi: logodaki açık yeşilden daha açık,
-   taze bir yeşile. Yazı rengi yerine arka plan boyanır ve harflerle kırpılır
-   (background-clip: text). İki renk de koyu zeminde rahat okunur. */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .hero-content h1 {
-        background: linear-gradient(100deg, #8CC63F 0%, #B5E07A 55%, #D9F0B5 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        padding-bottom: .06em;           /* "g, y" gibi harflerin alt kısmı kesilmesin */
-    }
-}
+
 .hero-subtitle {
     font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
     font-weight: 600;
