@@ -43,7 +43,7 @@ $social   = config('social', []);
             <div class="col-lg-5">
                 <!-- Interreg kuralı: logo koyu zeminde beyaz kutu içinde -->
                 <div class="footer-logo-box">
-                    <img src="<?= e(asset('img/logo-programme-all4nature.jpg')) ?>"
+                    <img src="<?= e(asset('img/logo-programme-all4nature.png')) ?>"
                          alt="Interreg NEXT Black Sea Basin, Co-funded by the European Union | All4Nature"
                          width="1094" height="236" loading="lazy">
                 </div>

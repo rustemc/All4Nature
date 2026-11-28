@@ -117,3 +117,13 @@
 
 2026-11-28 — Kod GitHub'da özel depo rustemc/all4nature'da; her onaylanan
   aşama kaydedilir. config.php ve kaynaklar/ depoya girmez
+
+2026-11-28 — Tasarım yenilendi (Rüstem "yavan" buldu): ana sayfanın merkezinde
+  gerçek kıyı çizgili Karadeniz haritası ve beş merkez iğnesi; iç sayfalarda
+  orman yeşili başlık bandı. Harita verisi Natural Earth (kamu malı), dosya
+  olarak sitede duruyor, dış servis yok — projenin konusu Karadeniz havzası
+2026-11-28 — Logo JPEG'in beyaz zemini kaldırılıp saydam PNG yapıldı; logonun
+  kendisi değişmedi. Header her zaman açık renkli; tarayıcının zorla karanlık
+  modu kapatıldı (color-scheme: only light) — Interreg: logo açık zeminde durur
+2026-11-28 — Merkezlere enlem/boylam alanları eklendi (harita için); var olan
+  veritabanları için database/updates/2026-11-28-center-map.sql

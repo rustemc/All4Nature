@@ -32,7 +32,11 @@ return [
 
     // --- Ana sayfa ---
     'home.intro'         => 'All4Nature brings together six organisations from five countries (Türkiye, Bulgaria, Georgia, Moldova and Romania) to protect natural heritage and prevent biodiversity loss in key ecosystem areas of the Black Sea Basin. Five nature protection centers, including one newly established center, work together as part of the "Save Nature" network under a joint interactive training program. The centers offer interactive, hands-on environmental education for children and young people, and engage local communities through awareness campaigns, clean-up activities, field trips and a joint international camp. By connecting nature centers and fostering cross-border cooperation, the project seeks to inspire and empower the next generation to become stewards of their natural environment.',
-    'home.cta_centers'   => 'Explore the nature centers',
+    'home.lead'          => 'All4Nature brings together six organisations from five countries (Türkiye, Bulgaria, Georgia, Moldova and Romania) to protect natural heritage and prevent biodiversity loss in key ecosystem areas of the Black Sea Basin.',
+    'home.intro_rest'    => 'Five nature protection centers, including one newly established center, work together as part of the "Save Nature" network under a joint interactive training program. The centers offer interactive, hands-on environmental education for children and young people, and engage local communities through awareness campaigns, clean-up activities, field trips and a joint international camp. By connecting nature centers and fostering cross-border cooperation, the project seeks to inspire and empower the next generation to become stewards of their natural environment.',
+    'home.map_caption'   => 'The five nature centers of the Save Nature network. Select a center to learn more.',
+    'home.map_sea'       => 'Black Sea',
+    'home.cta_centers'   => 'Find a nature center',
     'home.cta_about'     => 'About the project',
     'home.facts_label'   => 'Project facts',
     'home.fact_id'       => 'Project ID',

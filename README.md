@@ -69,6 +69,14 @@ Tarayıcıda **http://all4nature.test** adresine git.
 
 ---
 
+## Veritabanı güncellemeleri
+Veritabanını daha önce kurduysan, `site/database/updates/` klasörüne yeni bir
+dosya eklendiğinde onu **bir kez** çalıştırman gerekir (Laragon Terminal'de):
+```
+cd /d C:\laragon\www\all4nature
+mysql -u root all4nature < database\updates\2026-11-28-center-map.sql
+```
+
 ## Klasörler (kısa)
 | Klasör | Ne var |
 |---|---|

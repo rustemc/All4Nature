@@ -20,6 +20,8 @@ CREATE TABLE centers (
   partner_name           VARCHAR(255) NOT NULL,            -- merkezi işleten ortak
   address                VARCHAR(255) NULL,
   maps_query             VARCHAR(255) NOT NULL,            -- Google Maps arama metni
+  latitude               DECIMAL(8,5) NULL,                -- ana sayfadaki Karadeniz haritasında iğnenin yeri
+  longitude              DECIMAL(8,5) NULL,
   phone                  VARCHAR(50)  NULL,                -- yalnızca kurumsal numara
   email                  VARCHAR(190) NULL,                -- yalnızca kurumsal adres
   accommodation_capacity INT UNSIGNED NULL,                -- konaklama kapasitesi (çocuk/öğrenci)

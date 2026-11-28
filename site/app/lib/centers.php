@@ -27,3 +27,15 @@ function get_center_by_slug(string $slug): ?array
     $row = $stmt->fetch();
     return $row ?: null;
 }
+
+// Enlem/boylamı ana sayfadaki Karadeniz haritasının (SVG) x/y noktasına çevirir.
+// Basit bir izdüşüm: boylam sağa, enlem yukarı. 1.36 çarpanı, bu enlemlerde
+// haritanın yatayda basık görünmemesi için.
+function map_point(float $lat, float $lon): array
+{
+    $scale = 40;
+    return [
+        round(($lon - 26.6) * $scale, 1),
+        round((47.0 - $lat) * $scale * 1.36, 1),
+    ];
+}
