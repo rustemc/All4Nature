@@ -90,3 +90,30 @@
 2026-11-28 — Programın kişisel veri / rıza metni sitedeki başvuru formunda
   onay kutusunun yanında gösterilecek (İngilizce resmî metin + diller) —
   başvurular bu siteden alınıyor, program metni zorunlu
+
+2026-11-28 — Veritabanı şeması ve klasör planı onaylandı
+  (docs/plan-veritabani-ve-klasorler.md): kod site/ altında; public/ internete
+  açık, app/ kapalı — şifreler ve loglar .htaccess bozulsa bile web'den açılamasın
+
+2026-11-28 — Başvurular rezervasyon gibi işler: kontenjan varsa anında geçerli,
+  dolunca otomatik kapanır ve "Full" görünür; kontenjanlar panelden değişir.
+  Merkez ziyaretleri haftalık saat dilimleriyle, her dilimin kendi kişi sınırı
+  var — limitler 10 yılda değişebilir, gün/saat bazında ayarlanabilmeli (Rüstem)
+
+2026-11-28 — Etkinlik türleri panelden eklenir; başlangıçta Camp, Day, Info Day.
+  Joint International Nature Camp başlangıç listesinde yok (Rüstem)
+
+2026-11-28 — Periyodik silme: cron varsa cron, yoksa panelde uyarı + tek tuş
+  — paylaşımlı hostingte cron olmayabilir
+
+2026-11-28 — Temiz adresler (/about, /centers/mtirala, /r/12) .htaccess ile —
+  QR kodlar için kısa ve kalıcı adres gerekiyor
+
+2026-11-28 — Yazı tipleri (Open Sans, Montserrat) ve Bootstrap 5.3.9 projede
+  yerel; Google Fonts kullanılmıyor — dış servise bağımlılık ve ek çerez yok
+
+2026-11-28 — Renkler: koyu yeşil #2F4A45 (broşür), açık yeşil #8CC63F (logo),
+  mavi #2C4C97 (program logosu) — Rüstem'in gönderdiği broşür ve logodan
+
+2026-11-28 — Kod GitHub'da özel depo rustemc/all4nature'da; her onaylanan
+  aşama kaydedilir. config.php ve kaynaklar/ depoya girmez

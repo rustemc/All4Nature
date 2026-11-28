@@ -1,0 +1,85 @@
+<?php
+// Her yerde kullanılan küçük yardımcı fonksiyonlar: ayar okuma, güvenli
+// ekrana basma (e), adres üretme (url, asset), log yazma.
+
+// Ayar dosyasından değer okur. Nokta ile iç içe anahtar: config('db.name')
+function config(string $key, $default = null)
+{
+    $value = $GLOBALS['config'];
+    foreach (explode('.', $key) as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) {
+            return $default;
+        }
+        $value = $value[$part];
+    }
+    return $value;
+}
+
+// Güvenlik (XSS): ekrana basılan HER metin bu fonksiyondan geçer.
+// <script> gibi karakterleri zararsız hale getirir.
+function e($text): string
+{
+    return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+// Site içi adres üretir: url('centers/mtirala') -> /centers/mtirala
+function url(string $path = ''): string
+{
+    return '/' . ltrim($path, '/');
+}
+
+// CSS/JS/görsel adresi. Sonuna dosyanın değişme zamanı eklenir; dosya
+// değişince tarayıcı eski kopyayı kullanmaz.
+function asset(string $path): string
+{
+    $file = dirname(APP_DIR) . '/public/assets/' . ltrim($path, '/');
+    $version = is_file($file) ? filemtime($file) : 0;
+    return '/assets/' . ltrim($path, '/') . '?v=' . $version;
+}
+
+// Şu anki adresin yolu, ör. "centers/mtirala" (baştaki/sondaki / olmadan)
+function current_path(): string
+{
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    return trim(rawurldecode((string) $path), '/');
+}
+
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+}
+
+// logs/app.log dosyasına bir satır yazar.
+function app_log(string $level, string $message): void
+{
+    $line = date('Y-m-d H:i:s') . " [$level] " . $message . PHP_EOL;
+    @file_put_contents(LOG_DIR . '/app.log', $line, FILE_APPEND | LOCK_EX);
+}
+
+// Google Maps linki (gömülü harita yok, ek çerez yok)
+function maps_link(string $query): string
+{
+    return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query);
+}
+
+// Sayfa şablonunu çağırır. $page: app/pages içindeki dosya adı (uzantısız).
+// $params: adresten gelen değerler (ör. merkezin kısa adı).
+function render_page(string $page, array $params = []): void
+{
+    $file = APP_DIR . '/pages/' . $page . '.php';
+    // Güvenlik: yalnızca harf/rakam/tire içeren sayfa adları kabul edilir
+    if (!preg_match('/^[a-z0-9_-]+$/', $page) || !is_file($file)) {
+        $page = '404';
+        $file = APP_DIR . '/pages/404.php';
+    }
+    require $file;
+}
+
+// Bulunamadı sayfası
+function not_found(): void
+{
+    http_response_code(404);
+    render_page('404');
+    exit;
+}

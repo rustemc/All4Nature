@@ -7,8 +7,10 @@ site/app/config.php
 # Log dosyaları ve editörlerin yüklediği dosyalar
 site/app/logs/*
 !site/app/logs/.htaccess
+!site/app/logs/.gitkeep
 site/public/uploads/news/*
 site/public/uploads/resources/*
+!site/public/uploads/*/.gitkeep
 
 # Sistem dosyaları
 .DS_Store

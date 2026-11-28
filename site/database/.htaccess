@@ -1,0 +1,3 @@
+# Güvenlik: bu klasör internetten açılamaz. Normalde zaten web kökünün
+# (public/) dışında durur; bu dosya yanlışlıkla web'e yüklenirse diye ek önlem.
+Require all denied

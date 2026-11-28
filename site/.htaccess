@@ -1,0 +1,9 @@
+# Yalnızca YEREL geliştirme için yedek önlem: Laragon sitenin kökünü
+# public/ yerine bu klasör (site/) yaparsa, istekleri public/ klasörüne
+# yönlendirir. Böylece app/ ve database/ yine dışarıdan açılamaz.
+# Canlı sunucuda (cPanel) yalnızca public/ içeriği public_html'e konur;
+# bu dosya oraya yüklenmez.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

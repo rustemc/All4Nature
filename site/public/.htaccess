@@ -1,0 +1,29 @@
+# Apache ayarları (Laragon ve cPanel'de çalışır).
+
+# Klasör içeriği listelenmesin (güvenlik)
+Options -Indexes
+
+# Sitenin varsayılan karakter seti
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Nokta ile başlayan gizli dosyalara (.htaccess, .git vb.) erişim yok
+    RewriteRule (^|/)\. - [F]
+
+    # Gerçek bir dosya/klasör değilse isteği index.php'ye gönder (temiz adresler)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Tarayıcı CSS/JS/görsel/fontları 30 gün önbellekte tutsun (site hızlanır)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
