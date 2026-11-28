@@ -196,8 +196,20 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     font-size: clamp(3.2rem, 8vw, 6.25rem);
     line-height: .95;
     letter-spacing: -0.035em;
-    color: var(--a4n-leaf);              /* logodaki açık yeşil; koyu zeminde AA kontrast */
+    color: var(--a4n-leaf);              /* gradyanı desteklemeyen tarayıcılar için düz renk */
     margin: 0 0 1.25rem;
+}
+/* Başlıkta soldan sağa ince renk geçişi: logodaki açık yeşilden daha açık,
+   taze bir yeşile. Yazı rengi yerine arka plan boyanır ve harflerle kırpılır
+   (background-clip: text). İki renk de koyu zeminde rahat okunur. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .hero-content h1 {
+        background: linear-gradient(100deg, #8CC63F 0%, #B5E07A 55%, #D9F0B5 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        padding-bottom: .06em;           /* "g, y" gibi harflerin alt kısmı kesilmesin */
+    }
 }
 .hero-subtitle {
     font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
@@ -227,21 +239,25 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 }
 .btn-light-ghost:hover, .btn-light-ghost:focus-visible { background: #fff; border-color: #fff; color: var(--a4n-forest); }
 .hero-frame :focus-visible { outline-color: #fff; }
+/* Tanıtım cümlesi: büyük, sola hizalı ve koyu renkte; solda yaprak yeşili
+   ince çizgi. Ortalanmış gri uzun satırlardan çok daha kolay okunur. */
 .hero-lead {
-    text-align: center;
-    color: var(--a4n-muted);
-    max-width: 44rem;
-    margin: 3rem auto 0;
-    font-size: 1.15rem;
+    margin: 4rem 0 0;
+    padding-left: 1.5rem;
+    border-left: 4px solid var(--a4n-leaf);
+    max-width: 60rem;
+    font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+    line-height: 1.5;
+    font-weight: 400;
+    color: var(--a4n-forest);
 }
 
 /* Dört tema: broşürdeki dört başlık. Her biri açık zeminli bir kutu;
    simge yeşil daire içinde, yazı kalın ve okunur. */
 .themes {
     list-style: none;
-    margin: 3rem auto 0;
+    margin: 3.5rem 0 0;
     padding: 0;
-    max-width: 1100px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
@@ -509,6 +525,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     .hero-frame { min-height: 600px; border-radius: var(--a4n-radius); }
     .hero-content { padding-top: 2.5rem; }
     .themes { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+    .hero-lead { margin-top: 2.5rem; padding-left: 1rem; }
     .section { padding: 3.5rem 0; }
     .facts { border-radius: var(--a4n-radius) var(--a4n-radius) 0 0; }
 }
