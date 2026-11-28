@@ -37,7 +37,7 @@ $nav_items = [
         <div class="container">
             <!-- Program logosu + All4Nature logosu birlikte (Interreg kuralı: ayrı kullanılmaz) -->
             <a class="navbar-brand" href="<?= e(url('')) ?>" aria-label="<?= e(t('home_link_label')) ?>">
-                <img src="<?= e(asset('img/logo-programme-all4nature.png')) ?>"
+                <img src="<?= e(asset('img/logo-programme-all4nature.jpg')) ?>"
                      alt="Interreg NEXT Black Sea Basin, Co-funded by the European Union | All4Nature"
                      width="1094" height="236" class="site-logo">
             </a>
