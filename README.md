@@ -23,7 +23,7 @@ tuşla açıp kapatan bir program. Canlı sunucudaki ortamın küçük bir kopya
    (Lisans anahtarı isteyen bir sürümle karşılaşırsan, ücretsiz 6.0 sürümü
    https://github.com/leokhoa/laragon/releases adresinde.)
 2. Kurulumu varsayılan ayarlarla yap; klasör `C:\laragon` olsun.
-3. Laragon'u aç, **Start All** butonuna bas. Apache ve MySQL yeşil yanmalı.
+3. Laragon'u aç, **Tümünü Başlat** (Start All) butonuna bas. Apache ve MySQL yeşil yanmalı.
 4. PHP sürümünü kontrol et: Laragon penceresine sağ tıkla → **PHP** → sürüm
    8.1 veya üstü olmalı. MySQL sürümünü de not al ve `docs/sunucu.md` dosyasına yaz.
 
@@ -38,22 +38,31 @@ koyacağız; kod yine kendi klasöründe kalır.
    mklink /J "C:\laragon\www\all4nature" "C:\Users\ruste\OneDrive\Masaüstü\All4Nature Website\site"
    ```
    "Junction created" yazısını görmelisin.
-3. Laragon'da **Stop**, sonra **Start All** yap (Laragon yeni klasörü görsün).
+3. Laragon'da **Tümünü Durdur**, sonra **Tümünü Başlat** yap (Laragon yeni klasörü görsün).
    Laragon `site\public` klasörünü otomatik olarak sitenin kökü yapar.
 
 ### 3. Veritabanını oluştur
-1. Laragon'da **Database** butonuna bas → HeidiSQL açılır → **Open** (kullanıcı
-   `root`, şifre boş).
-2. Soldaki bağlantı adına sağ tıkla → **Create new** → **Database**.
-   Ad: `all4nature`, Collation: `utf8mb4_unicode_ci` → OK.
-3. Soldan `all4nature` veritabanını seç.
-4. **File → Run SQL file...** → `site\database\schema.sql` dosyasını seç (tabloları kurar).
-5. Aynı şekilde `site\database\seed.sql` dosyasını çalıştır (5 merkez ve etkinlik türleri).
+1. Laragon'da **Terminal** butonuna bas (siyah pencere açılır).
+2. Aşağıdaki satırları tek tek yapıştır, her birinden sonra Enter. Başarılı
+   satır ekrana bir şey yazmaz.
+   ```
+   cd /d C:\laragon\www\all4nature
+   mysql -u root -e "CREATE DATABASE all4nature CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   mysql -u root all4nature < database\schema.sql
+   mysql -u root all4nature < database\seed.sql
+   ```
+3. Kontrol: `mysql -u root all4nature -e "SELECT slug FROM centers"` → 5 merkez listelenmeli.
+
+(İstersen aynı işi Laragon'un **Veritabanı** butonuyla açılan HeidiSQL'den de
+yapabilirsin: veritabanı oluştur → File → Run SQL file → önce schema.sql, sonra seed.sql.)
 
 ### 4. Ayar dosyasını oluştur
-1. `site\app\config.example.php` dosyasını kopyala, aynı klasöre **config.php** adıyla yapıştır.
-2. Laragon'da şifre boş olduğu için içinde değiştirmen gereken bir şey yok.
-   (`config.php` depoya hiçbir zaman girmez; canlı sunucunun şifreleri burada duracak.)
+Aynı Terminal penceresinde:
+```
+copy app\config.example.php app\config.php
+```
+Laragon'da şifre boş olduğu için içinde değiştirmen gereken bir şey yok.
+(`config.php` depoya hiçbir zaman girmez; canlı sunucunun şifreleri burada duracak.)
 
 ### 5. Siteyi aç
 Tarayıcıda **http://all4nature.test** adresine git.
