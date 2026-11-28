@@ -135,6 +135,14 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     font-weight: 600;
     padding: .5rem .8rem !important;
     position: relative;
+    white-space: nowrap;                 /* "Nature Centers" iki satıra bölünmesin */
+}
+.site-header .btn { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    /* 8 menü öğesi bu genişlikte sığsın diye aralar biraz daralır */
+    .site-header .nav-link { padding: .5rem .55rem !important; }
+    .site-header .nav-link.active::after { left: .55rem; right: .55rem; }
+    .site-logo { height: 58px; }
 }
 .site-header .nav-link:hover { color: var(--a4n-forest); }
 .site-header .nav-link.active { color: var(--a4n-forest); }
@@ -154,7 +162,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 @media (max-width: 575.98px) {
     .site-logo { height: 46px; }
 }
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {        /* menü bu genişliğin altında açılır kapanır düğmeye döner */
     .site-header .navbar-collapse { padding: .75rem 0 .5rem; }
     .site-header .nav-link.active::after { left: 0; right: auto; top: .5rem; bottom: .5rem; width: 2px; height: auto; }
 }
@@ -526,7 +534,421 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 }
 
 /* === AŞAMA 3: TAKVİM VE ETKİNLİKLER === */
+/* Takvim (/calendar), etkinlik detayı (/events/12), merkez sayfasındaki ve ana
+   sayfadaki "Upcoming events" kartları. Durum etiketlerinde renk tek başına bilgi
+   taşımaz: her etikette durum yazıyla da yazılıdır (erişilebilirlik). */
+
+/* --- Başvuru durumu etiketi (Applications open / Full / ...) --- */
+.state-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .2rem .75rem;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    background: #EEF0EF;
+    color: var(--a4n-muted);
+}
+.state-badge::before {                   /* küçük nokta: yalnızca süs, durum metinde yazılı */
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.state-badge.state-open      { background: var(--a4n-leaf-bg); color: #2F5A0E; }
+.state-badge.state-full      { background: #FFF1D6; color: #7A4300; }
+.state-badge.state-not_yet   { background: #E6ECF8; color: var(--a4n-blue); }
+.state-badge.state-cancelled { background: #F9E4E2; color: #8A1F17; }
+.state-badge.state-completed::before { background: transparent; border: 2px solid currentColor; }
+
+/* --- Araç çubuğu: görünüm seçimi + filtre formu --- */
+.cal-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
+}
+.cal-views {                             /* Month | List: hap şeklinde iki parçalı düğme */
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--a4n-line);
+}
+.cal-views a {
+    padding: .45rem 1.2rem;
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--a4n-forest);
+    text-decoration: none;
+}
+.cal-views a:hover { text-decoration: underline; text-decoration-color: var(--a4n-leaf); }
+.cal-views a[aria-current] { background: var(--a4n-forest); color: #fff; }
+.cal-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem 1rem;
+}
+.cal-filters .form-label { font-size: .88rem; font-weight: 600; color: var(--a4n-muted); margin-bottom: .3rem; }
+.cal-filters .form-select { min-width: 15rem; border-radius: var(--a4n-radius-sm); border-color: #B9C7C0; }
+.cal-filter-actions { display: flex; align-items: center; gap: 1rem; }
+
+/* --- Ay başlığı ve önceki/sonraki ay okları --- */
+.cal-monthbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+.cal-month-title { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 .5rem; min-width: 9ch; text-align: center; }
+.cal-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;                         /* parmakla dokunmaya yetecek boyut */
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--a4n-forest);
+    color: var(--a4n-forest);
+    font-size: 1.5rem;
+    line-height: 1;
+    text-decoration: none;
+}
+.cal-step:hover, .cal-step:focus-visible { background: var(--a4n-forest); color: #fff; }
+
+/* --- Ay tablosu (masaüstü) --- */
+.cal-grid { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.cal-grid th {
+    padding: .5rem .6rem;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--a4n-muted);
+    text-align: left;
+}
+.cal-grid abbr { text-decoration: none; cursor: default; }
+.cal-grid td {
+    height: 7.5rem;
+    padding: .45rem .5rem .6rem;
+    vertical-align: top;
+    border: 1px solid var(--a4n-line);
+}
+.cal-daynum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.9rem;
+    height: 1.9rem;
+    margin-bottom: .3rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: .92rem;
+    color: var(--a4n-forest);
+}
+.cal-grid td.is-outside { background: #FAFBFA; }
+.cal-grid td.is-outside .cal-daynum { color: #5F6E68; font-weight: 400; }
+.cal-grid td.is-today { box-shadow: inset 0 3px 0 var(--a4n-leaf); }
+.is-today .cal-daynum { background: var(--a4n-forest); color: #fff; }
+.cal-grid td.has-closed {                /* kapalı gün: ince çizgili zemin + "Closed" yazısı */
+    background: repeating-linear-gradient(135deg, #F2F5F3 0 6px, #fff 6px 12px);
+}
+.cal-items { list-style: none; margin: 0; padding: 0; }
+.cal-items li + li { margin-top: .3rem; }
+.cal-event {
+    display: block;
+    padding: .3rem .5rem;
+    border-radius: 8px;
+    border-left: 3px solid var(--a4n-leaf-dk);
+    background: var(--a4n-leaf-bg);
+    color: var(--a4n-forest);
+    font-size: .84rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.cal-event:hover { text-decoration: underline; }
+.cal-event.state-completed, .cal-event.state-closed { background: var(--a4n-mist); border-left-color: var(--a4n-sage); }
+.cal-event.state-full { background: #FFF1D6; border-left-color: #C77800; }
+.cal-event.state-cancelled { background: var(--a4n-mist); border-left-color: #B42318; color: var(--a4n-muted); }
+.cal-event-flag { display: block; font-size: .74rem; font-weight: 700; }
+.cal-closed { display: block; font-size: .8rem; font-weight: 700; color: var(--a4n-muted); line-height: 1.3; margin-bottom: .3rem; }
+.cal-empty { color: var(--a4n-muted); margin-top: 1.5rem; }
+
+/* --- Telefon: ay tablosu yerine gün gün liste --- */
+.cal-agenda { display: none; }
+@media (max-width: 767.98px) {
+    .cal-grid-wrap, .cal-empty-desktop { display: none; }
+    .cal-agenda { display: block; }
+    .cal-toolbar { padding: 1rem; }
+    .cal-filters, .cal-filters > div { width: 100%; }
+    .cal-filters .form-select { min-width: 0; width: 100%; }
+    .cal-month-title { margin: 0; flex: 1; }
+}
+.cal-agenda-days { list-style: none; margin: 0; padding: 0; }
+.cal-agenda-day {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--a4n-line);
+}
+.cal-agenda-date { margin: 0; font-size: .82rem; font-weight: 600; color: var(--a4n-muted); text-align: center; }
+.cal-agenda-num { display: block; font-size: 1.6rem; line-height: 1.1; color: var(--a4n-forest); }
+.cal-agenda-day.is-today .cal-agenda-num { color: var(--a4n-leaf-dk); }
+.cal-agenda-items { list-style: none; margin: 0; padding: 0; }
+.cal-agenda-items li + li { margin-top: .9rem; }
+.cal-agenda-items .cal-event { font-size: .98rem; padding: .45rem .7rem; }
+.cal-agenda-meta { display: block; font-size: .88rem; color: var(--a4n-muted); margin: .3rem 0; }
+.cal-agenda-items .cal-closed { font-size: .9rem; }
+.cal-agenda-range { display: block; font-weight: 400; }
+
+/* --- Liste görünümü: ay başlıkları ve kapalı günler --- */
+.cal-month-group + .cal-month-group { margin-top: 3rem; }
+.cal-group-title {
+    font-size: 1.4rem;
+    padding-bottom: .6rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--a4n-line);
+}
+.cal-closed-list { list-style: none; margin: 1rem 0 0; padding: 0; font-size: .92rem; color: var(--a4n-muted); }
+.cal-closed-list li { padding: .3rem 0; }
+.cal-closed-list .cal-closed { display: inline; font-size: inherit; margin-right: .35rem; }
+
+/* --- Etkinlik kartı (liste, merkez sayfası, ana sayfa) --- */
+.event-list > .event-card + .event-card { margin-top: .9rem; }
+.event-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
+}
+.event-date {                            /* tarih kutusu: broşürün koyu yeşil şeridi gibi */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 14px;
+    background: var(--a4n-forest);
+    color: #D3E1D8;
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+.event-date-day {
+    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.75rem;
+    color: var(--a4n-leaf);
+}
+.event-card.is-past .event-date { background: var(--a4n-muted); }
+.event-card.is-past .event-date-day { color: #fff; }
+.event-type { margin: 0; font-size: .88rem; font-weight: 700; color: var(--a4n-blue); }
+.event-title { font-family: 'Montserrat', 'Open Sans', Arial, sans-serif; font-weight: 700; font-size: 1.15rem; margin: .15rem 0 .35rem; }
+.event-title a { color: var(--a4n-forest); text-decoration: none; }
+.event-title a::after {                  /* tüm kart tıklanabilir olsun */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--a4n-radius);
+}
+.event-card:hover .event-title a { text-decoration: underline; text-decoration-color: var(--a4n-leaf); text-underline-offset: 4px; }
+.event-facts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    font-size: .93rem;
+    color: var(--a4n-muted);
+}
+.event-side { display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
+
+/* Merkez sayfasındaki daha küçük liste */
+.event-list-compact { margin-bottom: 1.25rem; }
+.event-list-compact .event-card { grid-template-columns: 3.75rem 1fr auto; padding: 1rem 1.25rem; gap: 1rem; }
+.event-list-compact .event-date { width: 3.75rem; height: 3.75rem; }
+.event-list-compact .event-date-day { font-size: 1.4rem; }
+.event-list-compact .event-title { font-size: 1.08rem; }
+.event-list-compact .btn { display: none; }
+
+/* Ana sayfa: yan yana üç kart */
+.home-events { padding-top: 0; }
+.home-events-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 2rem;
+    margin-bottom: 2rem;
+}
+.event-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.event-grid .event-card { grid-template-columns: 4rem 1fr; grid-template-rows: 1fr auto; align-items: start; }   /* durum etiketi kartın en altında hizalı */
+.event-grid .event-date { width: 4rem; height: 4rem; }
+.event-grid .event-side { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+.event-grid .btn { display: none; }      /* kartın kendisi link; ana sayfa sade kalsın */
+@media (max-width: 991.98px) {
+    .event-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 575.98px) {
+    .event-card, .event-list-compact .event-card { grid-template-columns: 3.75rem 1fr; padding: 1rem 1.1rem; gap: .9rem; align-items: start; }
+    .event-date { width: 3.75rem; height: 3.75rem; }
+    .event-date-day { font-size: 1.4rem; }
+    .event-side { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+    .event-card .btn { display: none; }  /* telefonda kartın kendisi link */
+}
+
+/* --- Etkinlik detay sayfası --- */
+.event-head-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin: 1rem 0 0;
+    font-weight: 600;
+    color: var(--a4n-forest);
+}
+.apply-box {
+    margin-top: 2.5rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
+}
+.apply-box h2 { margin-top: 0; }
+.apply-box.state-open {                  /* Aşama 4'te form gelene kadar: kesik çizgili boş alan */
+    background: #fff;
+    border: 2px dashed var(--a4n-sage);
+}
+.apply-placeholder { color: var(--a4n-muted); }
 
 /* === AŞAMA 3: HABERLER === */
+/* Haber kartı: merkez kartlarıyla aynı zemin ve köşeler; görsel varsa üstte */
+.news-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
+    overflow: hidden;                    /* görsel kartın yuvarlak köşelerinden taşmasın */
+}
+.news-card-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;                   /* farklı boyutlu görseller kırpılarak aynı oranda görünür */
+    background: var(--a4n-line);
+}
+.news-card-body { padding: 1.35rem 1.5rem 1.5rem; }
+/* Kartta tarih ve merkez alt alta (uzun merkez adları düzgün kırılsın) */
+.news-card-meta { display: flex; flex-direction: column; align-items: flex-start; font-size: .9rem; margin-bottom: .5rem; line-height: 1.45; }
+.news-card-meta time { color: var(--a4n-muted); }
+.news-source { font-weight: 700; color: var(--a4n-blue); }
+.news-card-title { font-size: 1.15rem; line-height: 1.35; margin-bottom: .5rem; }
+.news-card-title a { color: var(--a4n-forest); text-decoration: none; overflow-wrap: anywhere; }
+.news-card-title a::after {              /* tüm kart tıklanabilir olsun */
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.news-card:hover .news-card-title a { text-decoration: underline; text-decoration-color: var(--a4n-leaf); text-underline-offset: 4px; }
+.news-card:focus-within { outline: 3px solid var(--a4n-leaf); outline-offset: 2px; }
+.news-card-title a:focus-visible { outline: none; }  /* odak çerçevesi kartın etrafında görünür */
+.news-excerpt { color: var(--a4n-muted); margin: 0; font-size: .98rem; }
+
+/* Merkez filtresi: hap şeklinde linkler */
+.news-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+.news-filter a {
+    padding: .35rem .95rem;
+    border: 1.5px solid var(--a4n-line);
+    border-radius: 999px;
+    font-size: .92rem;
+    font-weight: 600;
+    color: var(--a4n-forest);
+    text-decoration: none;
+}
+.news-filter a:hover { border-color: var(--a4n-forest); }
+.news-filter a.active { background: var(--a4n-forest); border-color: var(--a4n-forest); color: #fff; }
+@media (max-width: 575.98px) {
+    /* Telefonda filtre tek satır, yana kaydırılır (uzun merkez adları sayfayı uzatmasın) */
+    .news-filter { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .5rem; margin-bottom: 1.5rem; }
+    .news-filter a { flex: 0 0 auto; white-space: nowrap; }
+}
+.news-empty { color: var(--a4n-muted); }
+
+.news-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+.news-pager-info { color: var(--a4n-muted); font-size: .95rem; }
+
+/* Haber detay sayfası: okunur genişlikte tek sütun */
+.page-head .news-card-meta { font-size: 1rem; margin-bottom: .5rem; }
+.page-head h1.news-title { font-size: clamp(1.8rem, 3.6vw, 2.6rem); max-width: 26em; overflow-wrap: anywhere; }
+.news-article { max-width: 780px; }
+.news-article-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 520px;
+    object-fit: cover;
+    border-radius: var(--a4n-radius);
+    margin-bottom: 2rem;
+}
+.news-body { overflow-wrap: anywhere; }
+
+/* Ana sayfadaki "son haberler": başlık solda, "tüm haberler" linki sağda */
+.home-news { padding-top: 1rem; }
+.home-news-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1.5rem;
+    margin-bottom: 1.75rem;
+}
+.home-news-head .section-title { margin-bottom: 0; }
 
 /* === AŞAMA 3: RESOURCES === */
+/* Süzgeç kutusu: açık zeminli yuvarlak kutu */
+.resource-filters {
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
+}
+.resource-filters .form-label { font-weight: 600; font-size: .92rem; }
+.resource-meta { font-size: .95rem; color: var(--a4n-muted); margin-bottom: .6rem; }
+.resource-desc { margin-bottom: 1.1rem; }
+.resource-dl-title {                     /* kartta "Download (PDF)" küçük başlığı */
+    font-family: inherit;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--a4n-muted);
+    margin-bottom: .5rem;
+}
+/* İndirme düğmeleri: alt alta dizilir, telefonda da rahat dokunulur */
+.resource-downloads { display: flex; flex-wrap: wrap; gap: .5rem; }
+.resource-downloads .btn { display: inline-flex; align-items: baseline; gap: .5rem; text-align: left; }
+.resource-file-meta { font-size: .8rem; font-weight: 400; opacity: .85; white-space: nowrap; }
+.resource-card .btn-ghost, .resource-panel .btn-ghost { background: #fff; }
+.resource-panel .resource-downloads { flex-direction: column; align-items: flex-start; }

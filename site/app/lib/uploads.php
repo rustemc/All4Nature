@@ -26,7 +26,7 @@ function store_upload(array $file, string $kind): array
 
     $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
-        return ['error' => at('upload.too_big', ['mb' => (int) ($rules['max'] / 1048576)])];
+        return ['error' => at('upload.too_big', ['mb' => upload_max_mb($kind)])];
     }
     if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'] ?? '')) {
         // is_uploaded_file: dosyanın gerçekten bu istekle yüklendiğini doğrular
@@ -34,7 +34,7 @@ function store_upload(array $file, string $kind): array
     }
     $size = (int) filesize($file['tmp_name']);
     if ($size <= 0 || $size > $rules['max']) {
-        return ['error' => at('upload.too_big', ['mb' => (int) ($rules['max'] / 1048576)])];
+        return ['error' => at('upload.too_big', ['mb' => upload_max_mb($kind)])];
     }
 
     // İçerikten tür tespiti (finfo = dosyanın ilk baytlarına bakan PHP aracı)
@@ -100,8 +100,33 @@ function delete_upload(string $kind, ?string $stored_name): void
     }
 }
 
-// Formdaki en büyük dosya boyutu (MB) — yardım metinlerinde göstermek için
+// Gerçekte yüklenebilecek en büyük dosya boyutu (MB): bizim sınırımız ile sunucunun
+// PHP ayarındaki (upload_max_filesize, post_max_size) sınırdan küçük olanı.
+// Böylece hata ve yardım metinlerinde yanlış bir sayı görünmez.
 function upload_max_mb(string $kind): int
 {
-    return (int) (UPLOAD_KINDS[$kind]['max'] / 1048576);
+    $limit = UPLOAD_KINDS[$kind]['max'];
+    foreach (['upload_max_filesize', 'post_max_size'] as $setting) {
+        $bytes = ini_size_to_bytes((string) ini_get($setting));
+        if ($bytes > 0) {
+            $limit = min($limit, $bytes);
+        }
+    }
+    return max(1, (int) floor($limit / 1048576));
+}
+
+// PHP ayarındaki "20M", "2G", "512K" gibi değerleri bayta çevirir
+function ini_size_to_bytes(string $value): int
+{
+    $value = trim($value);
+    if ($value === '') {
+        return 0;
+    }
+    $number = (int) $value;
+    switch (strtoupper(substr($value, -1))) {
+        case 'G': return $number * 1073741824;
+        case 'M': return $number * 1048576;
+        case 'K': return $number * 1024;
+        default:  return $number;
+    }
 }

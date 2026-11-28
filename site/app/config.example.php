@@ -6,10 +6,15 @@
 return [
     // 'development' (kendi bilgisayarın) veya 'production' (canlı site).
     // production'da hatalar ekrana basılmaz, yalnızca logs/app.log'a yazılır.
-    'env' => 'development',
+    // Güvenlik: varsayılan 'production'; dosya unutulup canlıya böyle kopyalansa da
+    // ziyaretçi teknik hata görmez. Kendi bilgisayarında 'development' yapabilirsin.
+    'env' => 'production',
 
     // Sitenin tam adresi (sonunda / yok). E-postalardaki linkler için kullanılır.
     'base_url' => 'http://all4nature.test',
+
+    // Saat dilimi: "bugün", başvuru başlangıç/bitiş tarihleri buna göre hesaplanır.
+    'timezone' => 'Europe/Istanbul',
 
     // Gizli anahtar: en az 32 karakterlik, rastgele, kimsenin bilmediği bir metin.
     // Ne işe yarar: (1) giriş denemelerinde IP adresi bununla karıştırılıp tek yönlü

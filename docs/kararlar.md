@@ -148,3 +148,46 @@
   daha yavaş kayar. Başlık sola hizalı, koyu zeminde açık yeşil. Kavis yok.
   Dört tema yazıları okunur olsun diye kutulu ve kalın. landscape.jpg artık
   kullanılmıyor
+
+### Aşama 2 (yönetim paneli girişi) — 2026-11-29
+2026-11-29 — Panel aynı front controller üzerinden çalışır: routes.php'de
+  "admin:" ile başlayan sayfalar app/admin/ klasöründen açılır. Panel metinleri
+  ayrı bir dosyada (app/lang/admin.php, yalnızca İngilizce) ve at() ile okunur
+2026-11-29 — İlk admin hesabı ayrı bir install.php dosyası yerine /admin/setup
+  sayfasıyla açılır: yalnızca hiç kullanıcı yokken çalışır ve config.php'deki
+  app_key sorulur. Böylece "kurulumdan sonra dosyayı silmeyi unutma" riski yok
+2026-11-29 — config.php'ye yeni ayar: app_key (en az 32 karakter, gizli). IP
+  adresleri bu anahtarla tek yönlü özetlenir (HMAC-SHA256); IP'nin kendisi saklanmaz
+2026-11-29 — Giriş kilidi: aynı IP'den son 2 dakikada 5 hatalı deneme → 2 dakika
+  bekleme. Ayrıca bir kullanıcı adına her yerden toplam 20 hatalı deneme → 2 dakika
+  bekleme. Neden: kilit yalnızca kullanıcı adına bağlı olsaydı, herhangi biri her
+  2 dakikada 5 yanlış deneme yaparak gerçek admini sürekli dışarıda bırakabilirdi
+  (güvenlik incelemesinin önerisi). Kilitliyken şifre hiç kontrol edilmez; deneme
+  şifre kontrolünden ÖNCE kaydedilir, aynı anda gönderilen istekler de sayılır
+2026-11-29 — Şifre özetleri sabit zorlukta (bcrypt cost 12); PHP sürümü değişince
+  davranış değişmez. Admin kendi şifresini yalnızca "Change password" sayfasından
+  (mevcut şifreyle) değiştirir
+2026-11-29 — config.example.php'de env varsayılanı 'production' (unutulursa
+  ziyaretçi teknik hata görmez). Canlıda oturum çerezi her zaman Secure.
+  .htaccess'te HTTPS yönlendirmesi ve HSTS satırları hazır, yayına alınca açılacak
+2026-11-29 — Oturum 30 dakika işlem yapılmazsa kapanır. Hesap pasif yapılırsa
+  veya şifresi değişirse açık oturumları bir sonraki tıklamada düşer
+2026-11-29 — Şifre en az 10, en fazla 72 karakter (bcrypt sınırı). Admin
+  başkasının şifresini sıfırlayabilir; kullanıcı kendi şifresini mevcut şifresiyle değiştirir
+2026-11-29 — Kullanıcı silme yok, yalnızca pasif yapma (geçmiş kayıtlardaki
+  "kim ekledi" bilgisi bozulmasın). Admin kendini pasif yapamaz, kendi admin
+  rolünü kaldıramaz; her zaman en az bir aktif admin kalır
+2026-11-29 — Çıkış (logout) POST + CSRF ile yapılır; panel sayfalarında
+  X-Robots-Tag: noindex ve Cache-Control: no-store
+
+### Aşama 3 (takvim, etkinlikler, haberler, Resources) — 2026-11-29
+2026-11-29 — Günlük kontenjan değişikliği için yeni tablo visit_slot_overrides:
+  haftalık ziyaret saatleri şablon olarak kalır; belirli bir gün için bir saatin
+  kişi sınırı değiştirilebilir (0 = o gün o saat kapalı). Var olan veritabanı için
+  database/updates/2026-11-29-stage3.sql
+2026-11-29 — Çok dilli içerik formları sekmeli: İngilizce sekmesi zorunlu,
+  diğer diller isteğe bağlı; bir dil sekmesi tamamen boşsa o dil kaydedilmez ve
+  sitede İngilizcesi gösterilir
+2026-11-29 — Yüklenen dosyalar: PDF en fazla 20 MB, haber görseli (JPG/PNG)
+  en fazla 5 MB; tür dosya içeriğinden anlaşılır, ad rastgele verilir
+2026-11-29 — Menüye Calendar, News, Resources eklendi (site-haritasi.md'deki sıra)

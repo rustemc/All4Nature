@@ -9,6 +9,11 @@ AddDefaultCharset UTF-8
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Canlı sitede SSL sertifikası kurulunca alttaki iki satırın başındaki # işaretini sil:
+    # tüm http:// istekleri https://'ye yönlendirilir (şifreler açık ağda gitmesin)
+    # RewriteCond %{HTTPS} !=on
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     # Nokta ile başlayan gizli dosyalara (.htaccess, .git vb.) erişim yok
     RewriteRule (^|/)\. - [F]
 
@@ -27,3 +32,9 @@ AddDefaultCharset UTF-8
     ExpiresByType image/png "access plus 30 days"
     ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
+
+# Canlıda HTTPS sorunsuz çalıştıktan sonra alttaki satırın başındaki # işaretini sil (HSTS:
+# tarayıcı bu siteye bundan sonra yalnızca HTTPS ile bağlanır)
+# <IfModule mod_headers.c>
+#     Header always set Strict-Transport-Security "max-age=31536000"
+# </IfModule>

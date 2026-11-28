@@ -95,8 +95,12 @@ if (is_post()) {
         }
     }
 
-    // Şifre: yeni kullanıcıda zorunlu, düzenlemede boşsa değişmez
-    if ($is_new || $password !== '') {
+    // Şifre: yeni kullanıcıda zorunlu, düzenlemede boşsa değişmez.
+    // Güvenlik: admin KENDİ şifresini burada değiştiremez (mevcut şifre sorulmadan
+    // değişmesin diye); bunun için Change password sayfası var.
+    if ($is_self && $password !== '') {
+        $errors['password'] = at('users.err_self_password');
+    } elseif ($is_new || $password !== '') {
         $problem = password_problem($password, $confirm);
         if ($problem !== null) {
             $errors['password'] = $problem;
@@ -110,7 +114,7 @@ if (is_post()) {
                  VALUES (?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
-                $user['username'], password_hash($password, PASSWORD_DEFAULT), $user['email'],
+                $user['username'], make_password_hash($password), $user['email'],
                 $user['role'], $user['center_id'], $user['is_active'],
             ]);
             flash('success', at('users.created'));
@@ -122,9 +126,6 @@ if (is_post()) {
             if ($password !== '') {
                 // Şifre değişince o kullanıcının açık oturumları kendiliğinden düşer (bkz. current_user)
                 set_user_password((int) $id, $password);
-                if ($is_self) {
-                    refresh_own_session_fingerprint();   // kendi şifresini değiştiren admin oturumda kalsın
-                }
             }
             flash('success', at('users.updated'));
         }

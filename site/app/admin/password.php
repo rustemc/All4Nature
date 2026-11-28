@@ -19,7 +19,7 @@ if (is_post()) {
         $errors['current_password'] = at('login.locked', ['seconds' => $wait]);
     } elseif (!password_verify($current, $me['password_hash'])) {
         // Yanlış mevcut şifre de giriş kilidine sayılır (tahmin denemelerine karşı)
-        record_failed_login($me['username']);
+        record_login_attempt($me['username']);
         $errors['current_password'] = at('password.wrong_current');
     }
     $problem = password_problem($new, $confirm);

@@ -25,7 +25,9 @@ function e($text): string
 // Site içi adres üretir: url('centers/mtirala') -> /centers/mtirala
 function url(string $path = ''): string
 {
-    return '/' . ltrim($path, '/');
+    // Güvenlik: baştaki / ve \ işaretleri atılır; "//kotusite.com" veya "/\kotusite.com"
+    // gibi başka siteye giden adresler üretilemez
+    return '/' . ltrim($path, '/\\');
 }
 
 // CSS/JS/görsel adresi. Sonuna dosyanın değişme zamanı eklenir; dosya

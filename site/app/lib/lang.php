@@ -58,5 +58,9 @@ function t(string $key, array $replace = []): string
 // Dil seçicideki linkler: aynı sayfa, farklı dil
 function lang_url(string $lang): string
 {
-    return url(current_path()) . '?lang=' . rawurlencode($lang);
+    // Adresteki diğer seçimler (ör. takvimde ay ve merkez filtresi) korunur, yalnızca dil değişir.
+    // http_build_query değerleri adrese uygun biçimde kodlar.
+    $query = $_GET;
+    $query['lang'] = $lang;
+    return url(current_path()) . '?' . http_build_query($query);
 }

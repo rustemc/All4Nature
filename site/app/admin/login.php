@@ -22,21 +22,19 @@ if (!app_key_ok()) {
     $username = mb_substr(post_str('username'), 0, 60);
     $password = (string) ($_POST['password'] ?? '');
 
-    $wait = login_lock_remaining($username);
-    if ($wait > 0) {
-        // Kilitliyken şifre hiç kontrol edilmez (tahmin denemeleri boşa gider)
-        $error = at('login.locked', ['seconds' => $wait]);
+    $result = attempt_login($username, $password);
+    if (isset($result['user'])) {
+        login_user($result['user']);
+        redirect('admin');
+    }
+    if (isset($result['locked'])) {
+        $error = at('login.locked', ['seconds' => $result['locked']]);
     } else {
-        $user = attempt_login($username, $password);
-        if ($user !== null) {
-            login_user($user);
-            redirect('admin');
-        }
         // Bu deneme 5. hata olduysa kullanıcıya bekleme süresini hemen söyle
         $wait  = login_lock_remaining($username);
         $error = $wait > 0 ? at('login.locked', ['seconds' => $wait]) : at('login.failed');
-        app_log('INFO', 'Failed admin login');   // kişisel veri (kullanıcı adı/IP) yazılmaz
     }
+    app_log('INFO', 'Failed admin login');       // kişisel veri (kullanıcı adı/IP) yazılmaz
 }
 
 $title = at('login.title');

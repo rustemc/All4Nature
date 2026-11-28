@@ -9,6 +9,7 @@ $bare   = $bare ?? false;
 $me     = $bare ? null : current_user();
 
 // Menü: [adres, metin anahtarı, kimlik, yalnızca admin mi]
+// Döngü değişkenleri $nav_ ile başlar: sayfanın kendi $id gibi değişkenlerini ezmesin.
 // Sonraki aşamalarda yeni bölümler buraya eklenir.
 $admin_nav = [
     ['admin',          'nav.dashboard', 'dashboard', false],
@@ -64,11 +65,11 @@ $flash = take_flash();
     <?php if ($me): ?>
         <nav class="admin-nav collapse d-lg-block" id="adminNav" aria-label="<?= e(at('panel.menu')) ?>">
             <ul class="list-unstyled mb-0">
-                <?php foreach ($admin_nav as [$path, $label, $id, $admin_only]): ?>
-                    <?php if ($admin_only && $me['role'] !== 'admin') { continue; } ?>
+                <?php foreach ($admin_nav as [$nav_path, $nav_label, $nav_id, $nav_admin_only]): ?>
+                    <?php if ($nav_admin_only && $me['role'] !== 'admin') { continue; } ?>
                     <li>
-                        <a href="<?= e(url($path)) ?>" class="<?= $active === $id ? 'active' : '' ?>"
-                           <?= $active === $id ? 'aria-current="page"' : '' ?>><?= e(at($label)) ?></a>
+                        <a href="<?= e(url($nav_path)) ?>" class="<?= $active === $nav_id ? 'active' : '' ?>"
+                           <?= $active === $nav_id ? 'aria-current="page"' : '' ?>><?= e(at($nav_label)) ?></a>
                     </li>
                 <?php endforeach; ?>
                 <li class="mt-3">

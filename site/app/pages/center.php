@@ -1,11 +1,13 @@
 <?php
 // Tek merkezin sayfası: /centers/{slug}. Merkez bulunamazsa 404.
-// Yaklaşan etkinlikler ve "Book a visit" formu Aşama 3-4'te eklenecek.
+// Altında bu merkezin yaklaşan etkinlikleri listelenir. "Book a visit" formu Aşama 4'te eklenecek.
 
 $center = get_center_by_slug($params['slug'] ?? '');
 if ($center === null) {
     not_found();
 }
+
+$upcoming = calendar_upcoming_events((int) $center['id'], 5);
 
 $page_title = $center['name'];
 $active_nav = 'centers';
@@ -28,8 +30,18 @@ require APP_DIR . '/templates/header.php';
                     <!-- nl2br: açıklamadaki satır sonlarını korur; e() önce çalıştığı için güvenli -->
                     <p><?= nl2br(e($center['description'])) ?></p>
                 <?php endif; ?>
-                <h2 class="h4"><?= e(t('centers.upcoming')) ?></h2>
-                <p class="text-muted-strong"><?= e(t('centers.upcoming_soon')) ?></p>
+                <!-- Bu merkezin yaklaşan etkinlikleri (en fazla 5; tamamı takvimde) -->
+                <h2 class="h4 mt-4"><?= e(t('centers.upcoming')) ?></h2>
+                <?php if (!$upcoming): ?>
+                    <p class="text-muted-strong"><?= e(t('calendar.center_empty')) ?></p>
+                <?php else: ?>
+                    <div class="event-list event-list-compact">
+                        <?php foreach ($upcoming as $ev): $card_heading = 'h3'; $card_show_center = false; ?>
+                            <?php require APP_DIR . '/templates/event_card.php'; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+                <a class="link-arrow" href="<?= e(calendar_url(['center' => $center['slug']])) ?>"><?= e(t('calendar.center_calendar')) ?></a>
             </div>
             <div class="col-lg-5">
                 <div class="info-panel">

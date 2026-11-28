@@ -79,3 +79,45 @@ body.admin { background: var(--a4n-mist); font-size: 1rem; }
     .admin-main { padding: 1.25rem; }
     .admin-brand span { display: none; }
 }
+
+/* --- AŞAMA 3: etkinlikler ve etkinlik türleri --- */
+.admin-filters {                                   /* liste üstündeki filtre kutusu */
+    background: #fff;
+    border: 1px solid var(--a4n-line);
+    border-radius: var(--a4n-radius);
+    padding: .75rem 1rem;
+}
+.admin-input-short { max-width: 10rem; }           /* sıra numarası gibi kısa sayılar */
+.admin-danger-zone { border-color: #f1aeb5; }      /* silme kutusu: hafif kırmızı çerçeve */
+.admin-table-events { min-width: 720px; }         /* dar ekranda sütunlar ezilmesin; tablo yana kayar */
+
+/* --- AŞAMA 3: Resources --- */
+.resource-file-row {                               /* materyal formunda her dosya satırı */
+    border: 1px solid var(--a4n-line);
+    border-radius: var(--a4n-radius-sm);
+    padding: .75rem 1rem;
+    margin-bottom: .75rem;
+    background: var(--a4n-mist);
+}
+.permalink-box { border-left: 5px solid var(--a4n-leaf); }   /* QR kodlar için kalıcı link kutusu */
+.permalink-input { font-family: monospace; font-size: 1.05rem; }
+@media (max-width: 575.98px) { .permalink-input { font-size: .85rem; } }
+
+/* Haber formu: mevcut görselin küçük önizlemesi */
+.news-admin-thumb { width: 160px; height: 100px; object-fit: cover; border-radius: var(--a4n-radius-sm); border: 1px solid var(--a4n-line); }
+
+/* --- AŞAMA 3: kapalı günler, ziyaret saatleri, merkezler --- */
+.admin-table-closed { min-width: 560px; }          /* dar ekranda sütunlar ezilmesin; tablo yana kayar */
+.slot-table { min-width: 680px; }
+.slot-table .slot-day th {                         /* haftanın günü başlık satırı */
+    background: var(--a4n-mist);
+    color: var(--a4n-forest);
+    font-size: .9rem;
+    font-weight: 700;
+}
+.slot-table .slot-cap { max-width: 8rem; }
+.slot-inactive td { background: #f6f7f6; }         /* pasif saat: hafif gri satır */
+
+/* Tablo kutusu "relative": içindeki gizli (visually-hidden, position:absolute) metinler
+   kaydırma kutusunun dışına taşıp telefonda sayfayı yatay kaydırmasın */
+.admin-table-wrap { position: relative; }

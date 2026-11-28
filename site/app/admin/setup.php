@@ -28,11 +28,11 @@ if (!app_key_ok()) {
     $confirm  = (string) ($_POST['password_confirm'] ?? '');
 
     // Yanlış anahtar denemeleri de giriş kilidine sayılır (tahmin etmeyi zorlaştırır)
-    $wait = login_lock_remaining('setup');
+    $wait = login_lock_remaining('#setup');   // '#' geçerli kullanıcı adında olamaz; gerçek bir hesapla karışmaz
     if ($wait > 0) {
         $errors['general'] = at('login.locked', ['seconds' => $wait]);
     } elseif (!hash_equals((string) config('app_key'), $key)) {
-        record_failed_login('setup');
+        record_login_attempt('#setup');
         $errors['setup_key'] = at('setup.key_wrong');
     }
     if (!preg_match('/^[A-Za-z0-9._-]{3,60}$/', $values['username'])) {
@@ -55,7 +55,7 @@ if (!app_key_ok()) {
             "INSERT INTO users (username, password_hash, email, role, center_id, is_active)
              VALUES (?, ?, ?, 'admin', NULL, 1)"
         );
-        $stmt->execute([$values['username'], password_hash($password, PASSWORD_DEFAULT), $values['email']]);
+        $stmt->execute([$values['username'], make_password_hash($password), $values['email']]);
         app_log('INFO', 'First administrator account created');
         flash('success', at('setup.done'));
         redirect('admin/login');

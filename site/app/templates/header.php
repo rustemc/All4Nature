@@ -36,7 +36,7 @@ $nav_items = [
 <a class="visually-hidden-focusable skip-link" href="#main"><?= e(t('skip_to_content')) ?></a>
 
 <header class="site-header">
-    <nav class="navbar navbar-expand-lg">
+    <nav class="navbar navbar-expand-xl">
         <div class="container">
             <!-- Program logosu + All4Nature logosu birlikte (Interreg kuralı: ayrı kullanılmaz) -->
             <a class="navbar-brand" href="<?= e(url('')) ?>" aria-label="<?= e(t('home_link_label')) ?>">
@@ -51,7 +51,7 @@ $nav_items = [
             </button>
 
             <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav ms-auto align-items-lg-center">
+                <ul class="navbar-nav ms-auto align-items-xl-center">
                     <?php foreach ($nav_items as [$path, $label, $id]): ?>
                         <li class="nav-item">
                             <a class="nav-link<?= $active_nav === $id ? ' active' : '' ?>"
@@ -79,7 +79,7 @@ $nav_items = [
                         </ul>
                     </li>
 
-                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                    <li class="nav-item ms-xl-2 mt-2 mt-xl-0">
                         <!-- Aşama 4'te ziyaret randevusu formuna (/visit) bağlanacak -->
                         <a class="btn btn-accent" href="<?= e(url('centers')) ?>"><?= e(t('nav.book')) ?></a>
                     </li>

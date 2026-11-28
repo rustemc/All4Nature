@@ -3,11 +3,17 @@
 // (5 hata = 2 dakika bekleme), oturum süresi ve rol (admin / editor) kontrolleri.
 // Panel sayfaları en başta require_login() veya require_admin() çağırır.
 
-const LOGIN_MAX_FAILURES   = 5;       // bu kadar hatalı denemeden sonra...
+const LOGIN_MAX_FAILURES   = 5;       // aynı IP'den bu kadar hatalı denemeden sonra...
 const LOGIN_LOCK_SECONDS   = 120;     // ...bu kadar saniye beklenir (2 dk)
+const LOGIN_MAX_PER_USER   = 20;      // bir kullanıcı adına TÜM IP'lerden 2 dk'da en fazla deneme (dağıtık saldırıya karşı)
 const SESSION_IDLE_SECONDS = 1800;    // 30 dk işlem yapılmazsa oturum kapanır
 const PASSWORD_MIN_LENGTH  = 10;
 const PASSWORD_MAX_LENGTH  = 72;      // password_hash (bcrypt) 72 bayttan sonrasını dikkate almaz
+const PASSWORD_COST        = 12;      // şifre özetinin "zorluğu"; PHP sürümü değişse de hep aynı kalsın diye sabit
+
+// Var olmayan kullanıcı için sahte şifre kontrolünde kullanılan özet (aynı zorlukta, cost 12).
+// Böylece var olan ve olmayan kullanıcı adları aynı sürede cevaplanır.
+const DUMMY_PASSWORD_HASH = '$2y$12$gI/nTA6OhkTeo.XBY9lGNezx9feXuLubDsWaZksjSBKbKpH5ngN72';
 
 // app_key ayarlanmış ve yeterince uzun mu? (bkz. config.example.php)
 function app_key_ok(): bool
@@ -25,61 +31,91 @@ function ip_hash(): string
     return hash_hmac('sha256', $ip, (string) config('app_key', ''));
 }
 
-// Bu kullanıcı adı veya bu IP için son 2 dakikadaki hatalı deneme sayısı 5'e
-// ulaştıysa kalan bekleme süresini (saniye) döndürür; kilit yoksa 0.
-function login_lock_remaining(string $username): int
+// Şifre özeti üretir (her yerde aynı yöntem ve zorluk)
+function make_password_hash(string $password): string
 {
-    $stmt = db()->prepare(
-        'SELECT COUNT(*) AS n, MIN(attempted_at) AS first_at FROM login_attempts
-          WHERE (username = ? OR ip_hash = ?) AND attempted_at > (NOW() - INTERVAL ? SECOND)'
-    );
-    $stmt->execute([$username, ip_hash(), LOGIN_LOCK_SECONDS]);
-    $row = $stmt->fetch();
-    if ((int) $row['n'] < LOGIN_MAX_FAILURES) {
-        return 0;
-    }
-    // Pencere içindeki en eski deneme 2 dk'yı doldurunca kilit açılır
-    $remaining = strtotime($row['first_at']) + LOGIN_LOCK_SECONDS - time();
-    return max(1, $remaining);
+    return password_hash($password, PASSWORD_BCRYPT, ['cost' => PASSWORD_COST]);
 }
 
-function record_failed_login(string $username): void
+// Kilit var mı? Varsa kalan bekleme süresi (saniye), yoksa 0.
+// Kural: son 2 dakikada bu IP'den 5'ten fazla deneme VEYA bu kullanıcı adına
+// (her yerden) 20'den fazla deneme. Neden ikisi: tek bir saldırgan IP'sinden
+// hızla kilitlenir; ama bir yabancı başka yerden 5 yanlış deneme yaparak gerçek
+// admini sürekli dışarıda bırakamaz (kullanıcı adı sınırı daha yüksek).
+// Süre SQL içinde hesaplanır: PHP ile MySQL saat dilimi farklı olsa da doğru çıkar.
+function login_lock_remaining(string $username, int $allowed = LOGIN_MAX_FAILURES): int
+{
+    $checks = [
+        ['SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, NOW(), MIN(attempted_at) + INTERVAL ? SECOND) AS wait_s
+             FROM login_attempts WHERE ip_hash = ? AND attempted_at > (NOW() - INTERVAL ? SECOND)',
+         [LOGIN_LOCK_SECONDS, ip_hash(), LOGIN_LOCK_SECONDS], $allowed],
+        ['SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, NOW(), MIN(attempted_at) + INTERVAL ? SECOND) AS wait_s
+             FROM login_attempts WHERE username = ? AND attempted_at > (NOW() - INTERVAL ? SECOND)',
+         [LOGIN_LOCK_SECONDS, $username, LOGIN_LOCK_SECONDS], LOGIN_MAX_PER_USER],
+    ];
+    $wait = 0;
+    foreach ($checks as [$sql, $args, $limit]) {
+        $stmt = db()->prepare($sql);
+        $stmt->execute($args);
+        $row = $stmt->fetch();
+        if ((int) $row['n'] >= $limit) {
+            $wait = max($wait, (int) $row['wait_s'], 1);
+        }
+    }
+    return $wait;
+}
+
+// Bir deneme kaydı ekler. Giriş sayfası bunu şifreyi kontrol etmeden ÖNCE çağırır:
+// aynı anda gönderilen çok sayıda istek de sayılsın, sınırı aşamasın diye.
+// Başarılı girişte kayıt silinir; yani tablo yalnızca hatalı denemeleri tutar.
+function record_login_attempt(string $username): int
 {
     $stmt = db()->prepare('INSERT INTO login_attempts (username, ip_hash) VALUES (?, ?)');
     $stmt->execute([mb_substr($username, 0, 60), ip_hash()]);
-    // Bir günden eski kayıtlar artık işe yaramaz; tablo büyümesin
+    cleanup_login_attempts();
+    return (int) db()->lastInsertId();
+}
+
+// Bir günden eski kayıtlar artık işe yaramaz; tablo büyümesin (KVKK: gereksiz veri tutulmaz)
+function cleanup_login_attempts(): void
+{
     db()->exec('DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 1 DAY)');
 }
 
-// Giriş denemesi. Başarılıysa kullanıcı satırını, değilse null döndürür.
-function attempt_login(string $username, string $password): ?array
+// Giriş denemesi: önce deneme kaydedilir, sonra kilit kontrol edilir, sonra şifre.
+// Döndürür: ['user' => satır] başarılıysa, ['locked' => saniye] kilitliyse, [] yanlışsa.
+function attempt_login(string $username, string $password): array
 {
+    $attempt_id = record_login_attempt($username);
+    // Bu deneme dahil sayılır: 6. deneme (5 hatadan sonra) kilide takılır
+    $wait = login_lock_remaining($username, LOGIN_MAX_FAILURES + 1);
+    if ($wait > 0) {
+        return ['locked' => $wait];           // kilitliyken şifre hiç kontrol edilmez
+    }
+
     $stmt = db()->prepare('SELECT * FROM users WHERE username = ? AND is_active = 1');
     $stmt->execute([$username]);
     $user = $stmt->fetch() ?: null;
 
     // Güvenlik: kullanıcı yoksa bile sahte bir şifre kontrolü yapılır. Böylece
     // "bu kullanıcı adı var mı?" sorusunun cevabı cevap süresinden anlaşılmaz.
-    $hash = $user['password_hash'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
-    $ok   = password_verify($password, $hash) && $user !== null;
-
+    $ok = password_verify($password, $user['password_hash'] ?? DUMMY_PASSWORD_HASH) && $user !== null;
     if (!$ok) {
-        record_failed_login($username);
-        return null;
+        return [];                            // deneme kaydı kalır = hatalı deneme sayılır
     }
 
-    // Başarılı giriş: bu kullanıcının hatalı deneme sayacı sıfırlanır
-    db()->prepare('DELETE FROM login_attempts WHERE username = ? OR ip_hash = ?')
-        ->execute([$username, ip_hash()]);
+    // Başarılı giriş: YALNIZCA bu kullanıcının kayıtları silinir. (Bu IP'nin başka
+    // kullanıcı adlarına yaptığı hatalı denemeler silinmez; yoksa bir editör kendi
+    // girişiyle sayacı sıfırlayıp admin şifresini sınırsız deneyebilirdi.)
+    db()->prepare('DELETE FROM login_attempts WHERE id = ? OR username = ?')->execute([$attempt_id, $username]);
 
-    // PHP daha güçlü bir şifreleme yöntemine geçtiyse şifre sessizce yenilenir
-    if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
-        set_user_password((int) $user['id'], $password);
-        $user['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+    // Şifre özeti eski yöntem/zorluktaysa sessizce yenilenir
+    if (password_needs_rehash($user['password_hash'], PASSWORD_BCRYPT, ['cost' => PASSWORD_COST])) {
+        $user['password_hash'] = set_user_password((int) $user['id'], $password);
     }
 
     db()->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
-    return $user;
+    return ['user' => $user];
 }
 
 // Kullanıcıyı oturuma alır.
@@ -199,15 +235,21 @@ function can_access_center(int $center_id): bool
     return $scope === null || $scope === $center_id;
 }
 
-function set_user_password(int $user_id, string $password): void
+// Şifreyi değiştirir ve yeni özeti döndürür (oturum izini aynı özetten hesaplamak için)
+function set_user_password(int $user_id, string $password): string
 {
+    $hash = make_password_hash($password);
     $stmt = db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
-    $stmt->execute([password_hash($password, PASSWORD_DEFAULT), $user_id]);
+    $stmt->execute([$hash, $user_id]);
+    return $hash;
 }
 
 // Şifre kurallarına uyuyor mu? Uymuyorsa hata metni, uyuyorsa null.
 function password_problem(string $password, string $confirm): ?string
 {
+    if (strpos($password, "\0") !== false) {
+        return at('password.invalid_char');   // bcrypt boş (NUL) karakteri kabul etmez
+    }
     $len = strlen($password);
     if ($len < PASSWORD_MIN_LENGTH) {
         return at('password.too_short', ['n' => PASSWORD_MIN_LENGTH]);

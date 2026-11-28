@@ -72,8 +72,46 @@ require APP_DIR . '/templates/header.php';
 </section>
 
 <!-- AŞAMA 3: YAKLAŞAN ETKİNLİKLER (takvim) -->
+<?php $home_events = calendar_upcoming_events(null, 3); ?>
+<?php if ($home_events): ?>
+    <!-- Yaklaşan ilk 3 etkinlik; etkinlik yoksa bölüm hiç görünmez (ana sayfa sade kalsın) -->
+    <section class="section home-events">
+        <div class="container">
+            <div class="home-events-head">
+                <h2 class="section-title mb-0"><?= e(t('calendar.upcoming_title')) ?></h2>
+                <a class="link-arrow" href="<?= e(url('calendar')) ?>"><?= e(t('calendar.see_calendar')) ?></a>
+            </div>
+            <div class="event-grid">
+                <?php foreach ($home_events as $ev): $card_heading = 'h3'; $card_show_center = true; ?>
+                    <?php require APP_DIR . '/templates/event_card.php'; ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+<?php endif; ?>
 
 <!-- AŞAMA 3: SON HABERLER -->
+<?php
+// Son 3 haber. Hiç haber yoksa bölüm hiç görünmez (ana sayfa sade kalsın).
+$latest_news = get_public_news(null, 3);
+?>
+<?php if ($latest_news): ?>
+<section class="section home-news">
+    <div class="container">
+        <div class="home-news-head">
+            <h2 class="section-title"><?= e(t('news.latest')) ?></h2>
+            <a href="<?= e(url('news')) ?>" class="link-arrow"><?= e(t('news.all')) ?></a>
+        </div>
+        <div class="row g-4">
+            <?php foreach ($latest_news as $n): ?>
+                <div class="col-md-6 col-lg-4">
+                    <?php $card_heading = 'h3'; require APP_DIR . '/templates/news_card.php'; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
 <!-- Proje künyesi (broşürün alt şeridi gibi koyu yeşil) -->
 <section class="facts" aria-label="<?= e(t('home.facts_label')) ?>">

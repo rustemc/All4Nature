@@ -13,6 +13,10 @@ if (!is_file(APP_DIR . '/config.php')) {
 }
 $GLOBALS['config'] = require APP_DIR . '/config.php';
 
+// Saat dilimi: "bugün" ve başvuru tarihleri buna göre hesaplanır. Varsayılan Lead
+// Partner'ın saati (Türkiye). config.php'de 'timezone' ile değiştirilebilir.
+date_default_timezone_set($GLOBALS['config']['timezone'] ?? 'Europe/Istanbul');
+
 require APP_DIR . '/lib/helpers.php';
 require APP_DIR . '/lib/db.php';
 require APP_DIR . '/lib/lang.php';
@@ -22,6 +26,10 @@ require APP_DIR . '/lib/admin.php';
 require APP_DIR . '/lib/auth.php';
 require APP_DIR . '/lib/content.php';
 require APP_DIR . '/lib/uploads.php';
+require APP_DIR . '/lib/visits.php';
+require APP_DIR . '/lib/calendar.php';
+require APP_DIR . '/lib/news.php';
+require APP_DIR . '/lib/resources.php';
 
 // --- Hata yönetimi -------------------------------------------------------
 // Güvenlik: ziyaretçiye teknik hata detayı gösterilmez (saldırgana bilgi
@@ -57,10 +65,11 @@ session_name('a4n_session');
 session_set_cookie_params([
     'lifetime' => 0,
     'path'     => '/',
-    'secure'   => is_https(),
+    'secure'   => config('env') === 'production' || is_https(),   // canlıda her zaman yalnızca HTTPS
     'httponly' => true,
     'samesite' => 'Strict',
 ]);
+ini_set('session.gc_maxlifetime', '3600');            // sunucu oturumu 30 dk hareketsizlik sınırından önce silmesin
 ini_set('session.use_strict_mode', '1');                // sahte oturum kimliklerini kabul etme
 session_start();
 
