@@ -3,7 +3,6 @@
 // proje adı. Altında broşürdeki dört tema, sonra beş merkezi
 // birbirine bağlayan "patika" listesi ve proje künyesi (Interreg zorunluluğu).
 // Kaydırma efektleri public/assets/js/main.js içinde; JS kapalıysa sayfa sade görünür.
-// Yaklaşan etkinlikler ve son haberler Aşama 3'te eklenecek.
 
 $page_title = '';
 $active_nav = 'home';
@@ -71,6 +70,10 @@ require APP_DIR . '/templates/header.php';
         </div>
     </div>
 </section>
+
+<!-- AŞAMA 3: YAKLAŞAN ETKİNLİKLER (takvim) -->
+
+<!-- AŞAMA 3: SON HABERLER -->
 
 <!-- Proje künyesi (broşürün alt şeridi gibi koyu yeşil) -->
 <section class="facts" aria-label="<?= e(t('home.facts_label')) ?>">
