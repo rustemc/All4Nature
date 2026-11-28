@@ -11,6 +11,9 @@ $nav_items = [
     ['',         'nav.home',     'home'],
     ['about',    'nav.about',    'about'],
     ['centers',  'nav.centers',  'centers'],
+    ['calendar', 'nav.calendar', 'calendar'],
+    ['news',     'nav.news',     'news'],
+    ['resources','nav.resources','resources'],
     ['partners', 'nav.partners', 'partners'],
     ['contact',  'nav.contact',  'contact'],
 ];

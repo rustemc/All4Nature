@@ -19,6 +19,9 @@ return [
     'nav.home'           => 'Home',
     'nav.about'          => 'About',
     'nav.centers'        => 'Nature Centers',
+    'nav.calendar'       => 'Calendar',
+    'nav.news'           => 'News',
+    'nav.resources'      => 'Resources',
     'nav.partners'       => 'Partners',
     'nav.contact'        => 'Contact',
     'nav.book'           => 'Book a visit',
@@ -118,4 +121,10 @@ return [
     'notfound.title'     => 'Page not found',
     'notfound.text'      => 'The page you are looking for does not exist or has been moved.',
     'notfound.back'      => 'Go to the home page',
+
+    // === AŞAMA 3: TAKVİM VE ETKİNLİKLER (ziyaretçi) ===
+
+    // === AŞAMA 3: HABERLER (ziyaretçi) ===
+
+    // === AŞAMA 3: RESOURCES (ziyaretçi) ===
 ];

@@ -13,6 +13,13 @@ return [
     'centers/{slug}' => 'center',
     'partners'       => 'partners',
     'contact'        => 'contact',
+    // AŞAMA 3 ZİYARETÇİ ADRESLERİ
+    'calendar'       => 'calendar',
+    'events/{id}'    => 'event',
+    'news'           => 'news',
+    'news/{id}'      => 'news_item',
+    'resources'      => 'resources',
+    'r/{id}'         => 'resource',     // QR kodlar için 10 yıl değişmeyecek kalıcı adres
 
     // --- Yönetim paneli (yalnızca İngilizce; sitede linki yok) ---
     'admin'                => 'admin:dashboard',
@@ -23,4 +30,25 @@ return [
     'admin/users'          => 'admin:users',
     'admin/users/new'      => 'admin:user_form',
     'admin/users/{id}'     => 'admin:user_form',
+
+    // AŞAMA 3: etkinlikler ve etkinlik türleri
+    'admin/events'           => 'admin:events',
+    'admin/events/new'       => 'admin:event_form',
+    'admin/events/{id}'      => 'admin:event_form',
+    'admin/event-types'      => 'admin:event_types',
+    'admin/event-types/new'  => 'admin:event_type_form',
+    'admin/event-types/{id}' => 'admin:event_type_form',
+    // AŞAMA 3: kapalı günler, ziyaret saatleri, merkez bilgileri
+    'admin/closed-days'      => 'admin:closed_days',
+    'admin/visit-slots'      => 'admin:visit_slots',
+    'admin/centers'          => 'admin:centers',
+    'admin/centers/{id}'     => 'admin:center_form',
+    // AŞAMA 3: haberler
+    'admin/news'             => 'admin:news',
+    'admin/news/new'         => 'admin:news_form',
+    'admin/news/{id}'        => 'admin:news_form',
+    // AŞAMA 3: Resources
+    'admin/resources'        => 'admin:resources',
+    'admin/resources/new'    => 'admin:resource_form',
+    'admin/resources/{id}'   => 'admin:resource_form',
 ];

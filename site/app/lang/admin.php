@@ -31,6 +31,13 @@ return [
     // --- Menü ---
     'nav.dashboard'       => 'Dashboard',
     'nav.users'           => 'Users',
+    'nav.events'          => 'Events',
+    'nav.closed_days'     => 'Closed days',
+    'nav.visit_slots'     => 'Visiting hours',
+    'nav.news'            => 'News',
+    'nav.resources'       => 'Resources',
+    'nav.centers'         => 'Centres',
+    'nav.event_types'     => 'Event types',
     'nav.password'        => 'Change password',
     'nav.logout'          => 'Log out',
 
@@ -110,4 +117,35 @@ return [
     'password.too_short'  => 'The password must be at least {n} characters long.',
     'password.too_long'   => 'The password can be at most {n} characters long.',
     'password.mismatch'   => 'The two passwords do not match.',
+
+    // --- Çok dilli içerik formları (ortak) ---
+    'content.lang_intro'   => 'English is required. Other languages are optional: if a language is left empty, the English text is shown on that language version of the site.',
+    'content.lang_optional' => 'Optional. Fill in only if you have a {lang} version.',
+    'content.filled'       => 'filled',
+    'content.en_required'  => 'The English version is required.',
+    'content.lang_required' => 'Fill in this field too, or leave the whole {lang} tab empty.',
+    'content.too_long'     => 'Too long: at most {n} characters.',
+    'common.err_date'      => 'Enter a valid date.',
+    'common.err_time'      => 'Enter a valid time (HH:MM).',
+    'common.confirm_delete' => 'Delete this permanently?',
+    'common.deleted'       => 'Deleted.',
+    'common.actions'       => 'Actions',
+    'common.filter'        => 'Filter',
+    'common.center'        => 'Centre',
+    'common.published'     => 'Published',
+    'common.draft'         => 'Hidden',
+
+    // --- Dosya yükleme (ortak) ---
+    'upload.too_big'       => 'The file is too large (maximum {mb} MB).',
+    'upload.failed'        => 'The file could not be uploaded. Please try again.',
+    'upload.wrong_type_pdf' => 'Only PDF files are allowed.',
+    'upload.wrong_type_image' => 'Only JPG or PNG images are allowed.',
+
+    // === AŞAMA 3: ETKİNLİKLER VE ETKİNLİK TÜRLERİ ===
+
+    // === AŞAMA 3: KAPALI GÜNLER, ZİYARET SAATLERİ, MERKEZLER ===
+
+    // === AŞAMA 3: HABERLER ===
+
+    // === AŞAMA 3: RESOURCES ===
 ];

@@ -12,7 +12,13 @@ $me     = $bare ? null : current_user();
 // Sonraki aşamalarda yeni bölümler buraya eklenir.
 $admin_nav = [
     ['admin',          'nav.dashboard', 'dashboard', false],
-    // AŞAMA 3 MENÜ ÖĞELERİ (takvim, haberler, kaynaklar) buraya eklenir
+    ['admin/events',      'nav.events',      'events',      false],
+    ['admin/closed-days', 'nav.closed_days', 'closed_days', false],
+    ['admin/visit-slots', 'nav.visit_slots', 'visit_slots', false],
+    ['admin/news',        'nav.news',        'news',        false],
+    ['admin/resources',   'nav.resources',   'resources',   false],
+    ['admin/centers',     'nav.centers',     'centers',     false],
+    ['admin/event-types', 'nav.event_types', 'event_types', true],
     ['admin/users',    'nav.users',     'users',     true],
     ['admin/password', 'nav.password',  'password',  false],
 ];
