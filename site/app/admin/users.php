@@ -1,0 +1,64 @@
+<?php
+// Kullanıcı listesi. Yalnızca site yöneticisi (admin) görür.
+$me     = require_admin();
+$title  = at('users.title');
+$active = 'users';
+
+$users = db()->query(
+    "SELECT u.id, u.username, u.email, u.role, u.is_active, u.last_login_at, ct.name AS center_name
+       FROM users u
+       LEFT JOIN center_translations ct ON ct.center_id = u.center_id AND ct.lang = 'en'
+      ORDER BY u.role, u.username"
+)->fetchAll();
+
+require __DIR__ . '/templates/top.php';
+?>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0"><?= e(at('users.title')) ?></h1>
+    <a class="btn btn-accent btn-sm" href="<?= e(url('admin/users/new')) ?>"><?= e(at('users.new')) ?></a>
+</div>
+
+<?php if (!$users): ?>
+    <p><?= e(at('users.none')) ?></p>
+<?php else: ?>
+    <div class="table-responsive admin-table-wrap">
+        <table class="table align-middle admin-table">
+            <thead>
+            <tr>
+                <th scope="col"><?= e(at('users.username')) ?></th>
+                <th scope="col"><?= e(at('users.role')) ?></th>
+                <th scope="col"><?= e(at('users.center')) ?></th>
+                <th scope="col"><?= e(at('users.status')) ?></th>
+                <th scope="col"><?= e(at('users.last_login')) ?></th>
+                <th scope="col"><span class="visually-hidden"><?= e(at('common.edit')) ?></span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($users as $u): ?>
+                <tr>
+                    <td>
+                        <strong><?= e($u['username']) ?></strong>
+                        <?= (int) $u['id'] === (int) $me['id'] ? '<span class="text-muted small">' . e(at('users.you')) . '</span>' : '' ?>
+                        <div class="small text-muted"><?= e($u['email']) ?></div>
+                    </td>
+                    <td><?= e(at('role.' . $u['role'])) ?></td>
+                    <td><?= e($u['role'] === 'admin' ? at('common.all_centers') : ($u['center_name'] ?? '—')) ?></td>
+                    <td>
+                        <?php if ($u['is_active']): ?>
+                            <span class="badge text-bg-success"><?= e(at('users.status_active')) ?></span>
+                        <?php else: ?>
+                            <span class="badge text-bg-secondary"><?= e(at('users.status_inactive')) ?></span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="small"><?= e($u['last_login_at'] ?? at('common.never')) ?></td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary btn-sm" href="<?= e(url('admin/users/' . (int) $u['id'])) ?>"
+                           aria-label="<?= e(at('common.edit') . ' ' . $u['username']) ?>"><?= e(at('common.edit')) ?></a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
+<?php require __DIR__ . '/templates/bottom.php';

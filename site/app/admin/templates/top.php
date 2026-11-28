@@ -1,0 +1,83 @@
+<?php
+// Panel sayfalarının üst kısmı: <head>, üst çubuk, sol menü.
+// Sayfa bunu çağırmadan önce $title (sayfa başlığı) ve $active (menüdeki kimlik) ayarlar.
+// Giriş sayfası gibi menüsüz sayfalar $bare = true verir.
+
+$title  = $title ?? '';
+$active = $active ?? '';
+$bare   = $bare ?? false;
+$me     = $bare ? null : current_user();
+
+// Menü: [adres, metin anahtarı, kimlik, yalnızca admin mi]
+// Sonraki aşamalarda yeni bölümler buraya eklenir.
+$admin_nav = [
+    ['admin',          'nav.dashboard', 'dashboard', false],
+    // AŞAMA 3 MENÜ ÖĞELERİ (takvim, haberler, kaynaklar) buraya eklenir
+    ['admin/users',    'nav.users',     'users',     true],
+    ['admin/password', 'nav.password',  'password',  false],
+];
+$flash = take_flash();
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="only light">
+    <title><?= e(($title !== '' ? $title . ' | ' : '') . at('panel.name')) ?></title>
+    <link rel="stylesheet" href="<?= e(asset('vendor/bootstrap/css/bootstrap.min.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/fonts.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
+</head>
+<body class="admin">
+<a class="visually-hidden-focusable skip-link" href="#main"><?= e(at('panel.skip')) ?></a>
+
+<header class="admin-top">
+    <div class="container-fluid d-flex align-items-center gap-3">
+        <a class="admin-brand" href="<?= e(url('admin')) ?>">
+            <img src="<?= e(asset('img/logo-programme-all4nature.jpg')) ?>"
+                 alt="Interreg NEXT Black Sea Basin, Co-funded by the European Union | All4Nature"
+                 width="1094" height="236">
+            <span><?= e(at('panel.name')) ?></span>
+        </a>
+        <?php if ($me): ?>
+            <button class="btn btn-sm btn-outline-secondary d-lg-none ms-auto" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav"
+                    aria-expanded="false"><?= e(at('panel.menu')) ?></button>
+            <div class="ms-lg-auto d-none d-lg-flex align-items-center gap-3 small">
+                <span class="text-muted"><?= e(at('panel.signed_in_as', ['name' => $me['username']])) ?></span>
+                <a href="<?= e(url('')) ?>" target="_blank" rel="noopener"><?= e(at('panel.view_site')) ?></a>
+            </div>
+        <?php endif; ?>
+    </div>
+</header>
+
+<div class="admin-body<?= $bare ? ' admin-bare' : '' ?>">
+    <?php if ($me): ?>
+        <nav class="admin-nav collapse d-lg-block" id="adminNav" aria-label="<?= e(at('panel.menu')) ?>">
+            <ul class="list-unstyled mb-0">
+                <?php foreach ($admin_nav as [$path, $label, $id, $admin_only]): ?>
+                    <?php if ($admin_only && $me['role'] !== 'admin') { continue; } ?>
+                    <li>
+                        <a href="<?= e(url($path)) ?>" class="<?= $active === $id ? 'active' : '' ?>"
+                           <?= $active === $id ? 'aria-current="page"' : '' ?>><?= e(at($label)) ?></a>
+                    </li>
+                <?php endforeach; ?>
+                <li class="mt-3">
+                    <!-- Çıkış POST ile yapılır (CSRF korumalı): başka bir site
+                         gizli bir linkle seni panelden çıkaramaz -->
+                    <form method="post" action="<?= e(url('admin/logout')) ?>">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="admin-nav-logout"><?= e(at('nav.logout')) ?></button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    <?php endif; ?>
+
+    <main id="main" class="admin-main">
+        <?php if ($flash): ?>
+            <div class="alert alert-<?= e($flash['type']) ?>" role="status"><?= e($flash['text']) ?></div>
+        <?php endif; ?>

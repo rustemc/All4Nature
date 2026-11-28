@@ -17,6 +17,9 @@ require APP_DIR . '/lib/helpers.php';
 require APP_DIR . '/lib/db.php';
 require APP_DIR . '/lib/lang.php';
 require APP_DIR . '/lib/centers.php';
+require APP_DIR . '/lib/csrf.php';
+require APP_DIR . '/lib/admin.php';
+require APP_DIR . '/lib/auth.php';
 
 // --- Hata yönetimi -------------------------------------------------------
 // Güvenlik: ziyaretçiye teknik hata detayı gösterilmez (saldırgana bilgi

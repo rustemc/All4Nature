@@ -11,6 +11,13 @@ return [
     // Sitenin tam adresi (sonunda / yok). E-postalardaki linkler için kullanılır.
     'base_url' => 'http://all4nature.test',
 
+    // Gizli anahtar: en az 32 karakterlik, rastgele, kimsenin bilmediği bir metin.
+    // Ne işe yarar: (1) giriş denemelerinde IP adresi bununla karıştırılıp tek yönlü
+    // özetlenir, IP'nin kendisi saklanmaz; (2) ilk yönetici hesabı açılırken
+    // (/admin/setup) bu anahtar sorulur, böylece siteyi ilk bulan kişi admin olamaz.
+    // Canlı sitede yerelden FARKLI bir anahtar kullan. Değiştirmen gereken tek yer burası.
+    'app_key' => 'BURAYA-EN-AZ-32-KARAKTERLIK-RASTGELE-BIR-METIN-YAZ',
+
     // Veritabanı bağlantısı. Laragon'da kullanıcı "root", şifre boştur.
     'db' => [
         'host'    => '127.0.0.1',
