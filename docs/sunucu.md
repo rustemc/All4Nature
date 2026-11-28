@@ -7,10 +7,10 @@
 ## Geliştirme ortamı (kendi bilgisayarım)
 - İşletim sistemi: Windows
 - Yerel sunucu paketi: Laragon / XAMPP  →  seçtiğim: Laragon (Kaynak: CLAUDE.md)
-- PHP sürümü (yerel):
-- MySQL / MariaDB sürümü (yerel):
-- Proje klasörü yolu:
-- Site yerelde açılan adres: http://localhost/...
+- PHP sürümü (yerel): 8.3.37 (Rüstem, 2026-11-28)
+- MySQL / MariaDB sürümü (yerel): MySQL 8.4.3; Apache 2.4.71; Mailpit 1.22.3 (yerel e-posta testi için, Aşama 4) (Rüstem, 2026-11-28)
+- Proje klasörü yolu: C:\Users\ruste\OneDrive\Masaüstü\All4Nature Website\site (Laragon'a C:\laragon\www\all4nature bağlantısıyla)
+- Site yerelde açılan adres: http://all4nature.test
 
 ## Alan adı (domain)
 - Alan adı:
