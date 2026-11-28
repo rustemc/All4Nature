@@ -127,3 +127,24 @@
   modu kapatıldı (color-scheme: only light) — Interreg: logo açık zeminde durur
 2026-11-28 — Merkezlere enlem/boylam alanları eklendi (harita için); var olan
   veritabanları için database/updates/2026-11-28-center-map.sql
+2026-11-28 — Tasarım yeniden yapıldı (Rüstem haritalı ve parlamalı hali
+  beğenmedi; broşür temelli yönü seçti). Ana sayfa broşürün sahnesi: manzara
+  görseli (broşürden kesildi, assets/img/landscape.jpg), ortada beyaz dağ
+  zirvesi ve içinde açık yeşil "All4Nature". Kaydırınca manzara yavaş kayar
+  (parallax); beş merkez kaydırdıkça yeşille dolan bir patika üzerinde. Tüm iç
+  sayfaların başında aynı manzaranın alçak şeridi. Hareketi azaltma tercihi
+  olanlarda efektler kapalı; JS kapalıysa sayfa eksiksiz görünür
+2026-11-28 — Logo yine orijinal JPG, beyaz zeminiyle (saydam PNG kullanımdan
+  kalktı); header beyaz olduğu için logo kutusu zemine kaynaşır
+2026-11-28 — Renkler güncellendi: koyu yeşil #26443A, açık yeşil #8CC63F,
+  program mavisi #26489A; köşeler hafif yuvarlak (kart 18px, büyük çerçeve 28px)
+2026-11-28 — Karadeniz haritası ana sayfadan kaldırıldı. black_sea_map.php,
+  black-sea-map.svg ve map_point() artık kullanılmıyor (silinmedi; Rüstem
+  isterse silinecek). Enlem/boylam sütunları veritabanında kalabilir
+2026-11-29 — Ana sayfa üst kısmı yenilendi (Rüstem: broşür görseli bulanık,
+  beyaz kavis eski görünüyor). Yerine kendi çizdiğimiz vektör manzara
+  (templates/hero_scene.php; iç sayfa şeritleri için aynısı img/scene.svg):
+  her ekranda keskin, broşür renklerinde, 6 katman; kaydırınca uzak katmanlar
+  daha yavaş kayar. Başlık sola hizalı, koyu zeminde açık yeşil. Kavis yok.
+  Dört tema yazıları okunur olsun diye kutulu ve kalın. landscape.jpg artık
+  kullanılmıyor

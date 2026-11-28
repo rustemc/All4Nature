@@ -1,6 +1,70 @@
-// Sitenin JavaScript'i (çerçeve yok, düz JavaScript).
-// Şimdilik tek görevi çerez bandı: ziyaretçinin seçimini 'a4n_consent'
-// çerezinde 6 ay saklar; "Accept" denirse Google Analytics'i yükler.
+// Sitenin JavaScript'i (çerçeve yok, düz JavaScript). İki bölüm:
+// 1) Kaydırma efektleri: header gölgesi, ana sayfadaki manzara katmanları (parallax) ve
+//    merkezler patikası. JS kapalıysa sayfa efektsiz ama eksiksiz görünür.
+// 2) Çerez bandı: seçimi 'a4n_consent' çerezinde 6 ay saklar; "Accept"
+//    denirse Google Analytics'i yükler.
+
+(function () {
+    'use strict';
+
+    var header = document.querySelector('.site-header');
+    var layers = document.querySelectorAll('.hero-scene [data-depth]');
+    var trail  = document.querySelector('[data-trail]');
+    var fill   = document.querySelector('[data-trail-fill]');
+    var stops  = document.querySelectorAll('[data-trail-stop]');
+
+    // Ziyaretçi işletim sisteminde "hareketi azalt" demişse manzara kaymaz.
+    // Patika yine dolar: o bir yer değiştirme değil, yalnızca renk değişimi
+    // (CSS bu durumda geçiş animasyonlarını da kapatır).
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (trail && fill) {
+        trail.classList.add('is-live');   // CSS: patika boş başlasın
+    }
+
+    var waiting = false;                  // aynı karede iki kez hesaplama yapma
+
+    function update() {
+        waiting = false;
+        var y = window.scrollY;
+
+        if (header) {
+            header.classList.toggle('is-scrolled', y > 4);
+        }
+        // Manzara katmanları: uzaktakiler daha yavaş kayar (data-depth büyük = daha uzak)
+        if (!reduceMotion && y < 1000) {
+            layers.forEach(function (layer) {
+                var depth = parseFloat(layer.getAttribute('data-depth'));
+                layer.style.transform = 'translateY(' + (y * depth) + 'px)';
+            });
+        }
+
+        // Patika: ekranın %62'sine kadar gelen kısım yeşille dolar
+        if (trail && fill) {
+            var box = trail.getBoundingClientRect();
+            var line = window.innerHeight * 0.62;
+            var top = parseFloat(getComputedStyle(fill).top);
+            var length = box.height - top * 2;
+            var ratio = Math.max(0, Math.min(1, (line - box.top - top) / length));
+            fill.style.height = (ratio * length) + 'px';
+            stops.forEach(function (stop) {
+                var r = stop.getBoundingClientRect();
+                stop.classList.toggle('is-reached', r.top + r.height / 2 < line);
+            });
+        }
+    }
+
+    function requestUpdate() {
+        if (!waiting) {
+            waiting = true;
+            window.requestAnimationFrame(update);
+        }
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    update();
+})();
 
 (function () {
     'use strict';

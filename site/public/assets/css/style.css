@@ -1,31 +1,35 @@
 /* ==========================================================
    All4Nature — sitenin kendi stilleri (Bootstrap'in üzerine)
-   Renkler logodan ve proje broşüründen alındı:
-   orman yeşili = broşürün alt şeridi, yaprak yeşili = All4Nature logosu,
-   deniz mavisi = Karadeniz, program mavisi = Interreg / AB logo bloğu.
-   Renkleri değiştirmek için yalnızca :root bölümünü değiştir.
-   Tasarım fikri: sitenin merkezinde Karadeniz ve kıyısındaki beş merkez var;
-   ana sayfadaki harita bu yüzden en dikkat çeken öğe. Geri kalan her şey sade.
+   Tasarım fikri: proje broşürü. Broşürdeki gibi orman ve deniz manzarası
+   (ana sayfada katmanlı vektör çizim), açık yeşil "All4Nature" yazısı ve
+   koyu yeşil alt şerit sitede de tekrar eder. Köşeler hafif yuvarlak; süs az, boşluk çok.
+   Renkler logodan ve broşürden alındı. Renkleri değiştirmek için yalnızca
+   :root bölümünü değiştir.
    ========================================================== */
 
 :root {
-    --a4n-forest:   #2F4A45;   /* başlıklar, koyu bantlar, footer */
-    --a4n-pine:     #3F6B5F;   /* ikincil yeşil */
-    --a4n-leaf:     #8CC63F;   /* vurgu: butonlar, harita iğneleri */
-    --a4n-leaf-dk:  #76AD2E;
-    --a4n-sea:      #2E6A8A;   /* Karadeniz */
-    --a4n-blue:     #2C4C97;   /* linkler (program mavisi) */
-    --a4n-mist:     #E3EBE5;   /* açık yeşil-gri zemin */
-    --a4n-paper:    #F5F8F3;   /* sayfa bölümleri için en açık zemin */
-    --a4n-ink:      #1F2A2A;   /* metin */
-    --a4n-muted:    #4E5D5B;   /* ikincil metin (kontrast AA uyumlu) */
+    --a4n-forest:   #26443A;   /* başlıklar, koyu bantlar, footer (broşürün alt şeridi) */
+    --a4n-pine:     #3A6152;   /* ikincil yeşil */
+    --a4n-sage:     #8FA89B;   /* patikadaki boş noktalar, ince çizgiler */
+    --a4n-leaf:     #8CC63F;   /* All4Nature logosunun açık yeşili: vurgu */
+    --a4n-leaf-dk:  #5E8F1E;   /* açık zeminde okunabilen koyu yaprak yeşili (simgeler) */
+    --a4n-leaf-bg:  #EAF3E0;   /* patikada "ulaşılan" merkezin zemini */
+    --a4n-blue:     #26489A;   /* program mavisi (Interreg / AB logo bloğu): linkler, ülke adları */
+    --a4n-mist:     #EEF3F0;   /* açık yeşil-gri zemin */
+    --a4n-line:     #D9E2DD;   /* ince ayırıcı çizgiler */
+    --a4n-ink:      #1F2B27;   /* metin */
+    --a4n-muted:    #4F5F59;   /* ikincil metin (beyaz üstünde kontrast AA uyumlu) */
+
+    --a4n-radius-lg: 28px;     /* büyük çerçeveler (manzara, künye bandı) */
+    --a4n-radius:    18px;     /* kartlar */
+    --a4n-radius-sm: 10px;     /* küçük kutular */
 
     --bs-body-font-family: 'Open Sans', Arial, sans-serif;
     --bs-body-color: var(--a4n-ink);
     --bs-link-color: var(--a4n-blue);
-    --bs-link-color-rgb: 44, 76, 151;
+    --bs-link-color-rgb: 38, 72, 154;
     --bs-link-hover-color: var(--a4n-forest);
-    --bs-link-hover-color-rgb: 47, 74, 69;
+    --bs-link-hover-color-rgb: 38, 68, 58;
 }
 
 body {
@@ -61,24 +65,25 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 
 /* --- Butonlar ve linkler --- */
 .btn {
-    border-radius: 999px;
+    border-radius: 999px;               /* hap şeklinde düğmeler */
     font-weight: 600;
     padding: .6rem 1.3rem;
 }
 .btn-lg { padding: .8rem 1.7rem; font-size: 1.05rem; }
-.btn-accent {
-    background: var(--a4n-leaf);
-    border: 2px solid var(--a4n-leaf);
-    color: var(--a4n-ink);               /* koyu yazı: açık yeşil üstünde beyaz okunmaz */
+.btn-sm { padding: .45rem 1rem; font-size: .92rem; }
+.btn-accent {                           /* ana düğme: koyu orman yeşili */
+    background: var(--a4n-forest);
+    border: 2px solid var(--a4n-forest);
+    color: #fff;
 }
 .btn-accent:hover, .btn-accent:focus-visible {
-    background: var(--a4n-leaf-dk);
-    border-color: var(--a4n-leaf-dk);
-    color: var(--a4n-ink);
+    background: var(--a4n-pine);
+    border-color: var(--a4n-pine);
+    color: #fff;
 }
-.btn-ghost, .btn-outline-primary {
+.btn-ghost, .btn-outline-primary {      /* ikincil düğme: çerçeveli */
     background: transparent;
-    border: 2px solid var(--a4n-forest);
+    border: 1.5px solid var(--a4n-forest);
     color: var(--a4n-forest);
 }
 .btn-ghost:hover, .btn-outline-primary:hover,
@@ -95,29 +100,33 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     text-decoration: underline;
     cursor: pointer;
 }
-.text-link {
+.text-link, .link-arrow {
     font-weight: 600;
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
     text-decoration-color: var(--a4n-leaf);
 }
-.back-link { font-weight: 600; color: #DDE9DF; text-decoration: none; }
-.back-link:hover { color: #fff; text-decoration: underline; }
+.back-link { font-weight: 600; text-decoration: none; }
+.back-link::before { content: "‹ "; }
+.back-link:hover { text-decoration: underline; }
 
 /* --- Header ---
-   Logo saydam PNG: arkasındaki açık zemine kaynaşır. Header her zaman açık
-   renkli kalır (Interreg kuralı: program logosu açık zeminde kullanılır). */
+   Logo bloğu orijinal JPG, beyaz zeminiyle. Header de beyaz, böylece logo
+   kutusu zemine kaynaşır (Interreg kuralı: logo değiştirilmeden kullanılır). */
 .site-header {
-    background: rgba(245, 248, 243, .94);
-    backdrop-filter: saturate(140%) blur(6px);
-    border-bottom: 1px solid var(--a4n-mist);
+    background: #fff;
+    border-bottom: 1px solid var(--a4n-line);
     position: sticky;
     top: 0;
     z-index: 1030;
+    transition: box-shadow .3s ease;
 }
-.site-header .navbar { padding: .55rem 0; }
+.site-header.is-scrolled {              /* sayfa kayınca hafif gölge (main.js ekler) */
+    box-shadow: 0 8px 24px -16px rgba(38, 68, 58, .45);
+}
+.site-header .navbar { padding: .5rem 0; }
 .site-logo {
-    height: 62px;                        /* logo oranı korunur; yükseklik sabit */
+    height: 66px;                        /* logo oranı korunur; yükseklik sabit */
     width: auto;
     max-width: 100%;
 }
@@ -129,221 +138,305 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 }
 .site-header .nav-link:hover { color: var(--a4n-forest); }
 .site-header .nav-link.active { color: var(--a4n-forest); }
-.site-header .nav-link.active::after {   /* etkin sayfanın altında küçük yaprak çizgisi */
+.site-header .nav-link.active::after {   /* etkin sayfanın altında yaprak yeşili çizgi */
     content: "";
     position: absolute;
     left: .8rem;
     right: .8rem;
     bottom: .15rem;
-    height: 3px;
+    height: 2px;
     border-radius: 2px;
     background: var(--a4n-leaf);
 }
-.lang-toggle { background: none; border: 0; }
+.lang-toggle { background: none; border: 0; color: var(--a4n-muted) !important; }
+.dropdown-menu { border-radius: var(--a4n-radius-sm); border-color: var(--a4n-line); }
 .dropdown-item.active, .dropdown-item:active { background: var(--a4n-forest); }
 @media (max-width: 575.98px) {
-    .site-logo { height: 42px; }
+    .site-logo { height: 46px; }
 }
 @media (max-width: 991.98px) {
     .site-header .navbar-collapse { padding: .75rem 0 .5rem; }
-    .site-header .nav-link.active::after { left: 0; right: auto; top: .5rem; bottom: .5rem; width: 3px; height: auto; }
+    .site-header .nav-link.active::after { left: 0; right: auto; top: .5rem; bottom: .5rem; width: 2px; height: auto; }
 }
 
-/* --- Ana sayfa: hero --- */
-/* Alttaki üst üste dağ silüetleri broşürdeki katmanlı tepelerden; en alttaki
-   katman, hemen ardından gelen koyu yeşil künye bandıyla birleşir. */
-.hero {
+/* ==========================================================
+   ANA SAYFA
+   ========================================================== */
+
+/* --- Hero: katmanlı manzara ---
+   Çerçevenin içinde vektör bir manzara (templates/hero_scene.php): uzak dağlar,
+   ormanlı tepeler, Karadeniz ve kıyıdaki çamlar. Vektör olduğu için her ekranda
+   keskin. main.js kaydırınca uzak katmanları yakınlardan daha yavaş kaydırır
+   (parallax = katmanların farklı hızda hareket edip derinlik hissi vermesi). */
+.hero { padding: 1.25rem 1.25rem 0; }
+.hero-frame {
     position: relative;
-    padding: 3.5rem 0 8.5rem;
-    background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath fill='%23B4C6BC' fill-opacity='.6' d='M0 120 L180 60 L340 130 L520 40 L700 120 L880 70 L1060 140 L1260 50 L1440 110 V220 H0Z'/%3E%3Cpath fill='%233F6B5F' fill-opacity='.6' d='M0 170 L220 100 L420 165 L640 95 L860 170 L1080 110 L1300 175 L1440 130 V220 H0Z'/%3E%3Cpath fill='%232F4A45' d='M0 200 L260 150 L520 205 L780 155 L1040 210 L1300 160 L1440 195 V220 H0Z'/%3E%3C/svg%3E") bottom center / 100% 150px no-repeat,
-        radial-gradient(ellipse at 80% 30%, #DCE9E2 0%, rgba(220, 233, 226, 0) 60%),
-        var(--a4n-paper);
+    max-width: 1400px;
+    min-height: 620px;
+    margin: 0 auto;
+    border-radius: var(--a4n-radius-lg);
+    overflow: hidden;
+    background: #1B362D;                 /* çizim yüklenene kadar gökyüzü rengi */
+    isolation: isolate;
 }
-.hero-title {
-    font-size: clamp(3rem, 6.5vw, 5rem);
+.hero-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+.hero-scene g { will-change: transform; }
+.hero-content {
+    position: relative;
+    padding: clamp(3rem, 7vw, 5.5rem) clamp(1.5rem, 6vw, 5rem) 0;
+    max-width: 52rem;
+}
+.hero-content h1 {
+    font-size: clamp(3.2rem, 8vw, 6.25rem);
     line-height: .95;
-    letter-spacing: -0.04em;
-    margin-bottom: 1.1rem;
-    color: var(--a4n-forest);
+    letter-spacing: -0.035em;
+    color: var(--a4n-leaf);              /* logodaki açık yeşil; koyu zeminde AA kontrast */
+    margin: 0 0 1.25rem;
 }
 .hero-subtitle {
     font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
-    font-weight: 700;
-    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    font-weight: 600;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
     line-height: 1.4;
-    color: var(--a4n-pine);
-    padding-left: 1rem;
-    border-left: 4px solid var(--a4n-leaf);   /* broşürdeki yeşil çizgi */
-    max-width: 34em;
-}
-.hero-lead {
-    font-size: 1.1rem;
+    color: #fff;
     max-width: 36em;
-    margin: 1.25rem 0 0;
+    margin: 0;
 }
-
-/* Karadeniz haritası: sayfanın en dikkat çeken öğesi */
-.sea-map { margin: 0; }
-.sea-map svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 18px;
-    box-shadow: 0 24px 50px -20px rgba(31, 60, 70, .45);
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 2rem;
 }
-.sea-name {
-    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
-    font-weight: 700;
-    font-size: 26px;
-    letter-spacing: .18em;
-    fill: rgba(255, 255, 255, .55);
+.btn-leaf {                              /* koyu zemin üstündeki ana düğme */
+    background: var(--a4n-leaf);
+    border: 2px solid var(--a4n-leaf);
+    color: #14261F;                      /* açık yeşil üstünde koyu yazı okunur */
 }
-.map-pin { cursor: pointer; }
-.pin-halo { fill: var(--a4n-leaf); fill-opacity: .25; transition: r .2s ease, fill-opacity .2s ease; }
-.pin-dot  { fill: var(--a4n-leaf); stroke: var(--a4n-forest); stroke-width: 2.5; }
-.pin-label {
-    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
-    font-weight: 700;
-    font-size: 21px;
-    fill: var(--a4n-forest);
-    paint-order: stroke;
-    stroke: #E3EBE5;
-    stroke-width: 6px;
-    stroke-linejoin: round;
+.btn-leaf:hover, .btn-leaf:focus-visible { background: #A3D660; border-color: #A3D660; color: #14261F; }
+.btn-light-ghost {
+    background: rgba(255, 255, 255, .06);
+    border: 1.5px solid rgba(255, 255, 255, .7);
+    color: #fff;
 }
-.map-pin:hover .pin-halo, .map-pin:focus .pin-halo { r: 19; fill-opacity: .45; }
-.map-pin:hover .pin-label, .map-pin:focus .pin-label { text-decoration: underline; }
-.map-pin:focus { outline: none; }
-.map-pin:focus-visible .pin-dot { stroke: var(--a4n-blue); stroke-width: 4; }
-.sea-map figcaption {
-    font-size: .9rem;
-    color: var(--a4n-muted);
+.btn-light-ghost:hover, .btn-light-ghost:focus-visible { background: #fff; border-color: #fff; color: var(--a4n-forest); }
+.hero-frame :focus-visible { outline-color: #fff; }
+.hero-lead {
     text-align: center;
-    margin-top: .5rem;
+    color: var(--a4n-muted);
+    max-width: 44rem;
+    margin: 3rem auto 0;
+    font-size: 1.15rem;
 }
 
-/* --- Proje künyesi bandı (hero'nun altındaki koyu yeşil) --- */
+/* Dört tema: broşürdeki dört başlık. Her biri açık zeminli bir kutu;
+   simge yeşil daire içinde, yazı kalın ve okunur. */
+.themes {
+    list-style: none;
+    margin: 3rem auto 0;
+    padding: 0;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+.themes li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .9rem;
+    padding: 1.75rem 1rem 1.6rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
+    text-align: center;
+}
+.themes svg {
+    width: 64px;
+    height: 64px;
+    padding: 14px;
+    border-radius: 50%;
+    background: var(--a4n-forest);
+    color: var(--a4n-leaf);
+    stroke-width: 1.6;
+}
+.themes span {
+    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.08rem;
+    line-height: 1.3;
+    color: var(--a4n-forest);
+}
+
+/* --- Merkezler: patika ---
+   Solda kesikli bir yürüyüş yolu; kaydırdıkça yeşil çizgi aşağı doğru dolar
+   ve ulaştığı merkezin noktası yanar (main.js). JS yoksa hepsi dolu görünür. */
+.trail { position: relative; padding-left: 4rem; }
+.trail-rail, .trail-fill {
+    position: absolute;
+    left: 1.3rem;
+    top: 2.5rem;
+    width: 3px;
+    border-radius: 3px;
+}
+.trail-rail {
+    bottom: 2.5rem;
+    background: repeating-linear-gradient(var(--a4n-line) 0 6px, transparent 6px 12px);
+}
+.trail-fill {
+    bottom: 2.5rem;                      /* JS yoksa tam dolu */
+    background: var(--a4n-leaf);
+}
+.trail.is-live .trail-fill { bottom: auto; height: 0; }
+.trail-list { list-style: none; margin: 0; padding: 0; }
+.trail-stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9rem 1fr auto;
+    align-items: center;
+    gap: .5rem 1.5rem;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: .9rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-leaf-bg);
+    transition: background-color .4s ease;
+}
+.trail-stop::before {                    /* patikadaki durak noktası */
+    content: "";
+    position: absolute;
+    left: -3.15rem;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: var(--a4n-leaf);
+    border: 3px solid var(--a4n-leaf);
+    box-shadow: 0 0 0 6px rgba(140, 198, 63, .22);
+    transition: all .4s ease;
+}
+.trail.is-live .trail-stop:not(.is-reached) { background: var(--a4n-mist); }
+.trail.is-live .trail-stop:not(.is-reached)::before {
+    background: #fff;
+    border-color: var(--a4n-sage);
+    box-shadow: none;
+}
+.trail-country { font-weight: 700; font-size: .95rem; color: var(--a4n-blue); }
+.trail-stop h3 { font-size: 1.25rem; margin: 0 0 .15rem; }
+.trail-stop h3 a { color: var(--a4n-forest); text-decoration: none; }
+.trail-stop h3 a::after {                /* tüm kart tıklanabilir olsun */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--a4n-radius);
+}
+.trail-stop:hover h3 a { text-decoration: underline; text-decoration-color: var(--a4n-leaf); text-underline-offset: 4px; }
+.trail-partner { font-size: .92rem; color: var(--a4n-muted); }
+@media (max-width: 767.98px) {
+    .trail { padding-left: 2.5rem; }
+    .trail-rail, .trail-fill { left: .6rem; }
+    .trail-stop { grid-template-columns: 1fr; padding: 1.2rem 1.25rem; }
+    .trail-stop::before { left: -2.25rem; }
+    .trail-stop .btn { display: none; }  /* telefonda kartın kendisi link */
+}
+
+/* --- Proje künyesi bandı (broşürün koyu yeşil alt şeridi) --- */
 .facts {
+    max-width: 1400px;
+    margin: 1.5rem auto 0;
     background: var(--a4n-forest);
     color: #fff;
-    padding: .5rem 0 2.25rem;
+    border-radius: var(--a4n-radius-lg) var(--a4n-radius-lg) 0 0;
+    padding: 2.75rem 0 2.5rem;
 }
 .facts-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 1.25rem 2rem;
     margin: 0;
 }
-.facts-list > div { border-left: 2px solid rgba(140, 198, 63, .6); padding-left: 1rem; }
-.facts dt { font-size: .85rem; font-weight: 600; color: #CFE3B5; }
-.facts dd { font-size: 1.15rem; font-weight: 600; margin: .15rem 0 0; }
-.facts-budget {
-    margin: 1.75rem 0 0;
-    font-size: .95rem;
-    color: #DCE6DF;
+.facts dt { font-size: .85rem; font-weight: 600; color: #B8CFC2; }
+.facts dd {
+    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin: .2rem 0 0;
 }
+.facts-budget { margin: 1.5rem 0 0; font-size: .95rem; color: #D3E1D8; }
 
-/* --- Bölümler --- */
-.section { padding: 4.5rem 0; }
-.section-paper { background: var(--a4n-paper); }
-.section-title { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 1.25rem; }
-.section-lead { color: var(--a4n-muted); max-width: 40em; margin-bottom: 2rem; }
-.intro-text { font-size: 1.12rem; line-height: 1.75; max-width: 38em; }
-.narrow { max-width: 780px; }
+/* ==========================================================
+   GENEL BÖLÜMLER VE İÇ SAYFALAR
+   ========================================================== */
+.section { padding: 5rem 0; }
+.section-title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin-bottom: .9rem; }
+.section-lead { color: var(--a4n-muted); max-width: 40em; margin-bottom: 2.5rem; }
+/* Uzun metin sütunu: başlıkla aynı sol hizada, okunur genişlikte */
+.narrow > * { max-width: 780px; }
+.narrow.text-center > * { margin-left: auto; margin-right: auto; }
 .narrow h2 { font-size: 1.5rem; margin-top: 2.5rem; }
 .narrow h2:first-child { margin-top: 0; }
 
-/* Dört tema: ince çizgili simgeli liste */
-.themes { list-style: none; padding: 0; margin: 0; }
-.themes li {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--a4n-mist);
-    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: var(--a4n-forest);
-}
-.themes li:first-child { border-top: 1px solid var(--a4n-mist); }
-.theme-icon {
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    padding: 9px;
-    border-radius: 50%;
-    background: var(--a4n-mist);
-    color: var(--a4n-pine);
-}
-
-/* Ana sayfadaki merkez listesi: satırlar */
-.center-rows { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--a4n-forest); }
-.center-rows a {
-    display: grid;
-    grid-template-columns: 9rem 1fr auto;
-    gap: .25rem 1.5rem;
-    align-items: baseline;
-    padding: 1.1rem .5rem;
-    border-bottom: 1px solid #D3DED6;
-    text-decoration: none;
-    color: var(--a4n-ink);
-}
-.center-rows a:hover { background: #fff; }
-.center-rows a:hover .row-name { text-decoration: underline; text-decoration-color: var(--a4n-leaf); text-decoration-thickness: 2px; }
-.row-country { font-weight: 600; color: var(--a4n-pine); }
-.row-name { font-family: 'Montserrat', 'Open Sans', Arial, sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--a4n-forest); }
-.row-partner { color: var(--a4n-muted); font-size: .92rem; text-align: right; }
-@media (max-width: 767.98px) {
-    .center-rows a { grid-template-columns: 1fr; }
-    .row-partner { text-align: left; }
-}
-
-/* --- İç sayfa başlığı: kontur (izohips) çizgili orman yeşili bant --- */
+/* --- İç sayfa başlığı ---
+   Ana sayfadaki manzaranın alçak bir şeridi (img/scene.svg, aynı çizim). Başlık şeridin altında, beyaz zeminde. Tüm iç sayfalar aynı. */
 .page-head {
-    background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.5'%3E%3Cpath d='M-20 260 C80 200 160 240 260 190 S460 120 620 170'/%3E%3Cpath d='M-20 220 C90 160 170 200 270 150 S470 80 620 130'/%3E%3Cpath d='M-20 180 C100 120 180 160 280 110 S480 40 620 90'/%3E%3Cpath d='M-20 140 C110 80 190 120 290 70 S490 0 620 50'/%3E%3Cpath d='M-20 100 C120 40 200 80 300 30 S500 -40 620 10'/%3E%3C/g%3E%3C/svg%3E") right center / 900px auto repeat-x,
-        var(--a4n-forest);
-    color: #fff;
-    padding: 3.25rem 0 3rem;
+    position: relative;
+    padding: 1.25rem 1.25rem 0;
 }
-.page-head h1 { color: #fff; font-size: clamp(2.1rem, 4.5vw, 3.2rem); margin: 0; }
-.page-head .lead { color: #DCE6DF; max-width: 46em; margin: .75rem 0 0; font-size: 1.1rem; }
-.page-head .center-country { color: #CFE3B5; }
+.page-head::before {                     /* manzara şeridi */
+    content: "";
+    display: block;
+    max-width: 1400px;
+    height: 170px;
+    margin: 0 auto;
+    border-radius: var(--a4n-radius-lg);
+    background: #1B362D url("../img/scene.svg") center 72% / cover no-repeat;
+}
+.page-head > .container { padding-top: 2.25rem; padding-bottom: .5rem; }
+.page-head h1 { font-size: clamp(2.1rem, 4.5vw, 3.2rem); margin: 0; }
+.page-head .lead { color: var(--a4n-muted); max-width: 46em; margin: .75rem 0 0; font-size: 1.12rem; }
+.page-head .center-country { margin: .5rem 0 .25rem; }
+.page-head + .section { padding-top: 3rem; }
+@media (max-width: 575.98px) {
+    .page-head::before { height: 110px; border-radius: var(--a4n-radius); }
+}
 
 /* --- Kartlar (merkezler, ortaklar, iletişim) --- */
 .center-card, .partner-card, .info-panel {
     display: flex;
     flex-direction: column;
-    padding: 1.6rem;
-    border-radius: 6px;
-    background: #fff;
-    border: 1px solid #D3DED6;
+    padding: 1.6rem 1.75rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
+    border: 0;
 }
-.center-card { border-top: 4px solid var(--a4n-leaf); }
+.center-card { position: relative; border-top: 4px solid var(--a4n-leaf); }
 .center-card h2 a { color: var(--a4n-forest); text-decoration: none; }
-.center-card h2 a:hover { text-decoration: underline; }
-.info-panel { display: block; background: var(--a4n-paper); border-color: var(--a4n-mist); }
+.center-card h2 a:hover { text-decoration: underline; text-decoration-color: var(--a4n-leaf); }
+.info-panel { display: block; }
 .center-country, .partner-role {
     font-size: .92rem;
-    font-weight: 600;
-    color: var(--a4n-pine);
+    font-weight: 700;
+    color: var(--a4n-blue);
     margin-bottom: .35rem;
 }
 .center-meta dt { font-size: .88rem; font-weight: 600; color: var(--a4n-muted); }
 .center-meta dd { margin-bottom: .8rem; }
 .center-meta dd, .site-footer p { overflow-wrap: anywhere; }   /* uzun e-posta adresleri taşmasın */
-.partner-card.is-lead { background: var(--a4n-paper); border-left: 5px solid var(--a4n-leaf); }
+.partner-card.is-lead { background: var(--a4n-leaf-bg); }
 .text-muted-strong { color: var(--a4n-muted); }
 .text-primary-dark { color: var(--a4n-forest); }
 
 .results li { margin-bottom: 1rem; }
 .programme-box {
     margin-top: 2.5rem;
-    padding: 1.75rem;
-    border-radius: 6px;
-    background: var(--a4n-paper);
+    padding: 1.75rem 2rem;
+    border-radius: var(--a4n-radius);
+    background: var(--a4n-mist);
     border-left: 5px solid var(--a4n-blue);
 }
 .programme-box h2 { margin-top: 0; }
@@ -351,18 +444,23 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 /* --- Sosyal medya şeridi --- */
 .social-strip { background: var(--a4n-mist); padding: 1rem 0; }
 
-/* --- Footer --- */
+/* ==========================================================
+   FOOTER
+   ========================================================== */
 .site-footer { background: var(--a4n-forest); color: #E4ECE6; }
 .site-footer a { color: #fff; }
-.footer-partners { background: var(--a4n-paper); border-top: 1px solid var(--a4n-mist); padding: 1.4rem 0; }
-.partner-strip {
+.footer-partners { padding: 1.75rem 1.25rem 0; }
+.partner-strip {                         /* ortak adları beyaz, yuvarlak bir şerit içinde */
     list-style: none;
-    margin: 0;
-    padding: 0;
+    margin: 0 auto;
+    padding: 1.1rem 1.5rem;
+    max-width: 1100px;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: .5rem 2.25rem;
+    background: #fff;
+    border-radius: var(--a4n-radius);
 }
 .partner-strip a { color: var(--a4n-forest); font-weight: 700; text-decoration: none; font-size: .95rem; }
 .partner-strip a:hover { text-decoration: underline; }
@@ -370,14 +468,16 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 .footer-logo-box {                       /* Interreg kuralı: koyu zeminde logo beyaz kutuda */
     display: inline-block;
     background: #fff;
-    padding: .75rem 1rem;
-    border-radius: 6px;
+    padding: .6rem .9rem;
+    border-radius: var(--a4n-radius-sm);
     margin-bottom: 1rem;
 }
-.footer-logo-box img { height: 48px; width: auto; max-width: 100%; }
+.footer-logo-box img { height: 56px; width: auto; max-width: 100%; }
 .footer-funding { font-size: .95rem; max-width: 30em; }
-.footer-heading { font-size: 1rem; color: #CFE3B5; margin-bottom: .9rem; }
+.footer-heading { font-size: 1rem; color: #fff; margin-bottom: .9rem; }
 .footer-links li { margin-bottom: .45rem; }
+.footer-links a { text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; text-decoration-color: var(--a4n-leaf); }
 .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, .15);
     padding: 1.25rem 0 1.5rem;
@@ -395,14 +495,26 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     z-index: 1050;
     max-width: 920px;
     margin: 0 auto;
-    background: var(--a4n-ink);
+    background: var(--a4n-forest);
     color: #fff;
     padding: 1rem .5rem;
-    border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    border-radius: var(--a4n-radius);
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .35);
 }
 
-/* Hareket azaltma tercihine saygı */
+/* --- Telefon ve tablet --- */
+@media (max-width: 767.98px) {
+    .hero, .page-head { padding: .75rem .75rem 0; }
+    /* Telefonda manzara üstte kısa bir şerit, başlık altında beyaz zeminde */
+    .hero-frame { min-height: 600px; border-radius: var(--a4n-radius); }
+    .hero-content { padding-top: 2.5rem; }
+    .themes { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+    .section { padding: 3.5rem 0; }
+    .facts { border-radius: var(--a4n-radius) var(--a4n-radius) 0 0; }
+}
+
+/* Hareket azaltma tercihine saygı: tüm hareketler kapanır */
 @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .hero-scene g { transform: none !important; }
 }
