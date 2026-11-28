@@ -1,0 +1,16 @@
+# Kaynak belgeler (PDF'ler, görseller) depoya girmez
+kaynaklar/
+
+# Gizli bilgiler: yalnızca config.example.php depoda durur
+site/app/config.php
+
+# Log dosyaları ve editörlerin yüklediği dosyalar
+site/app/logs/*
+!site/app/logs/.htaccess
+site/public/uploads/news/*
+site/public/uploads/resources/*
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini

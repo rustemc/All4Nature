@@ -1,0 +1,92 @@
+# Teknik karar kaydı
+
+> Her önemli karar buraya tek satırla yazılır. Amaç: 1 yıl sonra
+> "bunu neden böyle yapmışız?" sorusuna cevap verebilmek.
+> Format: TARİH — KARAR — GEREKÇE
+
+2026-11-28 — Framework ve CMS kullanılmayacak, düz PHP + MySQL — 10 yıl
+  boyunca tek kişi bakacak; güncellenmeyen CMS/eklenti en büyük güvenlik riski
+
+2026-11-28 — Veritabanı erişimi yalnızca PDO + prepared statement — SQL
+  injection riskini tamamen ortadan kaldırmak için
+
+2026-11-28 — Bootstrap CDN'den değil, dosyalar projede yerel tutulacak —
+  CDN kapanırsa veya erişilemezse site bozulmasın
+
+2026-11-28 — Composer kullanılmayacak; tek istisna elle indirilen PHPMailer —
+  paylaşımlı hostingte bağımlılık yönetimi dert, PHPMailer tek klasör
+
+2026-11-28 — E-posta mail() ile değil SMTP ile gönderilecek — mail() ile
+  gönderilen iletiler büyük oranda spam'e düşüyor, hata geri bildirimi yok
+
+2026-11-28 — Başvurular yöneticiye e-postayla DEĞİL, veritabanına kaydedilip
+  panelden okunacak — arama/filtreleme, saklama süresi yönetimi ve KVKK
+  açısından doğru olan bu
+
+2026-11-28 — Formda dosya yükleme olmayacak — en sık istismar edilen açık
+  türü; projenin ihtiyacı yok
+
+(buradan sonrasını Claude Code ve ben ekleyeceğiz)
+
+2026-11-28 — Sitenin ana dili İngilizce; Türkçe, Bulgarca, Romence ve Gürcüce
+  çeviriler site içi dil seçimiyle sonra eklenecek — proje ve ortakların ortak
+  dili İngilizce, resmî metinler İngilizce
+
+2026-11-28 — Etkinlikler, başvuru tarihleri ve kapalı günler koda sabit
+  yazılmayacak; adminler site içindeki takvimden girecek. Etkinlik başvurusu
+  ve etkinliksiz "merkez ziyaret randevusu" olacak. Rol sistemi: site
+  yöneticisi + her merkezin kendi editörü — site 10
+  yıl yaşayacak ve proje bittikten sonra da merkezlerin rezervasyon sistemi
+  olarak kullanılacak
+
+2026-11-28 — Duyurular admin panelinden sınırsız sayıda eklenebilecek
+  (tarih, başlık, metin, isteğe bağlı görsel ve link) — teknik bilgi
+  gerektirmeden güncellenebilmesi için
+
+2026-11-28 — İçerik (haber, etkinlik) her dil için ayrı girilir; editör
+  İngilizce (zorunlu) ve kendi dilinde (isteğe bağlı) girer; İngilizce
+  sitede tüm içerik görünür, yerel dil versiyonu yoksa o dilin sitesinde
+  İngilizcesi gösterilir — her ülkenin merkezi kendi kitlesine kendi dilinde
+  ulaşabilsin
+
+2026-11-28 — Başvuru bildirimi hem ilgili merkezin editörüne hem Lead
+  Partner yöneticisine gider (kişisel veri içermez); başvurana e-posta
+  girdiyse HTML onay e-postası gider — merkez ve LP başvurudan haberdar olsun,
+  başvuran başvurusunun alındığını bilsin
+
+2026-11-28 — Kişisel veriler etkinlik/ziyaret tarihi geçip kullanılmaz
+  hale gelince 6 ayda bir periyodik olarak silinir; silme logları 3 yıl,
+  silme talepleri 30 gün içinde — KVKK imha yönetmeliği ve GDPR saklama
+  sınırlaması ilkesi
+
+2026-11-28 — Google Analytics kullanılacak, yalnızca çerez bandında "Kabul
+  et" denirse yüklenecek; footer'daki "Total visitors" sayacı sitenin kendi
+  veritabanından, çerezsiz sayılacak (Rüstem onayladı) — program sayaç
+  istiyor; GDPR onaysız analiz çerezine izin vermiyor
+
+2026-11-28 — docs dosyaları şu kaynaklardan dolduruldu: BSB00963_V2.0.pdf,
+  4.jpg.jpeg, BLACK SEA AND LOGO.jpeg, Visual_Identity_Manual_NEXT_BSB_REV_1.pdf
+
+2026-11-28 — Site sayfa yapısı taslağı docs/site-haritasi.md'de; kod
+  öncesi soru/şema adımında kesinleşecek — veritabanı tabloları sayfa
+  yapısına bağlı
+
+2026-11-28 — Yönetim paneli aynı alan adında /admin altında, sitede linki
+  yok — paylaşımlı hostingte en basit yol; güvenlik giriş, hız sınırı ve
+  HTTPS ile sağlanır
+
+2026-11-28 — Editör/admin dosya yükleyebilir (Resources PDF, haber görseli);
+  ziyaretçi formlarında dosya yükleme yine yok. Bir materyal tek kayıt +
+  dil başına dosya — her merkez kendi dilinde ve İngilizce materyal
+  paylaşabilsin
+
+2026-11-28 — Merkez konumları gömülü harita değil, tıklanabilir Google Maps
+  linki — sayfa hafif kalır, ek çerez yok, telefonda harita uygulaması açılır
+
+2026-11-28 — Admin girişinde 5 hatalı deneme = 2 dk bekleme (15 dk yerine);
+  panel yalnızca İngilizce — /admin linki sitede yok, sık kilitlenme
+  gereksiz; ortakların ortak dili İngilizce
+
+2026-11-28 — Programın kişisel veri / rıza metni sitedeki başvuru formunda
+  onay kutusunun yanında gösterilecek (İngilizce resmî metin + diller) —
+  başvurular bu siteden alınıyor, program metni zorunlu
