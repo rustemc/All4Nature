@@ -83,3 +83,15 @@ function not_found(): void
     render_page('404');
     exit;
 }
+
+// Tarihi seçili dilde gösterir: '2026-12-05' -> "5 December 2026".
+// Ay adları dil dosyasından gelir (month.1 ... month.12).
+function format_date(string $ymd): string
+{
+    $ts = strtotime($ymd);
+    if ($ts === false) {
+        return $ymd;
+    }
+    return date('j', $ts) . ' ' . t('month.' . date('n', $ts)) . ' ' . date('Y', $ts);
+}
+

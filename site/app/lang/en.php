@@ -122,6 +122,34 @@ return [
     'notfound.text'      => 'The page you are looking for does not exist or has been moved.',
     'notfound.back'      => 'Go to the home page',
 
+    // Ay ve gün adları (tarih gösterimi için: format_date)
+    'month.1' => 'January',
+    'month.2' => 'February',
+    'month.3' => 'March',
+    'month.4' => 'April',
+    'month.5' => 'May',
+    'month.6' => 'June',
+    'month.7' => 'July',
+    'month.8' => 'August',
+    'month.9' => 'September',
+    'month.10' => 'October',
+    'month.11' => 'November',
+    'month.12' => 'December',
+    'weekday.1' => 'Monday',
+    'weekday.2' => 'Tuesday',
+    'weekday.3' => 'Wednesday',
+    'weekday.4' => 'Thursday',
+    'weekday.5' => 'Friday',
+    'weekday.6' => 'Saturday',
+    'weekday.7' => 'Sunday',
+    'weekday_short.1' => 'Mon',
+    'weekday_short.2' => 'Tue',
+    'weekday_short.3' => 'Wed',
+    'weekday_short.4' => 'Thu',
+    'weekday_short.5' => 'Fri',
+    'weekday_short.6' => 'Sat',
+    'weekday_short.7' => 'Sun',
+
     // === AŞAMA 3: TAKVİM VE ETKİNLİKLER (ziyaretçi) ===
 
     // === AŞAMA 3: HABERLER (ziyaretçi) ===
