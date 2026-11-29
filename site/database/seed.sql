@@ -7,16 +7,22 @@
 
 SET NAMES utf8mb4;
 
-INSERT INTO centers (id, slug, country, partner_name, maps_query, accommodation_capacity, sort_order) VALUES
- (1, 'yildiz-mountain', 'TR', '1st DKMP (LP)','Yildiz Mountain Nature Education Center, Derekoy, Kirklareli, Türkiye', 26, 1),
- (2, 'malko-tarnovo',   'BG', 'Malko Tarnovo','Malko Tarnovo, Bulgaria',                                              12, 2),
- (3, 'mtirala',         'GE', 'APA', 'Mtirala National Park Visitor Center, Georgia',                       NULL, 3),
- (4, 'lower-prut',      'MD', 'VeM + PRUTUL DE JOS', 'Lower Prut Biosphere Reserve, Slobozia Mare, Moldova', NULL, 4),
- (5, 'sulina',          'RO', 'DDBRA', 'Sulina Visitor Center, Danube Delta, Romania',       NULL, 5);
+INSERT INTO centers (id, slug, country, partner_name, address, maps_query, accommodation_capacity, sort_order) VALUES
+ (1, 'yildiz-mountain', 'TR', '1st DKMP (LP)', 'Dereköy Village, 39100 Kırklareli, Türkiye',
+     'Dereköy, 39100 Kırklareli, Türkiye', 26, 1),
+ (2, 'malko-tarnovo',   'BG', 'Malko Tarnovo', '7 Malkotarnovska komuna Str., 8162 Malko Tarnovo, Bulgaria',
+     'ул. Малкотърновска комуна 7, 8162 Малко Търново, България', 12, 2),
+ (3, 'mtirala',         'GE', 'APA', 'Chakvistavi Village, Kobuleti Municipality, Adjara, Georgia',
+     'Mtirala National Park Visitor Center, Chakvistavi, Georgia', NULL, 3),
+ (4, 'lower-prut',      'MD', 'VeM + PRUTUL DE JOS', 'Nuferilor Street, MD-5320 Slobozia Mare, Cahul, Moldova',
+     'Strada Nuferilor, Slobozia Mare, Cahul, Moldova', NULL, 4),
+ (5, 'sulina',          'RO', 'DDBRA', NULL,                       -- sokak adresi kaynaklarda yok
+     'Sulina, Tulcea, Romania', NULL, 5);
+-- Adres kaynağı: BSB00963_V2.0.pdf "Location of the physical investment" (merkez 1-3) ve ortak adresi (4).
 
 -- Haritadaki yaklaşık konumlar (enlem, boylam)
 UPDATE centers SET latitude = 41.93, longitude = 27.36 WHERE id = 1;
-UPDATE centers SET latitude = 42.00, longitude = 27.53 WHERE id = 2;
+UPDATE centers SET latitude = 41.98, longitude = 27.53 WHERE id = 2;
 UPDATE centers SET latitude = 41.68, longitude = 41.85 WHERE id = 3;
 UPDATE centers SET latitude = 45.57, longitude = 28.17 WHERE id = 4;
 UPDATE centers SET latitude = 45.16, longitude = 29.65 WHERE id = 5;

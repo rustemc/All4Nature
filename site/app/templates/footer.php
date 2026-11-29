@@ -54,6 +54,9 @@ $social   = config('social', []);
                 <ul class="list-unstyled footer-links">
                     <li><a href="<?= e(url('about')) ?>"><?= e(t('nav.about')) ?></a></li>
                     <li><a href="<?= e(url('centers')) ?>"><?= e(t('nav.centers')) ?></a></li>
+                    <li><a href="<?= e(url('calendar')) ?>"><?= e(t('nav.calendar')) ?></a></li>
+                    <li><a href="<?= e(url('news')) ?>"><?= e(t('nav.news')) ?></a></li>
+                    <li><a href="<?= e(url('resources')) ?>"><?= e(t('nav.resources')) ?></a></li>
                     <li><a href="<?= e(url('partners')) ?>"><?= e(t('nav.partners')) ?></a></li>
                     <li><a href="<?= e(url('contact')) ?>"><?= e(t('nav.contact')) ?></a></li>
                     <li><button type="button" class="link-button" data-cookie-settings><?= e(t('cookies.settings')) ?></button></li>

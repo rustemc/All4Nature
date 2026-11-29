@@ -46,7 +46,8 @@ CREATE TABLE center_translations (
 -- ------------------------------------------------------------
 CREATE TABLE users (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  username      VARCHAR(60)  NOT NULL,
+  username      VARCHAR(60)  NOT NULL,                     -- girişte yazılan ad (yalnızca a-z, 0-9, . _ -)
+  full_name     VARCHAR(100) NOT NULL DEFAULT '',          -- hesabı kullanan kişinin adı soyadı; yalnızca panelde görünür
   password_hash VARCHAR(255) NOT NULL,                     -- password_hash() çıktısı; şifrenin kendisi asla saklanmaz
   email         VARCHAR(190) NOT NULL,                     -- bildirimlerin gideceği kurumsal adres
   role          ENUM('admin','editor') NOT NULL DEFAULT 'editor',
@@ -135,6 +136,20 @@ CREATE TABLE visit_slots (
   PRIMARY KEY (id),
   KEY idx_slots_center_day (center_id, weekday),
   CONSTRAINT fk_slots_center FOREIGN KEY (center_id) REFERENCES centers (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Belirli bir günde bir ziyaret saatinin kontenjanını değiştirme (ör. 12 Mayıs'ta
+-- 10:00-12:00 için 30 yerine 10 kişi; 0 = o gün bu saat kapalı). Haftalık
+-- şablon (visit_slots) değişmez, yalnızca o gün için geçerlidir.
+CREATE TABLE visit_slot_overrides (
+  id        INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  slot_id   INT UNSIGNED NOT NULL,
+  date      DATE         NOT NULL,
+  capacity  INT UNSIGNED NOT NULL,
+  note      VARCHAR(255) NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_vso_slot_date (slot_id, date),
+  CONSTRAINT fk_vso_slot FOREIGN KEY (slot_id) REFERENCES visit_slots (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Merkezin kapalı olduğu günler (tatil, bakım vb.)

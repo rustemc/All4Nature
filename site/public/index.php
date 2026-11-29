@@ -14,22 +14,43 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 $routes = require APP_DIR . '/routes.php';
 $path   = current_path();
 
-// 1) Birebir eşleşen adres var mı? (ör. "about")
-if (isset($routes[$path])) {
-    render_page($routes[$path]);
+// Bulunan sayfayı açar: "admin:" ile başlıyorsa paneli, değilse ziyaretçi sayfasını.
+function open_route(string $page, array $params = []): void
+{
+    if (strpos($page, 'admin:') === 0) {
+        render_admin(substr($page, 6), $params);
+    } else {
+        render_page($page, $params);
+    }
     exit;
 }
 
-// 2) Değişkenli adresler (ör. "centers/{slug}")
+// 1) Birebir eşleşen adres var mı? (ör. "about")
+if (isset($routes[$path])) {
+    open_route($routes[$path]);
+}
+
+// 2) Değişkenli adresler (ör. "centers/{slug}", "admin/users/{id}")
+// Güvenlik: değişken kısım yalnızca beklenen karakterlerden oluşabilir;
+// {slug} küçük harf/rakam/tire, {id} yalnızca rakam.
+$placeholders = [
+    '\{slug\}' => '(?P<slug>[a-z0-9-]{1,60})',
+    '\{id\}'   => '(?P<id>[0-9]{1,9})',
+];
 foreach ($routes as $pattern => $page) {
-    if (strpos($pattern, '{slug}') === false) {
+    if (strpos($pattern, '{') === false) {
         continue;
     }
-    // {slug} yalnızca küçük harf, rakam ve tire olabilir (güvenlik: beklenmedik karakter girmesin)
-    $regex = '#^' . str_replace('\{slug\}', '([a-z0-9-]{1,60})', preg_quote($pattern, '#')) . '$#';
+    $regex = '#^' . strtr(preg_quote($pattern, '#'), $placeholders) . '$#';
     if (preg_match($regex, $path, $m)) {
-        render_page($page, ['slug' => $m[1]]);
-        exit;
+        $params = [];
+        if (isset($m['slug'])) {
+            $params['slug'] = $m['slug'];
+        }
+        if (isset($m['id'])) {
+            $params['id'] = (int) $m['id'];
+        }
+        open_route($page, $params);
     }
 }
 

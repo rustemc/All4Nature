@@ -1,0 +1,303 @@
+/* ==========================================================
+   Yönetim paneli stilleri (style.css'in üzerine).
+   Sitenin tasarım dili: beyaz zemin, orman yeşili başlıklar, yaprak yeşili vurgu,
+   yuvarlak köşeli kartlar, hap şeklinde düğmeler. Sol menü broşürün ve sitenin
+   alt şeridi gibi koyu orman yeşili. Animasyon yok; yalnızca küçük renk geçişleri.
+   ========================================================== */
+
+body.admin {
+    background: #fff;
+    font-size: 1rem;
+    --admin-nav-width: 248px;
+    --admin-shadow: 0 1px 2px rgba(31, 43, 39, .05), 0 4px 16px rgba(31, 43, 39, .06);
+}
+
+/* Düz yazı gibi durmasın: etiketler, düğmeler ve menü Montserrat ile */
+body.admin .form-label, body.admin legend, body.admin .btn, .admin-nav, .admin-user,
+body.admin .nav-link, .admin-table th, .admin-stat-label, .admin-back {
+    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
+}
+body.admin .form-label { font-weight: 600; color: var(--a4n-forest); font-size: .95rem; margin-bottom: .35rem; }
+/* Açıklama yazıları: soluk gri yerine okunur koyu gri-yeşil */
+body.admin .form-text, body.admin .text-muted { color: var(--a4n-muted) !important; }
+body.admin .form-text { font-size: .9rem; }
+body.admin .form-control, body.admin .form-select {
+    border-color: #C9D5CF;
+    border-radius: var(--a4n-radius-sm);
+    padding-top: .55rem;
+    padding-bottom: .55rem;
+}
+
+/* Simgeli düğme: simge ile yazı arasında boşluk */
+.admin-icon { flex: 0 0 auto; }
+.admin-btn-icon { display: inline-flex; align-items: center; gap: .45rem; }
+.admin-btn-icon .admin-icon { width: 18px; height: 18px; }
+
+/* --- Üst çubuk --- */
+.admin-top {
+    position: sticky;                      /* sayfa kayarken üstte kalır */
+    top: 0;
+    z-index: 1020;
+    background: #fff;
+    border-bottom: 1px solid var(--a4n-line);
+}
+.admin-top-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .65rem 1.25rem;
+}
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    text-decoration: none;
+    color: var(--a4n-forest);
+    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+.admin-brand img { height: 42px; width: auto; }       /* logo değiştirilmez, yalnızca küçültülür */
+.admin-brand span { border-left: 1px solid var(--a4n-line); padding-left: .9rem; }
+.admin-top-actions { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
+.admin-user { align-items: center; gap: .55rem; font-weight: 600; color: var(--a4n-forest); font-size: .95rem; }
+.admin-avatar {                                         /* adın baş harfi, yuvarlak içinde */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--a4n-leaf-bg);
+    color: var(--a4n-forest);
+    font-weight: 700;
+}
+
+/* --- Sol menü: koyu orman yeşili şerit --- */
+.admin-body { display: flex; min-height: calc(100vh - 64px); }
+.admin-nav {
+    flex: 0 0 var(--admin-nav-width);
+    background: var(--a4n-forest);
+    padding: 1.25rem .85rem;
+}
+.admin-nav a, .admin-nav-logout {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    text-align: left;
+    padding: .6rem .9rem;
+    margin-bottom: .2rem;
+    border-radius: var(--a4n-radius-sm);
+    color: #E4EDE8;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .95rem;
+    background: none;
+    border: 0;
+}
+.admin-nav .admin-icon { opacity: .85; }
+.admin-nav a:hover, .admin-nav-logout:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.admin-nav a.active {
+    background: var(--a4n-leaf);                        /* logodaki açık yeşil: bulunduğun sayfa */
+    color: #14261F;
+}
+.admin-nav a.active .admin-icon { opacity: 1; }
+.admin-nav-end { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, .14); }
+.admin-nav-logout { color: #C5D3CC; }
+/* Koyu zeminde mavi odak çerçevesi görünmez: beyaz */
+.admin-nav :focus-visible { outline-color: #fff; }
+
+/* --- İçerik alanı --- */
+.admin-main { flex: 1 1 auto; padding: 2.25rem 2.5rem 3rem; min-width: 0; }
+.admin-main > * { max-width: 1180px; }                  /* geniş ekranda satırlar çok uzamasın */
+.admin-main h1 { margin-bottom: 1.25rem; }
+.admin-bare { justify-content: center; align-items: flex-start; background: var(--a4n-mist); }
+.admin-bare .admin-main { max-width: 520px; padding-top: 4rem; }
+
+/* Sayfa başlığı + ana düğme yan yana (düğme başlığın hemen yanında, ekranın ucunda değil) */
+.admin-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+.admin-page-head h1 { margin-bottom: 0; }
+
+/* Geri dönüş düğmesi (ör. "‹ Events") */
+.admin-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .35rem .9rem .35rem .55rem;
+    border-radius: 999px;
+    background: var(--a4n-mist);
+    color: var(--a4n-forest);
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+}
+.admin-back:hover { background: var(--a4n-leaf-bg); color: var(--a4n-forest); }
+.admin-back .admin-icon { width: 18px; height: 18px; }
+
+/* Kartlar, formlar, tablolar: beyaz zeminde ince çerçeve + hafif gölge */
+.admin-card, .admin-form, .admin-table-wrap {
+    background: #fff;
+    border: 1px solid var(--a4n-line);
+    border-radius: var(--a4n-radius);
+    box-shadow: var(--admin-shadow);
+    padding: 1.75rem;
+}
+.admin-bare .admin-card { box-shadow: 0 8px 32px rgba(31, 43, 39, .10); border: 0; padding: 2.25rem; }
+.admin-card-wide { max-width: 560px; }
+.admin-form { max-width: 860px; }
+.admin-table-wrap { padding: .5rem 1rem; }
+.admin-table { margin-bottom: 0; }
+.admin-table th {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--a4n-muted);
+    font-weight: 700;
+}
+.admin-fieldset { border: 1px solid var(--a4n-line); border-radius: var(--a4n-radius-sm); padding: 1rem 1.25rem; }
+body.admin .btn-outline-secondary { border-color: #B9C7C0; color: var(--a4n-forest); }
+body.admin .btn-outline-secondary:hover { background: var(--a4n-mist); border-color: var(--a4n-sage); color: var(--a4n-forest); }
+
+/* Yazarken anlık kontrol notu (admin.js) */
+body.admin .valid-feedback, body.admin .invalid-feedback { font-size: .85rem; font-weight: 600; }
+
+/* Dil sekmeleri (İngilizce zorunlu, diğerleri isteğe bağlı) */
+.lang-tabs .nav-link { border-radius: var(--a4n-radius-sm) var(--a4n-radius-sm) 0 0; font-weight: 600; }
+.lang-tabs .nav-link .req { color: #b02a37; }
+
+@media (max-width: 991.98px) {
+    .admin-body { flex-direction: column; }
+    .admin-nav { flex-basis: auto; }
+    .admin-main { padding: 1.5rem 1.1rem 2.5rem; }
+    .admin-brand span { display: none; }
+    .admin-top-inner { padding: .55rem .9rem; }
+}
+@media (max-width: 400px) { .admin-brand img { height: 34px; } }
+
+/* --- AŞAMA 3: etkinlikler ve etkinlik türleri --- */
+.admin-filters {                                   /* liste üstündeki filtre kutusu: açık yeşil-gri şerit */
+    background: var(--a4n-mist);
+    border-radius: var(--a4n-radius);
+    padding: .9rem 1.1rem;
+}
+.admin-input-short { max-width: 10rem; }           /* sıra numarası gibi kısa sayılar */
+.admin-danger-zone { border-color: #f1aeb5; }      /* silme kutusu: hafif kırmızı çerçeve */
+.admin-table-events { min-width: 720px; }         /* dar ekranda sütunlar ezilmesin; tablo yana kayar */
+
+/* --- AŞAMA 3: Resources --- */
+.resource-file-row {                               /* materyal formunda her dosya satırı */
+    border: 1px solid var(--a4n-line);
+    border-radius: var(--a4n-radius-sm);
+    padding: .75rem 1rem;
+    margin-bottom: .75rem;
+    background: var(--a4n-mist);
+}
+.permalink-box { border-left: 5px solid var(--a4n-leaf); }   /* QR kodlar için kalıcı link kutusu */
+.permalink-input { font-family: monospace; font-size: 1.05rem; }
+@media (max-width: 575.98px) { .permalink-input { font-size: .85rem; } }
+
+/* Haber formu: mevcut görselin küçük önizlemesi */
+.news-admin-thumb { width: 160px; height: 100px; object-fit: cover; border-radius: var(--a4n-radius-sm); border: 1px solid var(--a4n-line); }
+
+/* --- AŞAMA 3: kapalı günler, ziyaret saatleri, merkezler --- */
+.admin-table-closed { min-width: 560px; }          /* dar ekranda sütunlar ezilmesin; tablo yana kayar */
+.slot-table { min-width: 680px; }
+.slot-table .slot-day th {                         /* haftanın günü başlık satırı */
+    background: var(--a4n-mist);
+    color: var(--a4n-forest);
+    font-size: .9rem;
+    font-weight: 700;
+}
+.slot-table .slot-cap { max-width: 8rem; }
+.slot-inactive td { background: #f6f7f6; }         /* pasif saat: hafif gri satır */
+
+/* Tablo kutusu "relative": içindeki gizli (visually-hidden, position:absolute) metinler
+   kaydırma kutusunun dışına taşıp telefonda sayfayı yatay kaydırmasın */
+.admin-table-wrap { position: relative; }
+
+/* --- İnceleme düzeltmeleri: zorunlu alan, düz metin alanı, tablo ve odak --- */
+body.admin .req { color: #b02a37; font-weight: 700; }   /* zorunlu alan yıldızı (lang_tabs ile aynı renk) */
+.admin-fixed-value {                               /* editörün değiştiremediği merkez adı: kesilmeden alt satıra geçer */
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.admin-row-link { font-weight: 700; }              /* tablodaki başlık = düzenleme linki (telefonda kaydırmadan açılır) */
+.admin-col-center { min-width: 9rem; }             /* merkez adları kelime kelime alt alta kırılmasın */
+
+/* Odak görünürlüğü: koyu düğmelerde Bootstrap'in soluk gölgesi yerine belirgin çerçeve;
+   form alanlarında daha güçlü bir mavi halka (klavyeyle gezenler nerede olduğunu görsün) */
+body.admin .btn:focus-visible {
+    outline: 3px solid var(--a4n-blue);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+body.admin .form-control:focus,
+body.admin .form-select:focus,
+body.admin .form-check-input:focus {
+    border-color: var(--a4n-blue);
+    box-shadow: 0 0 0 .25rem rgba(38, 72, 154, .35);
+    outline: none;
+}
+
+/* Pano: kısa sayı kutuları ve listeler */
+.admin-stat {
+    display: grid;                                     /* solda simge, sağda sayı ve açıklama */
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    align-items: center;
+    height: 100%;
+    background: #fff;
+    border: 1px solid var(--a4n-line);
+    border-radius: var(--a4n-radius);
+    box-shadow: var(--admin-shadow);
+    padding: 1.25rem 1.4rem;
+    text-decoration: none;
+    color: var(--a4n-ink);
+}
+.admin-stat:hover { border-color: var(--a4n-leaf); }
+.admin-stat-icon {                                     /* sayı kutusundaki simge: açık yeşil yuvarlak */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    grid-row: span 2;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--a4n-leaf-bg);
+    color: var(--a4n-leaf-dk);
+}
+.admin-stat-number { display: block; font-family: 'Montserrat', 'Open Sans', Arial, sans-serif; font-size: 2rem; font-weight: 700; color: var(--a4n-forest); line-height: 1.1; }
+.admin-stat-label { color: var(--a4n-muted); font-weight: 600; font-size: .9rem; }
+.admin-dash-list li { padding: .65rem 0; border-bottom: 1px solid var(--a4n-line); }
+.admin-dash-list li:last-child { border-bottom: 0; }
+
+/* Dosya seçme düğmesi: tarayıcının gri düğmesi yerine sitenin düğme görünümü */
+body.admin input[type="file"]::file-selector-button {
+    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif;
+    font-weight: 600;
+    color: var(--a4n-forest);
+    background: var(--a4n-leaf-bg);
+    border: 0;
+    border-right: 1px solid #C9D5CF;
+}
+body.admin input[type="file"]:hover::file-selector-button { background: #DCEBCB; }
+
+/* Boş liste notu ("No events match this filter." gibi) düz yazı gibi durmasın */
+.admin-empty {
+    background: var(--a4n-mist);
+    border-radius: var(--a4n-radius);
+    padding: 1.5rem;
+    color: var(--a4n-muted);
+    font-weight: 600;
+}
+@media (max-width: 575.98px) {
+    .admin-card, .admin-form { padding: 1.25rem; }      /* telefonda kenar boşluğu daha az */
+    .admin-bare .admin-main { padding-top: 2rem; }
+}

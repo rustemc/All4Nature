@@ -17,6 +17,9 @@ function db(): PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // satırlar ['sutun' => değer] dizisi olarak gelsin
             PDO::ATTR_EMULATE_PREPARES   => false,                  // gerçek prepared statement kullan
         ]);
+        // Veritabanının saatini PHP'nin saat dilimine eşitle (ör. +03:00): "bugün",
+        // NOW() ve kilit süreleri PHP ile MySQL'de aynı olsun.
+        $pdo->prepare('SET time_zone = ?')->execute([date('P')]);
     }
     return $pdo;
 }

@@ -7,7 +7,7 @@ etkinlik/rezervasyon sistemi.
 - Belgeler: [docs/](docs/) — veritabanı ve klasör planı: [docs/plan-veritabani-ve-klasorler.md](docs/plan-veritabani-ve-klasorler.md)
 - Kod: [site/](site/)
 
-> Bu dosya aşama aşama büyüyecek. Şu an: **Aşama 1** (iskelet, çok dil, statik sayfalar).
+> Bu dosya aşama aşama büyüyecek. Şu an: **Aşama 3** (yönetim paneli, takvim, etkinlikler, haberler, Resources).
 > cPanel'e yükleme, HTTPS, ilk admin ve yedek alma bölümleri ilgili aşamalarda eklenecek.
 
 ---
@@ -61,7 +61,13 @@ Aynı Terminal penceresinde:
 ```
 copy app\config.example.php app\config.php
 ```
-Laragon'da şifre boş olduğu için içinde değiştirmen gereken bir şey yok.
+Sonra `app\config.php` dosyasını Not Defteri ile aç ve `app_key` satırındaki
+`BURAYA-...` yazısını silip yerine **en az 32 karakterlik, rastgele** bir metin yaz
+(harf ve rakam karışık; tırnak işaretlerini silme). Örnek biçim:
+`'app_key' => 'k7Qm2xWv9pLs4RtY8nBc3HjD6fGa1ZeU',` — bunu kopyalama, kendi metnini uydur.
+Aynı dosyada `'env' => 'production',` satırını `'env' => 'development',` yap
+(kendi bilgisayarında hata olursa ayrıntısı ekranda görünsün diye; canlıda production kalır).
+Veritabanı şifresi Laragon'da boş olduğu için başka değiştirmen gereken bir şey yok.
 (`config.php` depoya hiçbir zaman girmez; canlı sunucunun şifreleri burada duracak.)
 
 ### 5. Siteyi aç
@@ -69,19 +75,44 @@ Tarayıcıda **http://all4nature.test** adresine git.
 
 ---
 
+### 6. Yönetim paneline ilk giriş
+1. Tarayıcıda **http://all4nature.test/admin** adresine git. Hiç hesap olmadığı için
+   seni **Create the first administrator** sayfasına gönderir.
+2. **Setup key** kutusuna `config.php`'ye yazdığın `app_key` metnini yapıştır.
+3. Kullanıcı adı, kurumsal e-posta ve en az 10 karakterlik bir şifre gir.
+4. Hesap açılınca bu sayfa kendiliğinden kapanır; artık /admin/login ile girersin.
+5. Merkez editörlerini **Users → New user** ile sen açarsın (rol: Centre editor + merkezi).
+
+**Kilitlendim:** 5 kez yanlış şifre girersen 2 dakika beklemen gerekir. Bekle ve tekrar dene.
+**Şifremi unuttum:** başka bir admin Users sayfasından yeni şifre verebilir. Tek admin
+sensen, Laragon Terminal'de şunu çalıştır (YENI-SIFREN yerine yeni şifreni yaz; ekranda görünür, yanında kimse olmasın):
+```
+php -r "echo password_hash('YENI-SIFREN', PASSWORD_DEFAULT);"
+```
+Çıkan uzun metni HeidiSQL'de `users` tablosunda kendi satırının `password_hash` sütununa yapıştır.
+
 ## Veritabanı güncellemeleri
 Veritabanını daha önce kurduysan, `site/database/updates/` klasörüne yeni bir
 dosya eklendiğinde onu **bir kez** çalıştırman gerekir (Laragon Terminal'de):
 ```
 cd /d C:\laragon\www\all4nature
-mysql -u root all4nature < database\updates\2026-11-28-center-map.sql
+mysql -u root all4nature < database\updates\2026-11-29-stage3.sql
+mysql -u root all4nature < database\updates\2026-11-29-users-full-name.sql
+mysql -u root all4nature < database\updates\2026-11-29-center-addresses.sql
 ```
+Hangisinin eksik olduğunu bilmene gerek yok: site yöneticisi panele girince, eksik
+güncelleme varsa panoda sarı bir kutuda çalıştırman gereken komut yazar.
+(`2026-11-28-center-map.sql` artık gerekmiyor: ana sayfadaki harita kaldırıldı.)
+(Her dosya bir kez çalıştırılır. Yanlışlıkla iki kez çalıştırırsan hata verebilir; sorun değil, değişiklik zaten yapılmış demektir.)
 
 ## Klasörler (kısa)
 | Klasör | Ne var |
 |---|---|
 | `site/public/` | İnternete açık tek klasör: `index.php`, CSS/JS, logo, fontlar, Bootstrap |
 | `site/app/` | İnternete kapalı kod: ayarlar, sayfalar, şablonlar, dil dosyaları, loglar |
+| `site/app/admin/` | Yönetim paneli sayfaları (/admin) |
+| `site/app/lib/` | Ortak fonksiyonlar: veritabanı, giriş, CSRF, dosya yükleme, takvim |
+| `site/public/uploads/` | Panelden yüklenen PDF'ler ve haber görselleri (burada PHP çalışmaz) |
 | `site/app/lang/` | Metinler. `en.php` ana dil; diğerleri boşsa İngilizce gösterilir |
 | `site/database/` | Veritabanı kurulum dosyaları |
 

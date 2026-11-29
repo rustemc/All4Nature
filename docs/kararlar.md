@@ -148,3 +148,112 @@
   daha yavaş kayar. Başlık sola hizalı, koyu zeminde açık yeşil. Kavis yok.
   Dört tema yazıları okunur olsun diye kutulu ve kalın. landscape.jpg artık
   kullanılmıyor
+
+### Aşama 2 (yönetim paneli girişi) — 2026-11-29
+2026-11-29 — Panel aynı front controller üzerinden çalışır: routes.php'de
+  "admin:" ile başlayan sayfalar app/admin/ klasöründen açılır. Panel metinleri
+  ayrı bir dosyada (app/lang/admin.php, yalnızca İngilizce) ve at() ile okunur
+2026-11-29 — İlk admin hesabı ayrı bir install.php dosyası yerine /admin/setup
+  sayfasıyla açılır: yalnızca hiç kullanıcı yokken çalışır ve config.php'deki
+  app_key sorulur. Böylece "kurulumdan sonra dosyayı silmeyi unutma" riski yok
+2026-11-29 — config.php'ye yeni ayar: app_key (en az 32 karakter, gizli). IP
+  adresleri bu anahtarla tek yönlü özetlenir (HMAC-SHA256); IP'nin kendisi saklanmaz
+2026-11-29 — Giriş kilidi: aynı IP'den son 2 dakikada 5 hatalı deneme → 2 dakika
+  bekleme. Ayrıca bir kullanıcı adına her yerden toplam 20 hatalı deneme → 2 dakika
+  bekleme. Neden: kilit yalnızca kullanıcı adına bağlı olsaydı, herhangi biri her
+  2 dakikada 5 yanlış deneme yaparak gerçek admini sürekli dışarıda bırakabilirdi
+  (güvenlik incelemesinin önerisi). Kilitliyken şifre hiç kontrol edilmez; deneme
+  şifre kontrolünden ÖNCE kaydedilir, aynı anda gönderilen istekler de sayılır
+2026-11-29 — Şifre özetleri sabit zorlukta (bcrypt cost 12); PHP sürümü değişince
+  davranış değişmez. Admin kendi şifresini yalnızca "Change password" sayfasından
+  (mevcut şifreyle) değiştirir
+2026-11-29 — config.example.php'de env varsayılanı 'production' (unutulursa
+  ziyaretçi teknik hata görmez). Canlıda oturum çerezi her zaman Secure.
+  .htaccess'te HTTPS yönlendirmesi ve HSTS satırları hazır, yayına alınca açılacak
+2026-11-29 — Oturum 30 dakika işlem yapılmazsa kapanır. Hesap pasif yapılırsa
+  veya şifresi değişirse açık oturumları bir sonraki tıklamada düşer
+2026-11-29 — Şifre en az 10, en fazla 72 karakter (bcrypt sınırı). Admin
+  başkasının şifresini sıfırlayabilir; kullanıcı kendi şifresini mevcut şifresiyle değiştirir
+2026-11-29 — Kullanıcı silme yok, yalnızca pasif yapma (geçmiş kayıtlardaki
+  "kim ekledi" bilgisi bozulmasın). Admin kendini pasif yapamaz, kendi admin
+  rolünü kaldıramaz; her zaman en az bir aktif admin kalır
+2026-11-29 — Çıkış (logout) POST + CSRF ile yapılır; panel sayfalarında
+  X-Robots-Tag: noindex ve Cache-Control: no-store
+
+### Aşama 3 (takvim, etkinlikler, haberler, Resources) — 2026-11-29
+2026-11-29 — Günlük kontenjan değişikliği için yeni tablo visit_slot_overrides:
+  haftalık ziyaret saatleri şablon olarak kalır; belirli bir gün için bir saatin
+  kişi sınırı değiştirilebilir (0 = o gün o saat kapalı). Var olan veritabanı için
+  database/updates/2026-11-29-stage3.sql
+2026-11-29 — Çok dilli içerik formları sekmeli: İngilizce sekmesi zorunlu,
+  diğer diller isteğe bağlı; bir dil sekmesi tamamen boşsa o dil kaydedilmez ve
+  sitede İngilizcesi gösterilir
+2026-11-29 — Yüklenen dosyalar: PDF en fazla 20 MB, haber görseli (JPG/PNG)
+  en fazla 5 MB; tür dosya içeriğinden anlaşılır, ad rastgele verilir
+2026-11-29 — Menüye Calendar, News, Resources eklendi (site-haritasi.md'deki sıra)
+2026-11-29 — Saat dilimi Europe/Istanbul (Lead Partner); config.php'de
+  'timezone' ile değiştirilebilir. "Bugün", başvuru açılış/kapanış ve haber
+  yayın tarihi buna göre. MySQL bağlantısı da aynı saate ayarlanır
+2026-11-29 — Menü 1200 px altında açılır-kapanır düğmeye döner (8 menü öğesi sığsın)
+2026-11-29 — Etkinlik: başvuru alan bir etkinlik silinemez, "Cancelled" yapılır.
+  Kullanımdaki etkinlik türü silinemez, pasif yapılır. Ziyaret saati: ileride
+  rezervasyonu varsa silinemez, pasif yapılır
+2026-11-29 — "Full" otomatik: iptal edilmemiş başvuruların katılımcı toplamı
+  kontenjana ulaşınca. Kontenjan, başvuru sayısının altına düşürülürse kaydedilir
+  ama uyarı verilir; var olan başvurular iptal edilmez
+2026-11-29 — Başvuru durumu sırası: iptal → tamamlandı/bitti → başladı (kapalı) →
+  dolu → admin kapattı → açılış tarihi gelmedi ("Opens on …") → kapanış geçti → açık
+2026-11-29 — Kapalı gün ile etkinlik çakışırsa kayıt yapılır ama uyarı verilir.
+  Aynı merkez için üst üste binen kapalı gün aralığı eklenemez
+2026-11-29 — Kapalı gün notu herkese açık takvimde görünür; günlük kontenjan
+  değişikliği notu yalnızca panelde
+2026-11-29 — Proje geneli haberler ve materyaller (merkezsiz) yalnızca site
+  yöneticisi tarafından eklenir/düzenlenir; editör yalnızca kendi merkezininkileri
+2026-11-29 — Gelecek tarihli haber o gün gelene kadar sitede görünmez ("Scheduled")
+2026-11-29 — Resources: yalnızca yayında ve en az bir PDF'i olan materyal sitede
+  görünür. PDF'ler indirilirken okunur ad alır (ör. forest-guide-ka.pdf). Yayından
+  kaldırılan materyalin dosyası rastgele adıyla hâlâ açılabilir (adı tahmin edilemez)
+2026-11-29 — Tarih alanları 2000-2100 yılları arasında olmalı
+2026-11-29 — Panelde tarihler sabit İngilizce biçimde (5 Dec 2026); sitede
+  ziyaretçinin dilinde (ay adları dil dosyasından)
+2026-11-29 — İngilizceye düşen metinler lang="en" ile işaretlenir (ekran okuyucu
+  doğru telaffuz etsin)
+2026-11-29 — Yazım: "Center" (resmî merkez adlarındaki gibi Amerikan yazımı)
+
+### Kullanıcı hesabı: Ad Soyad + yazarken anlık kontrol — 2026-11-29
+- Her hesapta **Ad Soyad** (full_name) alanı zorunlu; hesabın kime ait olduğu belli olsun diye.
+  Her alfabedeki harfi kabul eder (ç, ş, ğ, ı, Gürcü, Kiril harfleri), ayrıca boşluk, ' ve -.
+  Yalnızca yönetim panelinde görünür (kullanıcı listesi, "Signed in as", karşılama);
+  sitede hiçbir yerde gösterilmez. (Sitede personel adı yazmama kuralı bozulmaz.)
+- **Kullanıcı adı** (girişte yazılan) yalnızca İngilizce harf, rakam, nokta, tire, alt çizgi
+  olarak kaldı. Neden: ortaklar farklı klavyelerle giriş yapacak (Gürcü klavyede ş yazılamaz);
+  birbirine benzeyen harflerle (Latin "a" ve Kiril "а") sahte hesap açılamasın; Türkçe İ/ı
+  büyük-küçük harf karışıklığı olmasın.
+- **Şifre** her karakteri kabul eder. En az 10 KARAKTER (ş da 1 sayılır); en fazla 72 BAYT
+  (bcrypt sınırı; ş 2, Gürcü harfi 3 bayt).
+- Kurulum, kullanıcı ve şifre formlarında **yazarken anlık kontrol** (admin.js): her tuşta
+  alan yeşil/kırmızı olur ve altında kısa not çıkar (çok kısa, geçersiz karakter, şifreler
+  uyuşuyor mu...). Metinler lang/admin.php'den gelir. Asıl kontrol yine sunucuda.
+  Kurulum anahtarı (setup key) yazarken hiç kontrol edilmez (sahibinin isteği; doğru/yanlış
+  demek sayfayı anahtar tahmin aracına çevirirdi). Notlar kısa: "Valid", "Too short (6/10)"
+  gibi; not görünürken alanın açıklama yazısı gizlenir. Kullanıcı adının
+  "alınmış" olması da yalnızca kaydederken söylenir (aynı sebeple).
+- Güncelleme dosyası: database/updates/2026-11-29-users-full-name.sql
+
+### Yönetim paneli görünümü — 2026-11-29
+- Panel sitenin tasarım dilini kullanır: beyaz zemin, koyu orman yeşili sol menü (sitenin
+  alt şeridi gibi), seçili menü logodaki açık yeşil, Montserrat başlık/etiket/düğme,
+  hap şeklinde düğmeler, hafif gölgeli kartlar. Animasyon yok.
+- Simgeler dışarıdan indirilmez; app/lib/icons.php içinde elle çizilmiş küçük SVG'ler.
+- Düz link bırakılmadı: "View site", "geri" ve panodaki eylemler düğme. Sayfanın ana
+  düğmesi (ör. New event) başlığın hemen yanında.
+- Pano yalnızca "Welcome, Ad Soyad" der; rol yazısı kaldırıldı.
+- Açıklama metinleri kısaltıldı; renkleri koyulaştırıldı (okunurluk).
+- Şifresini unutan editörün şifresini site yöneticisi Users → kullanıcı → "Reset password"
+  ile yeniler. E-postayla "Şifremi unuttum" bağlantısı Aşama 4'te (e-posta kurulunca).
+
+### Veritabanı güncellemelerinin takibi — 2026-11-29
+- Panoda yalnızca site yöneticisine, çalıştırılmamış güncelleme dosyası varsa sarı uyarı
+  ve çalıştırılacak komut gösterilir (lib/admin.php → missing_db_updates()). Her yeni
+  güncelleme dosyası için oraya "yapıldı mı?" kontrolü eklenir.
+- 2026-11-28-center-map.sql gereksiz (harita kullanılmıyor); listeden çıkarıldı.

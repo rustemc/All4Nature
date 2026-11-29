@@ -28,6 +28,30 @@ function get_center_by_slug(string $slug): ?array
     return $row ?: null;
 }
 
+// Panel için merkez listesi (id, name = İngilizce ad, is_active); pasif merkezler dahil.
+// Admin: tüm merkezler. Editör: yalnızca kendi merkezi. Panelin bütün merkez seçim
+// kutuları bunu kullanır.
+function managed_centers(): array
+{
+    // Güvenlik: editör için liste sunucuda kendi merkeziyle sınırlanır
+    $scope = user_center_scope();
+    $stmt = db()->prepare(
+        "SELECT c.id, ce.name, c.is_active
+           FROM centers c
+           JOIN center_translations ce ON ce.center_id = c.id AND ce.lang = 'en'
+          WHERE (? IS NULL OR c.id = ?)
+       ORDER BY c.sort_order, c.id"
+    );
+    $stmt->execute([$scope, $scope]);
+    return $stmt->fetchAll();
+}
+
+// Merkez listesindeki numaralar (tam sayı olarak): in_array(..., true) kontrolleri için
+function center_ids(array $centers): array
+{
+    return array_map('intval', array_column($centers, 'id'));
+}
+
 // Enlem/boylamı ana sayfadaki Karadeniz haritasının (SVG) x/y noktasına çevirir.
 // Basit bir izdüşüm: boylam sağa, enlem yukarı. 1.36 çarpanı, bu enlemlerde
 // haritanın yatayda basık görünmemesi için.

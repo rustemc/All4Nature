@@ -58,5 +58,22 @@ function t(string $key, array $replace = []): string
 // Dil seçicideki linkler: aynı sayfa, farklı dil
 function lang_url(string $lang): string
 {
-    return url(current_path()) . '?lang=' . rawurlencode($lang);
+    // Adresteki diğer seçimler (ör. takvimde ay ve merkez filtresi) korunur, yalnızca dil değişir.
+    // http_build_query değerleri adrese uygun biçimde kodlar.
+    $query = $_GET;
+    $query['lang'] = $lang;
+    return url(current_path()) . '?' . http_build_query($query);
+}
+
+// Panelden girilen bir metin (haber, etkinlik, materyal) seçilen dilde yoksa İngilizcesi
+// gösterilir. O metnin etiketine lang="en" eklenir ki ekran okuyucu onu Türkçe/Gürcüce
+// gibi değil İngilizce telaffuz etsin. Metin sitenin diliyle aynıysa hiçbir şey eklenmez.
+// $text_lang: sorgunun döndürdüğü dil kodu (ör. $ev['title_lang']).
+// Kullanım (şablonda): <h1 + lang_attr($ev['title_lang']) + > ... </h1>
+function lang_attr(string $text_lang): string
+{
+    if ($text_lang === current_lang() || !array_key_exists($text_lang, LANGUAGES)) {
+        return '';
+    }
+    return ' lang="' . $text_lang . '"';    // yalnızca LANGUAGES listesindeki kodlar: güvenli
 }
