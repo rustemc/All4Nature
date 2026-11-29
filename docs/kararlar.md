@@ -398,3 +398,8 @@
   editörlerine + site yöneticilerine gider.
 - Yeni metinler: `mail.confirmed_*`, `mail.cancelled_*` (5 dil), panelde `bookings.saved_mailed`,
   `saved_mail_failed`, `updated_n_mailed`, `updated_n_mail_failed`, `status_help`e bir cümle. Claude çevirisi.
+
+## 2026-11-29 — Başvuru formlarında canlı alan kontrolü
+- Başvuru ve ziyaret formlarında alanlar yazılırken/terk edilirken kontrol edilir (booking.js); hatalı alan kırmızı olur, altına kısa not çıkar, düzelince yeşil/normal olur.
+- Kurallar sunucudakiyle aynıdır; bu yalnızca kolaylıktır. Sunucu doğrulaması (booking_read_form) değişmedi ve gönderimde yine tam çalışır.
+- Metinler mevcut book.err_* anahtarlarından gelir (5 dil, yeni çeviri yok); form data-live-messages özniteliğiyle JS'e verir.

@@ -71,7 +71,7 @@ require APP_DIR . '/templates/header.php';
                         <a href="<?= e(url('events/' . (int) $event['id'])) ?>"><?= e(t('book.back_event')) ?></a>
                     </div>
                 <?php else: ?>
-                    <form method="post" action="<?= e(url('events/' . (int) $event['id'] . '/apply')) ?>" class="book-form" novalidate>
+                    <form method="post" action="<?= e(url('events/' . (int) $event['id'] . '/apply')) ?>" class="book-form" novalidate data-live-messages="<?= booking_live_messages() ?>">
                         <?= csrf_field() ?>
                         <p class="small text-muted-strong mb-3"><span class="req" aria-hidden="true">*</span> <?= e(t('book.required_legend')) ?></p>
                         <?php require APP_DIR . '/templates/booking_errors.php'; ?>

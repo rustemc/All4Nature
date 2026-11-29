@@ -1341,3 +1341,9 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 [data-bs-theme="dark"] .theme-toggle .icon-moon { display: none; }
 [data-bs-theme="dark"] .book-legend { color: #A8D67A; }   /* koyu zeminde okunur açık yeşil */
 [data-bs-theme="dark"] .slot-label:hover { border-color: #8FA89B; }
+
+/* Başvuru/ziyaret formlarında canlı alan kontrolü (booking.js): hata notu AA kontrastlı, kalın */
+.book-form .invalid-feedback { color: #B42318; font-weight: 600; font-size: .875rem; }
+[data-bs-theme="dark"] .book-form .invalid-feedback { color: #FF8A80; }
+/* Tarih alanında Bootstrap'in hata simgesi tarayıcının takvim simgesiyle çakışmasın */
+.book-form input[type="date"].is-invalid, .book-form input[type="date"].is-valid { background-image: none; }
