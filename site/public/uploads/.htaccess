@@ -6,6 +6,13 @@ RemoveType .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pht
 <FilesMatch "(?i)\.(php|phtml|phar|php\d|pht|cgi|pl|py|sh|htaccess)$">
     Require all denied
 </FilesMatch>
+# Beyaz liste: yalnızca sistemin verdiği adlara sahip PDF/JPG/PNG dosyaları açılabilir
+# (32 karakter + uzantı, bkz. lib/uploads.php). Buraya başka bir dosya düşse bile
+# (yanlışlıkla FTP ile atılan .html, .svg, .zip vb.) internetten açılamaz.
+Require all denied
+<FilesMatch "^[a-f0-9]{32}\.(pdf|jpg|png)$">
+    Require all granted
+</FilesMatch>
 <IfModule mod_php.c>
     php_flag engine off
 </IfModule>
