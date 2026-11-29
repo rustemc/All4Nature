@@ -659,6 +659,28 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 .footer-funding { font-size: .95rem; max-width: 30em; }
 .footer-heading { font-size: 1rem; color: #fff; margin-bottom: .9rem; }
 .footer-links li { margin-bottom: .45rem; }
+/* "Site visitors" sayacı: koyu yeşil footer'da yarı saydam kart, yaprak yeşili simge ve büyük sayı */
+.footer-visitors {
+    display: inline-flex; align-items: center; gap: .9rem;
+    margin-top: 1.5rem; padding: .85rem 1.25rem .85rem .85rem;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(140, 198, 63, .45);   /* --a4n-leaf, yarı saydam */
+    border-radius: 1rem;
+}
+.footer-visitors-icon {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 3rem; height: 3rem; border-radius: 50%;
+    background: var(--a4n-leaf); color: var(--a4n-forest);
+}
+.footer-visitors-icon svg { width: 1.6rem; height: 1.6rem; }
+.footer-visitors-body { display: flex; flex-direction: column; line-height: 1.15; }
+.footer-visitors-label {
+    font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #E4ECE6;
+}
+.footer-visitors-number {
+    font-family: 'Montserrat', 'Open Sans', Arial, sans-serif; font-weight: 700;
+    font-size: 1.85rem; color: #fff; font-variant-numeric: tabular-nums;
+}
 .footer-links a { text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; text-decoration-color: var(--a4n-leaf); }
 .footer-bottom {

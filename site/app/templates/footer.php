@@ -76,8 +76,15 @@ $visitor_total = visitor_total();   // null = sayaç tablosu yok (veritabanı g�
                 <p class="mb-1"><a href="mailto:<?= e($partners[0]['email']) ?>"><?= e($partners[0]['email']) ?></a></p>
                 <p class="mb-0"><?= e($partners[0]['phone']) ?></p>
                 <?php if ($visitor_total !== null): ?>
-                    <!-- Sitenin kendi sayacı: çerez yok, Google'a veri gitmez -->
-                    <p class="footer-visitors mt-3 mb-0"><?= e(t('footer.visitors')) ?>: <strong><?= e(format_count($visitor_total)) ?></strong></p>
+                    <!-- Sitenin kendi sayacı: çerez yok, Google'a veri gitmez. Ekran okuyucu
+                         "Site visitors 1 234" diye okur (önce etiket, sonra sayı). -->
+                    <div class="footer-visitors">
+                        <span class="footer-visitors-icon"><?= admin_icon('users') ?></span>
+                        <span class="footer-visitors-body">
+                            <span class="footer-visitors-label"><?= e(t('footer.visitors')) ?></span>
+                            <span class="footer-visitors-number"><?= e(format_count($visitor_total)) ?></span>
+                        </span>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>

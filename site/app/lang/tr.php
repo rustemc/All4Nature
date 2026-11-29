@@ -112,7 +112,7 @@ return [
     'footer.links'       => 'Hızlı bağlantılar',
     'footer.contact'     => 'İletişim',
     'footer.partners'    => 'Proje ortakları',
-    'footer.visitors'   => "Toplam ziyaretçi",
+    'footer.visitors'   => "Site ziyaretçileri",
     'footer.funding'     => 'Interreg NEXT Karadeniz Havzası Programı, Avrupa Birliği tarafından Avrupa fonları aracılığıyla eş finanse edilmektedir.',
     'footer.disclaimer'  => 'Bu materyalin içeriğinin sorumluluğu yazar(lar)ına aittir. Bu materyalin içeriği Avrupa Birliği\'nin resmî görüşünü yansıtmak zorunda değildir. Kaynak gösterilmesi ve yapılan değişikliklerin belirtilmesi koşuluyla çoğaltılmasına izin verilir.',
 
@@ -367,7 +367,7 @@ return [
     'privacy.rights_title'   => 'Haklarınız',
     'privacy.rights_text'    => 'Verilerinizin işlenip işlenmediğini öğrenmeyi, bir kopyasını, düzeltilmesini veya silinmesini isteyebilir ve izninizi istediğiniz zaman geri çekebilirsiniz. Lütfen {email} adresine yazın; varsa başvuru numaranızı da ekleyin. 30 gün içinde cevap veririz.',
     'privacy.cookies_title'  => 'Çerezler',
-    'privacy.cookies_text'   => "Site, dil seçiminizi hatırlamak ve formları korumak için bir zorunlu çerez (a4n_session) kullanır. Bu çerez tarayıcınızı kapattığınızda silinir. İkinci bir çerez (a4n_consent), çerez bandındaki seçiminizi altı ay hatırlar.\nGoogle Analytics yalnızca çerez bandında \"Kabul et\" derseniz yüklenir ve çerezlerini (_ga) yalnızca o zaman kurar. Bu çerezler en fazla altı ay saklanır ve reklam için değil, yalnızca ziyaretçi istatistikleri için kullanılır. \"Reddet\" derseniz Google Analytics hiç yüklenmez. Seçiminizi sayfanın altındaki \"Çerez ayarları\" ile istediğiniz zaman değiştirebilirsiniz; onayınızı geri çekerseniz Google Analytics çerezleri silinir.\nSayfanın altındaki \"Toplam ziyaretçi\" sayacı çerez kullanmaz ve IP adresinizi saklamaz. Her ziyaretçiyi günde yalnızca bir kez saymak için IP adresiniz ve tarayıcı türünüz, her gün değişen rastgele bir anahtarla geri çevrilemeyen bir koda dönüştürülür. Bir günün kodları o gün bittikten sonra silinir; yalnızca günlük toplamlar saklanır.",
+    'privacy.cookies_text'   => "Site, dil seçiminizi hatırlamak ve formları korumak için bir zorunlu çerez (a4n_session) kullanır. Bu çerez tarayıcınızı kapattığınızda silinir. İkinci bir çerez (a4n_consent), çerez bandındaki seçiminizi altı ay hatırlar.\nGoogle Analytics yalnızca çerez bandında \"Kabul et\" derseniz yüklenir ve çerezlerini (_ga) yalnızca o zaman kurar. Bu çerezler en fazla altı ay saklanır ve reklam için değil, yalnızca ziyaretçi istatistikleri için kullanılır. \"Reddet\" derseniz Google Analytics hiç yüklenmez. Seçiminizi sayfanın altındaki \"Çerez ayarları\" ile istediğiniz zaman değiştirebilirsiniz; onayınızı geri çekerseniz Google Analytics çerezleri silinir.\nSayfanın altındaki \"Site ziyaretçileri\" sayacı çerez kullanmaz ve IP adresinizi saklamaz. Her ziyaretçiyi günde yalnızca bir kez saymak için IP adresiniz ve tarayıcı türünüz, her gün değişen rastgele bir anahtarla geri çevrilemeyen bir koda dönüştürülür. Bir günün kodları o gün bittikten sonra silinir; yalnızca günlük toplamlar saklanır.",
     'privacy.programme_title' => 'Interreg NEXT Karadeniz Havzası Programı\'nın kişisel veri metni',
     'privacy.updated'        => 'Son güncelleme: {date}',
 ];
