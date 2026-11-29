@@ -134,11 +134,15 @@ function login_user(array $user): void
 
 function logout_user(): void
 {
-    $lang = $_SESSION['lang'] ?? null;        // dil seçimi kalsın, gerisi silinsin
+    $lang       = $_SESSION['lang'] ?? null;          // dil seçimleri kalsın, gerisi silinsin
+    $admin_lang = $_SESSION['admin_lang'] ?? null;
     $_SESSION = [];
     session_regenerate_id(true);
     if ($lang !== null) {
         $_SESSION['lang'] = $lang;
+    }
+    if ($admin_lang !== null) {
+        $_SESSION['admin_lang'] = $admin_lang;
     }
 }
 

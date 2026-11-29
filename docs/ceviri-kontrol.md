@@ -14,7 +14,12 @@ düzeltmelerin nasıl geri geleceğini anlatır.
 | Romence (ro) | `site/app/lang/ro.php` | DDBRA (Romanya); isterse Verde e Moldova / Prutul de Jos da bakabilir |
 | Gürcüce (ka) | `site/app/lang/ka.php` | APA (Gürcistan) — **mutlaka**; Gürcüce en riskli çeviri |
 
-Yönetim paneli yalnızca İngilizce olduğu için çevrilmez (`lang/admin.php`).
+Yönetim paneli metinleri de Claude tarafından çevrildi (2026-11-29): `site/app/lang/admin_tr.php`,
+`admin_bg.php`, `admin_ro.php`, `admin_ka.php` (İngilizcesi `admin.php`, ~545 metin). Panel varsayılan
+İngilizcedir; çeviri yalnızca düğmeyle seçilince görünür, bu yüzden site metinlerinden sonra, ikinci
+öncelikle kontrol edilir (panel kullanıcıları: merkez editörleri). Aynı ortaklar kendi dillerini
+kontrol eder. Tablo için: `php app/tools/translation_sheet.php ka admin > ceviri-kontrol-ka-admin.csv`
+(Claude çevirisi). Eksik metin listesi: `php app/tools/missing_translations.php admin`.
 Panelden girilen içerik (haber, etkinlik) bu dosyalarda değildir; onu editörler
 kendi dillerinde girer.
 

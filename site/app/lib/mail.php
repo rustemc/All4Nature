@@ -83,7 +83,7 @@ function render_email(string $template, array $vars): string
 // Yeni başvuruda personele bildirim: başvurulan merkezin aktif editörleri + aktif site
 // yöneticileri. Güvenlik/KVKK: bu e-postada KİŞİSEL VERİ YOK; yalnızca "yeni başvuru var",
 // merkez ve panel linki. Ayrıntıyı görmek için panele giriş gerekir.
-// Panel İngilizce olduğu için bu e-posta da İngilizce (at() metinleri).
+// Alıcının panel dili bilinmediği için bu e-posta her zaman İngilizce (at_en() metinleri).
 function booking_notify_staff(int $booking_id, int $center_id, string $booking_type): void
 {
     $stmt = db()->prepare(
@@ -98,15 +98,15 @@ function booking_notify_staff(int $booking_id, int $center_id, string $booking_t
     $center = (string) $stmt->fetchColumn();
 
     $vars = [
-        'heading' => at($booking_type === 'visit' ? 'mail.staff_heading_visit' : 'mail.staff_heading_event'),
-        'intro'   => at('mail.staff_intro', ['center' => $center]),
-        'button'  => at('mail.staff_button'),
+        'heading' => at_en($booking_type === 'visit' ? 'mail.staff_heading_visit' : 'mail.staff_heading_event'),
+        'intro'   => at_en('mail.staff_intro', ['center' => $center]),
+        'button'  => at_en('mail.staff_button'),
         'link'    => absolute_url('admin/bookings/' . $booking_id),
-        'footer'  => at('mail.staff_footer'),
+        'footer'  => at_en('mail.staff_footer'),
         'lang'    => 'en',
         'funding' => lang_strings('en')['footer.funding'],   // panel e-postası her zaman İngilizce
     ];
-    send_mail($to, at('mail.staff_subject', ['center' => $center]),
+    send_mail($to, at_en('mail.staff_subject', ['center' => $center]),
         render_email('notice', $vars),
         $vars['heading'] . "\n\n" . $vars['intro'] . "\n\n" . $vars['link'] . "\n\n" . $vars['footer']);
 }
@@ -130,7 +130,7 @@ function booking_send_confirmation(string $email, array $summary): void
     send_mail([$email], t('mail.confirm_subject', ['ref' => $summary['ref']]), $html, $text);
 }
 
-// "Şifremi unuttum" e-postası (İngilizce, panel dili). İçinde tek kullanımlık, 1 saat
+// "Şifremi unuttum" e-postası (istek yapılırken seçili panel dilinde). İçinde tek kullanımlık, 1 saat
 // geçerli bağlantı ve hangi hesap olduğu (kullanıcı adı) yazar.
 function password_reset_send(array $user, string $token): void
 {
@@ -140,7 +140,7 @@ function password_reset_send(array $user, string $token): void
         'button'  => at('reset.mail_button'),
         'link'    => absolute_url('admin/reset?token=' . $token),
         'footer'  => at('reset.mail_footer'),
-        'lang'    => 'en',
+        'lang'    => admin_lang(),
         'funding' => lang_strings('en')['footer.funding'],
     ];
     send_mail([$user['email']], at('reset.mail_subject'), render_email('notice', $vars),

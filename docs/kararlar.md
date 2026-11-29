@@ -347,3 +347,18 @@
   Başvurular (Applications) ekranında ve e-postalarda daha açık yazıldı; status açıklaması başvuranın
   otomatik bilgilendirilmediğini belirtir. Panelin 5 dile çevrilmesi ve onay/iptal e-postası AYRI işler
   (panel yalnızca İngilizce kuralı o iş açılırken değiştirilecek).
+
+## Panelin 5 dile çevrilmesi (2026-11-29)
+- **Karar (Rüstem)**: panel varsayılan İngilizce kalır; giriş sistemine dokunulmaz. Üst çubukta (giriş
+  sayfasında da) site gibi bir dil düğmesi var; isteyen tr/bg/ro/ka seçer. Önceki "yalnızca İngilizce"
+  kuralı kaldırıldı (CLAUDE.md güncellendi).
+- **Dil nerede tutulur**: yalnızca oturumda (`$_SESSION['admin_lang']`), hesaba/veritabanına YAZILMAZ.
+  Ziyaretçi sitesinin dil seçiminden (`lang`) ayrı: panelde tr seçmek siteyi, sitede bg seçmek paneli
+  değiştirmez. Çıkış yapınca seçim kalır. Düğme `?alang=xx` adresine gider, geçersiz değer İngilizceye
+  düşer; seçimden sonra adres temizlenip aynı sayfaya dönülür (diğer filtreler korunur).
+- **Dosyalar**: `lang/admin.php` (İngilizce, ana) + `admin_tr|bg|ro|ka.php`. `at()` seçili dilde arar,
+  yoksa İngilizce, yoksa anahtarın kendisi. Tarihlerdeki ay adları `mon.N` anahtarlarından.
+- **E-postalar**: personele giden "yeni başvuru" bildirimi her zaman İngilizce (`at_en()`; alıcının dili
+  bilinmiyor). Şifre sıfırlama e-postası, isteği yapan kişinin seçili panel dilinde gider.
+- **Çeviri**: Claude çevirisi (545 metin); ortak çalışanlar docs/ceviri-kontrol.md ile kontrol eder.
+- Başvurana giden onay/iptal e-postası bu işin dışında, ayrı iş.
