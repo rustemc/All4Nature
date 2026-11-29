@@ -219,3 +219,22 @@
 2026-11-29 — İngilizceye düşen metinler lang="en" ile işaretlenir (ekran okuyucu
   doğru telaffuz etsin)
 2026-11-29 — Yazım: "Center" (resmî merkez adlarındaki gibi Amerikan yazımı)
+
+### Kullanıcı hesabı: Ad Soyad + yazarken anlık kontrol — 2026-11-29
+- Her hesapta **Ad Soyad** (full_name) alanı zorunlu; hesabın kime ait olduğu belli olsun diye.
+  Her alfabedeki harfi kabul eder (ç, ş, ğ, ı, Gürcü, Kiril harfleri), ayrıca boşluk, ' ve -.
+  Yalnızca yönetim panelinde görünür (kullanıcı listesi, "Signed in as", karşılama);
+  sitede hiçbir yerde gösterilmez. (Sitede personel adı yazmama kuralı bozulmaz.)
+- **Kullanıcı adı** (girişte yazılan) yalnızca İngilizce harf, rakam, nokta, tire, alt çizgi
+  olarak kaldı. Neden: ortaklar farklı klavyelerle giriş yapacak (Gürcü klavyede ş yazılamaz);
+  birbirine benzeyen harflerle (Latin "a" ve Kiril "а") sahte hesap açılamasın; Türkçe İ/ı
+  büyük-küçük harf karışıklığı olmasın.
+- **Şifre** her karakteri kabul eder. En az 10 KARAKTER (ş da 1 sayılır); en fazla 72 BAYT
+  (bcrypt sınırı; ş 2, Gürcü harfi 3 bayt).
+- Kurulum, kullanıcı ve şifre formlarında **yazarken anlık kontrol** (admin.js): her tuşta
+  alan yeşil/kırmızı olur ve altında kısa not çıkar (çok kısa, geçersiz karakter, şifreler
+  uyuşuyor mu...). Metinler lang/admin.php'den gelir. Asıl kontrol yine sunucuda.
+  Kurulum anahtarının DOĞRU olup olmadığı yazarken kontrol edilmez (yalnızca uzunluğu ve
+  baştaki/sondaki boşluk); yoksa sayfa anahtar tahmin etmeye yarardı. Kullanıcı adının
+  "alınmış" olması da yalnızca kaydederken söylenir (aynı sebeple).
+- Güncelleme dosyası: database/updates/2026-11-29-users-full-name.sql

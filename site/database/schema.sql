@@ -46,7 +46,8 @@ CREATE TABLE center_translations (
 -- ------------------------------------------------------------
 CREATE TABLE users (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  username      VARCHAR(60)  NOT NULL,
+  username      VARCHAR(60)  NOT NULL,                     -- girişte yazılan ad (yalnızca a-z, 0-9, . _ -)
+  full_name     VARCHAR(100) NOT NULL DEFAULT '',          -- hesabı kullanan kişinin adı soyadı; yalnızca panelde görünür
   password_hash VARCHAR(255) NOT NULL,                     -- password_hash() çıktısı; şifrenin kendisi asla saklanmaz
   email         VARCHAR(190) NOT NULL,                     -- bildirimlerin gideceği kurumsal adres
   role          ENUM('admin','editor') NOT NULL DEFAULT 'editor',

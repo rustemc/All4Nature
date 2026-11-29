@@ -252,11 +252,13 @@ function password_problem(string $password, string $confirm): ?string
     if (strpos($password, "\0") !== false) {
         return at('password.invalid_char');   // bcrypt boş (NUL) karakteri kabul etmez
     }
-    $len = strlen($password);
-    if ($len < PASSWORD_MIN_LENGTH) {
+    // En az uzunluk KARAKTER olarak sayılır (ş, ğ veya Gürcü harfi de 1 karakter);
+    // en fazla uzunluk BAYT olarak sayılır, çünkü bcrypt'in sınırı 72 bayttır
+    // (ş gibi harfler 2, Gürcü harfleri 3 bayt tutar). admin.js de aynı şekilde sayar.
+    if (mb_strlen($password, 'UTF-8') < PASSWORD_MIN_LENGTH) {
         return at('password.too_short', ['n' => PASSWORD_MIN_LENGTH]);
     }
-    if ($len > PASSWORD_MAX_LENGTH) {
+    if (strlen($password) > PASSWORD_MAX_LENGTH) {
         return at('password.too_long', ['n' => PASSWORD_MAX_LENGTH]);
     }
     if ($password !== $confirm) {

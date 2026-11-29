@@ -172,3 +172,58 @@ function selected_center_from_query(array $centers): ?int
     // Güvenlik: yalnızca kullanıcının yönetebildiği merkezler kabul edilir
     return in_array($id, array_map('intval', array_column($centers, 'id')), true) ? $id : null;
 }
+
+// Yazarken anlık kontrol (admin.js) için gereken metinler ve sınırlar.
+// Metinler lang/admin.php'den gelir; JS dosyasına metin gömülmesin diye
+// sayfanın altına JSON olarak basılır (bkz. templates/bottom.php).
+function live_check_config(): array
+{
+    return [
+        'username_pattern' => '^[A-Za-z0-9._-]+$',   // sunucudaki kural ile aynı (user_form, setup)
+        'username_min'     => 3,
+        'username_max'     => 60,
+        'full_name_pattern' => FULL_NAME_PATTERN,
+        'full_name_min'    => 2,
+        'password_min'     => PASSWORD_MIN_LENGTH,
+        'password_max'     => PASSWORD_MAX_LENGTH,
+        'key_min'          => 32,                      // app_key_ok() ile aynı
+        'msg' => [
+            'too_short'      => at('live.too_short'),
+            'username_chars' => at('live.username_chars'),
+            'full_name_chars' => at('live.full_name_chars'),
+            'email'          => at('live.email'),
+            'ok'             => at('live.ok'),
+            'match'          => at('live.match'),
+            'mismatch'       => at('password.mismatch'),
+            'too_long'       => at('password.too_long', ['n' => PASSWORD_MAX_LENGTH]),
+            'key_short'      => at('live.key_short'),
+            'key_space'      => at('live.key_space'),
+            'key_note'       => at('live.key_note'),
+        ],
+    ];
+}
+
+// Ad Soyad kuralı: harfle başlar; harf (her alfabe: ç, ş, Gürcü harfleri...),
+// boşluk, kesme işareti, nokta ve tire olabilir. /u = metni UTF-8 harf harf oku.
+// admin.js aynı kuralı kullanır (bkz. live_check_config).
+const FULL_NAME_PATTERN = "^[\\p{L}\\p{M}][\\p{L}\\p{M} .'-]*$";
+
+// Formdan gelen Ad Soyad: baştaki/sondaki boşluk atılır, aradaki çoklu boşluk teke iner
+function post_full_name(): string
+{
+    return preg_replace('/\s+/u', ' ', post_str('full_name')) ?? '';
+}
+
+// Ad Soyad kurala uyuyor mu? (2-100 karakter)
+function full_name_ok(string $name): bool
+{
+    $len = mb_strlen($name, 'UTF-8');
+    return $len >= 2 && $len <= 100 && preg_match('/' . FULL_NAME_PATTERN . '/u', $name) === 1;
+}
+
+// Panelde gösterilecek ad: Ad Soyad girilmemişse (eski hesaplar) kullanıcı adı
+function user_display_name(array $user): string
+{
+    $name = (string) ($user['full_name'] ?? '');
+    return $name !== '' ? $name : (string) $user['username'];
+}

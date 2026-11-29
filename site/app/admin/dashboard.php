@@ -72,7 +72,7 @@ require __DIR__ . '/templates/top.php';
 ?>
 <h1 class="h3 mb-2"><?= e(at('dashboard.title')) ?></h1>
 <p class="mb-4">
-    <?= e(at('dashboard.welcome', ['name' => $me['username']])) ?>
+    <?= e(at('dashboard.welcome', ['name' => user_display_name($me)])) ?>
     <span class="text-muted">
         <?= e(at('dashboard.role', ['role' => at('role.' . $me['role'])])) ?><?php if ($scope !== null): ?>,
         <?= e(at('dashboard.center', ['center' => $me['center_name'] ?? '—'])) ?><?php endif; ?>

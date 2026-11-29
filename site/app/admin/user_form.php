@@ -10,9 +10,9 @@ $id     = $params['id'] ?? null;          // adresten gelen kullanıcı numaras�
 $is_new = $id === null;
 
 // Düzenlenecek kullanıcıyı oku
-$user = ['username' => '', 'email' => '', 'role' => 'editor', 'center_id' => null, 'is_active' => 1];
+$user = ['username' => '', 'full_name' => '', 'email' => '', 'role' => 'editor', 'center_id' => null, 'is_active' => 1];
 if (!$is_new) {
-    $stmt = db()->prepare('SELECT id, username, email, role, center_id, is_active FROM users WHERE id = ?');
+    $stmt = db()->prepare('SELECT id, username, full_name, email, role, center_id, is_active FROM users WHERE id = ?');
     $stmt->execute([$id]);
     $user = $stmt->fetch();
     if (!$user) {
@@ -40,6 +40,7 @@ if (is_post()) {
 
     // --- Formdan gelen değerler ---
     $user['username']  = post_str('username');
+    $user['full_name'] = post_full_name();
     $user['email']     = post_str('email');
     $user['role']      = post_str('role');
     $user['center_id'] = post_int('center_id');
@@ -56,6 +57,9 @@ if (is_post()) {
         if ((int) $stmt->fetchColumn() > 0) {
             $errors['username'] = at('users.err_username_taken');
         }
+    }
+    if (!full_name_ok($user['full_name'])) {
+        $errors['full_name'] = at('users.err_full_name');
     }
     if (!filter_var($user['email'], FILTER_VALIDATE_EMAIL) || strlen($user['email']) > 190) {
         $errors['email'] = at('users.err_email');
@@ -106,11 +110,11 @@ if (is_post()) {
     if (!$errors) {
         if ($is_new) {
             $stmt = db()->prepare(
-                'INSERT INTO users (username, password_hash, email, role, center_id, is_active)
-                 VALUES (?, ?, ?, ?, ?, ?)'
+                'INSERT INTO users (username, full_name, password_hash, email, role, center_id, is_active)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
-                $user['username'], make_password_hash($password), $user['email'],
+                $user['username'], $user['full_name'], make_password_hash($password), $user['email'],
                 $user['role'], $user['center_id'], $user['is_active'],
             ]);
             flash('success', at('users.created'));
@@ -120,9 +124,9 @@ if (is_post()) {
             $pdo->beginTransaction();
             try {
                 $stmt = $pdo->prepare(
-                    'UPDATE users SET username = ?, email = ?, role = ?, center_id = ?, is_active = ? WHERE id = ?'
+                    'UPDATE users SET username = ?, full_name = ?, email = ?, role = ?, center_id = ?, is_active = ? WHERE id = ?'
                 );
-                $stmt->execute([$user['username'], $user['email'], $user['role'], $user['center_id'], $user['is_active'], $id]);
+                $stmt->execute([$user['username'], $user['full_name'], $user['email'], $user['role'], $user['center_id'], $user['is_active'], $id]);
                 if ($password !== '') {
                     // Şifre değişince o kullanıcının açık oturumları kendiliğinden düşer (bkz. current_user)
                     set_user_password((int) $id, $password);
@@ -154,9 +158,18 @@ require __DIR__ . '/templates/top.php';
     <?= required_legend() ?>
 
     <div class="mb-3">
+        <label class="form-label" for="full_name"><?= e(at('users.full_name')) ?><?= required_mark() ?></label>
+        <input class="form-control<?= invalid_class($errors, 'full_name') ?>" id="full_name" name="full_name"
+               value="<?= e($user['full_name']) ?>" required maxlength="100" autocomplete="off"
+               aria-describedby="full_name-help" data-live="full_name">
+        <div class="form-text" id="full_name-help"><?= e(at('users.full_name_help')) ?></div>
+        <?= field_error($errors, 'full_name') ?>
+    </div>
+
+    <div class="mb-3">
         <label class="form-label" for="username"><?= e(at('users.username')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'username') ?>" id="username" name="username"
-               value="<?= e($user['username']) ?>" required maxlength="60" autocomplete="off"
+               value="<?= e($user['username']) ?>" required maxlength="60" autocomplete="off" data-live="username"
                aria-describedby="username-help">
         <div class="form-text" id="username-help"><?= e(at('users.username_help')) ?></div>
         <?= field_error($errors, 'username') ?>
@@ -165,7 +178,7 @@ require __DIR__ . '/templates/top.php';
     <div class="mb-3">
         <label class="form-label" for="email"><?= e(at('users.email')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'email') ?>" id="email" name="email" type="email"
-               value="<?= e($user['email']) ?>" required maxlength="190" aria-describedby="email-help">
+               value="<?= e($user['email']) ?>" required maxlength="190" aria-describedby="email-help" data-live="email">
         <div class="form-text" id="email-help"><?= e(at('users.email_help')) ?></div>
         <?= field_error($errors, 'email') ?>
     </div>
@@ -209,13 +222,13 @@ require __DIR__ . '/templates/top.php';
             <div class="col-md-6">
                 <label class="form-label" for="password"><?= e($is_new ? at('users.password') : at('users.password_edit')) ?><?= $is_new ? required_mark() : '' ?></label>
                 <input class="form-control<?= invalid_class($errors, 'password') ?>" id="password" name="password"
-                       type="password" autocomplete="new-password" aria-describedby="password-help"<?= $is_new ? ' required' : '' ?>>
+                       type="password" autocomplete="new-password" aria-describedby="password-help" data-live="password"<?= $is_new ? ' required' : ' data-live-optional' ?>>
                 <?= field_error($errors, 'password') ?>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="password_confirm"><?= e(at('users.password_confirm')) ?><?= $is_new ? required_mark() : '' ?></label>
                 <input class="form-control" id="password_confirm" name="password_confirm" type="password"
-                       autocomplete="new-password">
+                       autocomplete="new-password" data-live="confirm">
             </div>
         </div>
         <div class="form-text" id="password-help">

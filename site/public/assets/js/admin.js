@@ -29,3 +29,154 @@
         }
     });
 })();
+
+// 3) Yazarken anlık kontrol: data-live="full_name|username|email|password|confirm|key" yazılı
+//    alanlarda her tuşa basıldığında alanın altında yeşil (uygun) veya kırmızı
+//    (uygun değil) bir not çıkar. Kurallar ve metinler sayfanın altındaki
+//    #live-check-config JSON'undan gelir (lang/admin.php + sunucudaki sınırlar).
+//    Bu yalnızca kolaylık: asıl kontrol "Save/Create" deyince sunucuda yapılır.
+//    Kurulum anahtarının DOĞRU olup olmadığı burada kontrol edilmez; yoksa
+//    sayfa anahtarı tahmin etmeye yarayan bir araca dönüşürdü.
+(function () {
+    'use strict';
+
+    var configTag = document.getElementById('live-check-config');
+    var fields = document.querySelectorAll('[data-live]');
+    if (!configTag || fields.length === 0) {
+        return;
+    }
+    var cfg = JSON.parse(configTag.textContent);
+    var usernameRe = new RegExp(cfg.username_pattern);
+    var fullNameRe = new RegExp(cfg.full_name_pattern, 'u');   // 'u': her alfabedeki harfleri tanır
+
+    // {count} ve {n} yerlerine sayıları koyar
+    function fill(text, values) {
+        return text.replace(/\{(\w+)\}/g, function (all, key) {
+            return values[key] !== undefined ? values[key] : all;
+        });
+    }
+
+    // Karakter sayısı (ş, Gürcü harfi de 1 sayılır) ve bayt sayısı (bcrypt sınırı için)
+    function charCount(text) {
+        return Array.from(text).length;
+    }
+    function byteCount(text) {
+        return new TextEncoder().encode(text).length;
+    }
+
+    // Kontrol sonucu: null = nötr (boş alan, not gösterme), {ok: true/false, text: '...'}
+    function checkField(input) {
+        var value = input.value;
+        var kind = input.getAttribute('data-live');
+        var form = input.form;
+
+        if (kind === 'confirm') {
+            var pass = form ? form.querySelector('[data-live="password"]') : null;
+            if (value === '' || !pass || pass.value === '') {
+                return null;
+            }
+            return value === pass.value
+                ? { ok: true, text: cfg.msg.match }
+                : { ok: false, text: cfg.msg.mismatch };
+        }
+        if (value === '') {
+            return null;
+        }
+        if (kind === 'username') {
+            if (!usernameRe.test(value)) {
+                return { ok: false, text: cfg.msg.username_chars };
+            }
+            if (value.length < cfg.username_min) {
+                return { ok: false, text: fill(cfg.msg.too_short, { count: value.length, n: cfg.username_min }) };
+            }
+            return { ok: true, text: cfg.msg.ok };
+        }
+        if (kind === 'full_name') {
+            var name = value.trim().replace(/\s+/g, ' ');
+            if (!fullNameRe.test(name)) {
+                return { ok: false, text: cfg.msg.full_name_chars };
+            }
+            if (charCount(name) < cfg.full_name_min) {
+                return { ok: false, text: fill(cfg.msg.too_short, { count: charCount(name), n: cfg.full_name_min }) };
+            }
+            return { ok: true, text: cfg.msg.ok };
+        }
+        if (kind === 'email') {
+            // Tarayıcının kendi e-posta kuralı (form novalidate olsa da çalışır)
+            return input.validity.typeMismatch
+                ? { ok: false, text: cfg.msg.email }
+                : { ok: true, text: cfg.msg.ok };
+        }
+        if (kind === 'password') {
+            var chars = charCount(value);
+            if (chars < cfg.password_min) {
+                return { ok: false, text: fill(cfg.msg.too_short, { count: chars, n: cfg.password_min }) };
+            }
+            if (byteCount(value) > cfg.password_max) {
+                return { ok: false, text: cfg.msg.too_long };
+            }
+            return { ok: true, text: cfg.msg.ok };
+        }
+        if (kind === 'key') {
+            if (value !== value.trim()) {
+                return { ok: false, text: cfg.msg.key_space };
+            }
+            if (value.length < cfg.key_min) {
+                return { ok: false, text: fill(cfg.msg.key_short, { count: value.length, n: cfg.key_min }) };
+            }
+            return { ok: true, text: cfg.msg.key_note };
+        }
+        return null;
+    }
+
+    // Alanın altındaki not kutusu (yoksa oluşturur). aria-live: ekran okuyucu da duyurur.
+    function messageBox(input) {
+        var id = input.id + '-live';
+        var box = document.getElementById(id);
+        if (!box) {
+            box = document.createElement('div');
+            box.id = id;
+            box.setAttribute('aria-live', 'polite');
+            box.style.display = 'none';
+            input.insertAdjacentElement('afterend', box);
+            var described = input.getAttribute('aria-describedby');
+            input.setAttribute('aria-describedby', described ? described + ' ' + id : id);
+        }
+        return box;
+    }
+
+    function show(input) {
+        var result = checkField(input);
+        var box = messageBox(input);
+
+        // Sunucudan gelen eski hata metni artık geçerli değil; kaldır
+        var serverError = document.getElementById(input.name + '-error');
+        if (serverError) {
+            serverError.remove();
+        }
+
+        input.classList.remove('is-valid', 'is-invalid');
+        if (result === null) {
+            box.style.display = 'none';
+            box.textContent = '';
+            return;
+        }
+        input.classList.add(result.ok ? 'is-valid' : 'is-invalid');
+        box.className = result.ok ? 'valid-feedback' : 'invalid-feedback';
+        box.textContent = result.text;
+        box.style.display = 'block';
+    }
+
+    fields.forEach(function (input) {
+        input.addEventListener('input', function () {
+            show(input);
+            // Şifre değişince "tekrar" alanının sonucu da değişir
+            if (input.getAttribute('data-live') === 'password' && input.form) {
+                var confirm = input.form.querySelector('[data-live="confirm"]');
+                if (confirm && confirm.value !== '') {
+                    show(confirm);
+                }
+            }
+        });
+    });
+})();

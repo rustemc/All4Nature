@@ -54,7 +54,7 @@ $flash = take_flash();
                     data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav"
                     aria-expanded="false"><?= e(at('panel.menu')) ?></button>
             <div class="ms-lg-auto d-none d-lg-flex align-items-center gap-3 small">
-                <span class="text-muted"><?= e(at('panel.signed_in_as', ['name' => $me['username']])) ?></span>
+                <span class="text-muted"><?= e(at('panel.signed_in_as', ['name' => user_display_name($me)])) ?></span>
                 <a href="<?= e(url('')) ?>" target="_blank" rel="noopener"><?= e(at('panel.view_site')) ?></a>
             </div>
         <?php endif; ?>

@@ -53,14 +53,14 @@ require __DIR__ . '/templates/top.php';
     <div class="mb-3">
         <label class="form-label" for="password"><?= e(at('password.new')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'password') ?>" id="password" name="password"
-               type="password" autocomplete="new-password" required aria-describedby="password-help">
+               type="password" autocomplete="new-password" required aria-describedby="password-help" data-live="password">
         <div class="form-text" id="password-help"><?= e(at('password.help', ['n' => PASSWORD_MIN_LENGTH])) ?></div>
         <?= field_error($errors, 'password') ?>
     </div>
     <div class="mb-3">
         <label class="form-label" for="password_confirm"><?= e(at('password.confirm')) ?><?= required_mark() ?></label>
         <input class="form-control" id="password_confirm" name="password_confirm" type="password"
-               autocomplete="new-password" required>
+               autocomplete="new-password" required data-live="confirm">
     </div>
     <button type="submit" class="btn btn-accent"><?= e(at('common.save')) ?></button>
 </form>

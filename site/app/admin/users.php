@@ -6,7 +6,7 @@ $title  = at('users.title');
 $active = 'users';
 
 $users = db()->query(
-    "SELECT u.id, u.username, u.email, u.role, u.is_active, u.last_login_at, ct.name AS center_name
+    "SELECT u.id, u.username, u.full_name, u.email, u.role, u.is_active, u.last_login_at, ct.name AS center_name
        FROM users u
        LEFT JOIN center_translations ct ON ct.center_id = u.center_id AND ct.lang = 'en'
       ORDER BY u.role, u.username"
@@ -26,7 +26,7 @@ require __DIR__ . '/templates/top.php';
         <table class="table align-middle admin-table">
             <thead>
             <tr>
-                <th scope="col"><?= e(at('users.username')) ?></th>
+                <th scope="col"><?= e(at('users.full_name')) ?></th>
                 <th scope="col"><?= e(at('users.role')) ?></th>
                 <th scope="col" class="admin-col-center"><?= e(at('users.center')) ?></th>
                 <th scope="col"><?= e(at('users.status')) ?></th>
@@ -38,9 +38,9 @@ require __DIR__ . '/templates/top.php';
             <?php foreach ($users as $u): ?>
                 <tr>
                     <td>
-                        <a class="admin-row-link" href="<?= e(url('admin/users/' . (int) $u['id'])) ?>"><?= e($u['username']) ?></a>
+                        <a class="admin-row-link" href="<?= e(url('admin/users/' . (int) $u['id'])) ?>"><?= e(user_display_name($u)) ?></a>
                         <?= (int) $u['id'] === (int) $me['id'] ? '<span class="text-muted small">' . e(at('users.you')) . '</span>' : '' ?>
-                        <div class="small text-muted"><?= e($u['email']) ?></div>
+                        <div class="small text-muted"><?= e(at('users.username')) ?>: <?= e($u['username']) ?> · <?= e($u['email']) ?></div>
                     </td>
                     <td><?= e(at('role.' . $u['role'])) ?></td>
                     <td class="admin-col-center"><?= e($u['role'] === 'admin' ? at('common.all_centers') : ($u['center_name'] ?? '—')) ?></td>
@@ -54,7 +54,7 @@ require __DIR__ . '/templates/top.php';
                     <td class="small text-nowrap"><?= e($u['last_login_at'] === null ? at('common.never') : admin_datetime($u['last_login_at'])) ?></td>
                     <td class="text-end">
                         <a class="btn btn-outline-secondary btn-sm" href="<?= e(url('admin/users/' . (int) $u['id'])) ?>"
-                           aria-label="<?= e(at('common.edit') . ' ' . $u['username']) ?>"><?= e(at('common.edit')) ?></a>
+                           aria-label="<?= e(at('common.edit') . ' ' . user_display_name($u)) ?>"><?= e(at('common.edit')) ?></a>
                     </td>
                 </tr>
             <?php endforeach; ?>
