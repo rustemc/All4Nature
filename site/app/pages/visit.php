@@ -87,7 +87,7 @@ require APP_DIR . '/templates/header.php';
     <div class="container">
         <div class="row g-4 g-lg-5">
             <div class="col-lg-8">
-                <form method="post" action="<?= e(url('visit')) ?>" class="book-form" novalidate
+                <form method="post" action="<?= e(url('visit')) ?>" class="book-form" novalidate data-live-messages="<?= booking_live_messages() ?>"
                       data-visit-form data-slots-url="<?= e(url('visit/slots')) ?>">
                     <?= csrf_field() ?>
                     <!-- Bir alanda Enter'a basılınca formun İLK gönder düğmesi çalışır. Bu gizli kopya
@@ -101,7 +101,7 @@ require APP_DIR . '/templates/header.php';
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label" for="f-center"><?= e(t('book.f_center')) ?> <span class="req" aria-hidden="true">*</span></label>
-                                <select class="form-select<?= invalid_class($errors, 'center') ?>" id="f-center" name="center" required
+                                <select class="form-select<?= invalid_class($errors, 'center') ?>" id="f-center" name="center" required data-live="center"
                                         <?= isset($errors['center']) ? 'aria-invalid="true" aria-describedby="center-error"' : '' ?>>
                                     <option value=""><?= e(t('book.choose_center')) ?></option>
                                     <?php foreach ($centers as $c): ?>
@@ -114,7 +114,7 @@ require APP_DIR . '/templates/header.php';
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="f-visit_date"><?= e(t('book.f_date')) ?> <span class="req" aria-hidden="true">*</span></label>
-                                <input type="date" class="form-control<?= invalid_class($errors, 'visit_date') ?>" id="f-visit_date" name="visit_date"
+                                <input type="date" class="form-control<?= invalid_class($errors, 'visit_date') ?>" id="f-visit_date" name="visit_date" data-live="date"
                                        value="<?= e(valid_date($date) ? $date : '') ?>" min="<?= e(visit_date_min()) ?>" max="<?= e(visit_date_max()) ?>" required
                                        aria-describedby="f-visit_date-help<?= isset($errors['visit_date']) ? ' visit_date-error' : '' ?>"
                                        <?= isset($errors['visit_date']) ? 'aria-invalid="true"' : '' ?>>

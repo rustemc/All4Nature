@@ -9,19 +9,19 @@
     <div class="row g-3">
         <div class="col-12">
             <?= booking_field('applicant_name', t('book.f_name'), $values, $errors, 'text', true,
-                'maxlength="190" autocomplete="name"', t('book.f_name_help')) ?>
+                'maxlength="190" autocomplete="name" data-live="name"', t('book.f_name_help')) ?>
         </div>
         <div class="col-md-6">
             <?= booking_field('phone', t('book.f_phone'), $values, $errors, 'tel', true,
-                'maxlength="40" autocomplete="tel" inputmode="tel"') ?>
+                'maxlength="40" autocomplete="tel" inputmode="tel" data-live="phone"') ?>
         </div>
         <div class="col-md-6">
             <?= booking_field('email', t('book.f_email'), $values, $errors, 'email', false,
-                'maxlength="190" autocomplete="email"', t('book.f_email_help')) ?>
+                'maxlength="190" autocomplete="email" data-live="email"', t('book.f_email_help')) ?>
         </div>
         <div class="col-md-6">
             <?= booking_field('country', t('book.f_country'), $values, $errors, 'text', true,
-                'maxlength="80" autocomplete="country-name" list="country-list"') ?>
+                'maxlength="80" autocomplete="country-name" list="country-list" data-live="text"') ?>
             <!-- Öneri listesi: ortak ülkeler; başka ülke de yazılabilir -->
             <datalist id="country-list">
                 <?php foreach (['TR', 'BG', 'GE', 'MD', 'RO'] as $code): ?>
@@ -31,7 +31,7 @@
         </div>
         <div class="col-md-6">
             <?= booking_field('city', t('book.f_city'), $values, $errors, 'text', true,
-                'maxlength="80" autocomplete="address-level2"') ?>
+                'maxlength="80" autocomplete="address-level2" data-live="text"') ?>
         </div>
     </div>
 </fieldset>
@@ -41,7 +41,7 @@
     <div class="row g-3">
         <div class="col-sm-6 col-md-4">
             <?= booking_field('participants', t('book.f_participants'), $values, $errors, 'number', true,
-                'min="1" max="' . BOOKING_MAX_PARTICIPANTS . '" step="1" inputmode="numeric"', t('book.f_participants_help')) ?>
+                'min="1" max="' . BOOKING_MAX_PARTICIPANTS . '" step="1" inputmode="numeric" data-live="participants"', t('book.f_participants_help')) ?>
         </div>
         <div class="col-12">
             <?= booking_field('notes', t('book.f_notes'), $values, $errors, 'textarea', false,
@@ -55,7 +55,7 @@
 
     <div class="form-check book-check">
         <input class="form-check-input<?= invalid_class($errors, 'adult_confirmed') ?>" type="checkbox"
-               id="f-adult_confirmed" name="adult_confirmed" value="1" required
+               id="f-adult_confirmed" name="adult_confirmed" value="1" required data-live="checkbox"
                <?= $values['adult_confirmed'] ? 'checked' : '' ?>
                <?= isset($errors['adult_confirmed']) ? 'aria-invalid="true" aria-describedby="adult_confirmed-error"' : '' ?>>
         <label class="form-check-label" for="f-adult_confirmed">
@@ -76,7 +76,7 @@
          Onay zamanı veritabanına kaydedilir (bookings.consent_at). -->
     <div class="form-check book-check">
         <input class="form-check-input<?= invalid_class($errors, 'consent') ?>" type="checkbox"
-               id="f-consent" name="consent" value="1" required
+               id="f-consent" name="consent" value="1" required data-live="checkbox"
                <?= $values['consent'] ? 'checked' : '' ?>
                aria-describedby="consent-text<?= isset($errors['consent']) ? ' consent-error' : '' ?>"
                <?= isset($errors['consent']) ? 'aria-invalid="true"' : '' ?>>

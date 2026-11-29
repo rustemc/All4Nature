@@ -85,6 +85,26 @@ function booking_post(string $name, bool $multiline = false): string
     return $v;
 }
 
+// Canlı alan kontrolünün (booking.js) hata metinleri: formun data-live-messages özniteliğine
+// JSON olarak konur. Metinler lang/ dosyalarından gelir (sunucudaki hata metinleriyle aynı).
+function booking_live_messages(): string
+{
+    $m = [
+        'name'            => t('book.err_name'),
+        'phone'           => t('book.err_phone'),
+        'email'           => t('book.err_email'),
+        'country'         => t('book.err_country'),
+        'city'            => t('book.err_city'),
+        'participants'    => t('book.err_participants', ['max' => BOOKING_MAX_PARTICIPANTS]),
+        'adult_confirmed' => t('book.err_adult'),
+        'consent'         => t('book.err_consent'),
+        'center'          => t('book.err_center'),
+        'visit_date'      => t('book.err_date_range', ['min' => format_date(visit_date_min()), 'max' => format_date(visit_date_max())]),
+    ];
+    // e(): tırnak karakterleri öznitelikten taşıp sayfayı bozmasın (güvenlik)
+    return e((string) json_encode($m, JSON_UNESCAPED_UNICODE));
+}
+
 // Spam kontrolü. Şimdilik gizli "honeypot" alanı: insanlar bu alanı görmez ve
 // doldurmaz; otomatik formlar doldurur. Doluysa başvuru sessizce reddedilir.
 // Cloudflare Turnstile sonradan eklenecekse kontrolü BU fonksiyona eklemek yeterli.
