@@ -102,13 +102,8 @@ if (is_post()) {
         if (!$add_errors) {
             // Aynı gün, saatleri çakışan ikinci bir ziyaret saati eklenemez
             // (yoksa o saatin kontenjanı sitede iki kez sayılırdı)
-            $stmt = db()->prepare(
-                'SELECT COUNT(*) FROM visit_slots
-                  WHERE center_id = ? AND weekday = ? AND start_time < ? AND end_time > ?'
-            );
             foreach ($add['weekdays'] as $day) {
-                $stmt->execute([$center_id, $day, $add['end_time'], $add['start_time']]);
-                if ((int) $stmt->fetchColumn() > 0) {
+                if (slot_overlaps($center_id, $day, $add['start_time'], $add['end_time'])) {
                     $add_errors['weekdays'] = at('slots.err_overlap', ['day' => at('day.' . $day)]);
                     break;
                 }
@@ -146,6 +141,9 @@ if (is_post()) {
             'is_active'  => isset($_POST['is_active']) ? 1 : 0,
         ];
         $errors = visit_slot_errors($values['start_time'], $values['end_time'], post_int('capacity'));
+        if (!$errors && slot_overlaps($center_id, (int) $slot['weekday'], $values['start_time'], $values['end_time'], (int) $slot['id'])) {
+            $errors['start_time'] = at('slots.err_overlap', ['day' => at('day.' . (int) $slot['weekday'])]);
+        }
         if ($errors) {
             $row_errors[(int) $slot['id']] = $errors;
             $row_values[(int) $slot['id']] = $values;

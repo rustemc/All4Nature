@@ -64,6 +64,8 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 .hero-frame :focus-visible, .hero-frame .btn:focus-visible,
 .site-footer :focus-visible, .site-footer .btn:focus-visible,
 .cookie-banner :focus-visible, .cookie-banner .btn:focus-visible { outline-color: #fff; }
+/* Footer'daki ortaklar şeridi beyaz kart üzerinde: orada yine mavi çerçeve */
+.site-footer .footer-partners :focus-visible { outline-color: var(--a4n-blue); }
 /* Form alanları: Bootstrap'in soluk mavi halkası yerine belirgin bir çerçeve */
 .form-control:focus, .form-select:focus, .form-check-input:focus {
     border-color: var(--a4n-blue);
@@ -716,7 +718,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 .cal-agenda-days { list-style: none; margin: 0; padding: 0; }
 .cal-agenda-day {
     display: grid;
-    grid-template-columns: 3.5rem 1fr;
+    grid-template-columns: 5.5rem 1fr;   /* "Wednesday" gibi uzun gün adları yazının üstüne taşmasın */
     gap: 1rem;
     padding: 1rem 0;
     border-top: 1px solid var(--a4n-line);

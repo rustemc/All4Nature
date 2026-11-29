@@ -122,6 +122,9 @@ require __DIR__ . '/templates/top.php';
                                 · <?= e($ev['capacity'] === null
                                     ? at('dashboard.booked_n', ['n' => (int) $ev['seats_taken']])
                                     : at('events.booked_of', ['n' => (int) $ev['seats_taken'], 'capacity' => (int) $ev['capacity']])) ?>
+                                <?php if ($ev['capacity'] !== null && (int) $ev['seats_taken'] >= (int) $ev['capacity']): ?>
+                                    <span class="badge text-bg-danger"><?= e(at('events.full')) ?></span>
+                                <?php endif; ?>
                             </div>
                         </li>
                     <?php endforeach; ?>

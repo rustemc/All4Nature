@@ -109,3 +109,17 @@ function center_closed_ranges(int $center_id, string $from, string $to): array
     $stmt->execute([$center_id, $to, $from]);
     return $stmt->fetchAll();
 }
+
+// Aynı merkezde, aynı gün, saatleri çakışan başka bir ziyaret saati var mı?
+// (Çakışma olursa o saatin kontenjanı sitede iki kez sayılırdı.)
+// $except_id: düzenlenen saatin kendisi (kendisiyle çakışmış sayılmasın)
+function slot_overlaps(int $center_id, int $weekday, string $start, string $end, ?int $except_id = null): bool
+{
+    $stmt = db()->prepare(
+        'SELECT COUNT(*) FROM visit_slots
+          WHERE center_id = ? AND weekday = ? AND start_time < ? AND end_time > ? AND id <> ?'
+    );
+    $stmt->execute([$center_id, $weekday, $end, $start, $except_id ?? 0]);
+    return (int) $stmt->fetchColumn() > 0;
+}
+
