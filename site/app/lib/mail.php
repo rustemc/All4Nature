@@ -116,18 +116,80 @@ function booking_notify_staff(int $booking_id, int $center_id, string $booking_t
 // $summary: booking_summary() çıktısı.
 function booking_send_confirmation(string $email, array $summary): void
 {
-    $html = render_email('confirmation', ['s' => $summary, 'lang' => current_lang()]);
-    $text = t('mail.confirm_heading') . "\n\n"
-        . t('mail.confirm_intro') . "\n\n";
+    booking_send_summary_mail($email, $summary, 'confirm');
+}
+
+// Başvurana özetli e-posta gönderir (şimdiki dilde, t() metinleriyle).
+// $kind: metinlerin ön eki: 'confirm' (başvuru alındı), 'confirmed' (onaylandı),
+// 'cancelled' (iptal edildi). Metinler: mail.<kind>_subject / _heading / _intro / _next.
+// Başarılıysa true (send_mail sonucu).
+function booking_send_summary_mail(string $email, array $summary, string $kind): bool
+{
+    $texts = [
+        'heading' => t('mail.' . $kind . '_heading'),
+        'intro'   => t('mail.' . $kind . '_intro'),
+        'next'    => t('mail.' . $kind . '_next'),
+    ];
+    $html = render_email('confirmation', $texts + ['s' => $summary, 'lang' => current_lang()]);
+    $text = $texts['heading'] . "\n\n" . $texts['intro'] . "\n\n";
     foreach ($summary['rows'] as [$label, $value]) {
         $text .= $label . ': ' . $value . "\n";
     }
-    $text .= "\n" . t('mail.confirm_next') . "\n";
+    $text .= "\n" . $texts['next'] . "\n";
     if ($summary['contact'] !== '') {
         $text .= "\n" . t('mail.confirm_contact') . "\n" . $summary['contact'] . "\n";
     }
     $text .= "\n" . t('mail.confirm_footer') . "\n" . absolute_url('');
-    send_mail([$email], t('mail.confirm_subject', ['ref' => $summary['ref']]), $html, $text);
+    return send_mail([$email], t('mail.' . $kind . '_subject', ['ref' => $summary['ref']]), $html, $text);
+}
+
+// Personel panelde başvuruyu "Confirmed" (processed) veya "Cancelled" yapınca başvurana
+// e-posta. E-posta, personelin panel dilinde DEĞİL, başvuranın başvurduğu dilde
+// (bookings.lang) gider; o dilde metin yoksa İngilizce (t() kuralı).
+// Dönen: null = başvuranın e-postası yok (gönderilecek bir şey yok),
+//        true = gönderildi (geliştirmede logs/mail.log'a yazıldı), false = gönderilemedi.
+function booking_send_status_mail(int $booking_id, string $status): ?bool
+{
+    if (!in_array($status, ['processed', 'cancelled'], true)) {
+        return null;
+    }
+    $stmt = db()->prepare(
+        'SELECT id, booking_type, center_id, event_id, visit_date, slot_label,
+                applicant_name, phone, email, participants, lang
+           FROM bookings WHERE id = ?'
+    );
+    $stmt->execute([$booking_id]);
+    $b = $stmt->fetch();
+    if (!$b || $b['email'] === null || $b['email'] === '') {
+        return null;
+    }
+
+    return with_language((string) $b['lang'], function () use ($b, $status) {
+        // Merkez: pasif (kapatılmış) merkez olsa da adı ve iletişim bilgisi gerekir
+        $stmt = db()->prepare(CENTER_SELECT . ' WHERE c.id = :id');
+        $stmt->execute(['lang' => current_lang(), 'id' => (int) $b['center_id']]);
+        $center = $stmt->fetch() ?: ['name' => '—', 'slug' => '', 'phone' => '', 'email' => ''];
+
+        if ($b['booking_type'] === 'visit') {
+            $what = t('book.visit_what');
+            $when = format_date((string) $b['visit_date']) . ($b['slot_label'] ? ', ' . $b['slot_label'] : '');
+        } else {
+            // Etkinlik silinmişse (veya merkezi kapatılmışsa) adı ve tarihi yerine "—"
+            $event = $b['event_id'] !== null ? get_event((int) $b['event_id']) : null;
+            $what  = $event['title'] ?? '—';
+            $when  = $event === null ? '—'
+                : format_date_range($event['start_date'], $event['end_date'])
+                  . (format_time($event['start_time']) !== '' ? ', ' . format_time($event['start_time']) : '');
+        }
+        $values = [
+            'participants'   => $b['participants'],
+            'applicant_name' => $b['applicant_name'],
+            'phone'          => $b['phone'],
+            'email'          => $b['email'],
+        ];
+        $summary = booking_summary((int) $b['id'], $what, $center, $when, $values);
+        return booking_send_summary_mail($b['email'], $summary, $status === 'processed' ? 'confirmed' : 'cancelled');
+    });
 }
 
 // "Şifremi unuttum" e-postası (istek yapılırken seçili panel dilinde). İçinde tek kullanımlık, 1 saat

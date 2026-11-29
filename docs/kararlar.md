@@ -377,3 +377,24 @@
   logoları şeritte/kartlarda hep beyaz kutuda. Hero, footer, çerez bandı zaten koyu yeşil, aynı kaldı.
 - `<meta name="color-scheme">` "only light" idi, "light dark" yapıldı (yukarıdaki not eskidi).
 - Yeni metin: `theme.toggle` (5 dil, Claude çevirisi).
+
+## Başvurana durum e-postası: onaylandı / iptal edildi (2026-11-29)
+- **Ne zaman gider**: personel panelde başvurunun durumunu "Confirmed" (veritabanında `processed`)
+  veya "Cancelled" yapıp kaydedince; tek başvuru sayfasından da, listedeki toplu düğmeden de.
+  Başvuran e-posta vermediyse e-posta yok. "New"/"Seen" durumlarında e-posta yok.
+- **Tekrar gitmez**: durum ayrı bir `UPDATE ... WHERE status <> ?` ile değiştirilir; satır gerçekten
+  değiştiyse e-posta gider. Aynı durumla tekrar kaydetmek (ör. yalnızca iç not değişti) e-posta
+  göndermez. İki personel aynı anda kaydetse de e-postayı yalnızca satırı değiştiren gönderir.
+  Confirmed -> Cancelled -> Confirmed gibi gerçek her değişiklikte yeni e-posta gider.
+- **Dil**: başvuranın başvurduğu dil (`bookings.lang`), personelin panel dili değil. `with_language()`
+  (lib/lang.php) işi geçici olarak o dilde çalıştırıp eski dile döner; etkinlik adı, merkez adı, tarih
+  de o dilde. Geçersiz/bilinmeyen dil kodu İngilizceye düşer.
+- **İçerik**: "başvuru alındı" e-postasıyla aynı şablon (`templates/email/confirmation.php`, başlık/giriş/
+  son metin değişken). Yalnızca başvuranın kendi bilgileri + merkezin kurumsal iletişimi. Personelin
+  iç notu (admin_note) e-postaya GİRMEZ.
+- **Gönderilemezse**: durum yine kaydedilir; personele sarı uyarı ("e-posta gönderilemedi, kendiniz
+  ulaşın"), ayrıntı logs/app.log'a.
+- Personele giden "yeni başvuru" bildirimi zaten vardı (Aşama 4), değişmedi: kişisel veri yok, merkezin
+  editörlerine + site yöneticilerine gider.
+- Yeni metinler: `mail.confirmed_*`, `mail.cancelled_*` (5 dil), panelde `bookings.saved_mailed`,
+  `saved_mail_failed`, `updated_n_mailed`, `updated_n_mail_failed`, `status_help`e bir cümle. Claude çevirisi.

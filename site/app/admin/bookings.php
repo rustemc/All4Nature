@@ -3,7 +3,7 @@
 // randevuları birlikte; en yeni başvuru en üstte, sayfa başına 25. Durum, tür, tarih ve
 // (yalnızca admin) merkeze göre süzülür; ad/telefon/e-postada arama yapılır.
 // Seçilen başvurular toplu olarak "Confirmed" yapılabilir veya silinebilir; filtrelenmiş
-// liste CSV olarak indirilebilir. Editör yalnızca kendi merkezinin başvurularını görür.
+// liste CSV olarak indirilebilir. Durumu değişen başvurana e-posta gider. Editör yalnızca kendi merkezinin başvurularını görür.
 
 $me      = require_login();
 $title   = at('bookings.title');
@@ -28,13 +28,21 @@ if (is_post()) {
         $n = booking_delete_ids($ids, $me);
         flash('success', at('bookings.deleted_n', ['n' => $n]));
     } elseif (in_array($action, ['processed', 'cancelled'], true)) {
-        $ids   = array_slice(array_map('intval', $ids), 0, 500);
-        // "?, ?, ?" listesi yalnızca sayıya göre üretilir; değerler "?" ile gönderilir.
-        // Güvenlik: merkez koşulu burada da uygulanır.
-        $marks = implode(', ', array_fill(0, count($ids), '?'));
-        $stmt  = db()->prepare("UPDATE bookings SET status = ? WHERE id IN ($marks) AND (? IS NULL OR center_id = ?)");
-        $stmt->execute(array_merge([$action], $ids, [$scope, $scope]));
-        flash('success', at('bookings.updated_n', ['n' => $stmt->rowCount()]));
+        $ids = array_slice(array_unique(array_map('intval', $ids)), 0, 500);
+        // Her başvuru tek tek değiştirilir: durumu gerçekten değişen ve e-postası olan
+        // başvurana e-posta gider. Güvenlik: merkez koşulu booking_change_status içinde.
+        $count = ['changed' => 0, 'mailed' => 0, 'mail_failed' => 0, 'unchanged' => 0];
+        foreach ($ids as $id) {
+            $count[booking_change_status($id, $action)]++;
+        }
+        $n = $count['changed'] + $count['mailed'] + $count['mail_failed'];
+        if ($count['mail_failed'] > 0) {
+            flash('warning', at('bookings.updated_n_mail_failed', ['n' => $n, 'm' => $count['mailed'], 'f' => $count['mail_failed']]));
+        } elseif ($count['mailed'] > 0) {
+            flash('success', at('bookings.updated_n_mailed', ['n' => $n, 'm' => $count['mailed']]));
+        } else {
+            flash('success', at('bookings.updated_n', ['n' => $n]));
+        }
     }
     redirect($back);
 }
