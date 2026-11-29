@@ -57,7 +57,9 @@ Yeni bir terim kullandığında parantez içinde tek cümleyle açıkla.
 - Oturum: giriş sonrası session_regenerate_id(), cookie HttpOnly +
   SameSite=Strict, canlıda Secure
 - Admin girişinde hatalı deneme sınırı (5 hata = 2 dk bekleme)
-- Yönetim paneli yalnızca İngilizce
+- Yönetim paneli varsayılan olarak İngilizce; üst çubuktaki dil düğmesiyle tr/bg/ro/ka seçilebilir.
+  Seçim yalnızca o tarayıcının oturumunda tutulur (hesaba/veritabanına yazılmaz). Metinler
+  lang/admin.php (İngilizce) + lang/admin_tr|bg|ro|ka.php; yeni panel metni 5 dosyaya birden eklenir
 - Sunucu tarafı doğrulama zorunlu; HTML required / JS'e güvenilmez
 - Form spam'i: gizli honeypot alanı + IP başına hız sınırı.
   Cloudflare Turnstile sonradan eklenebilir olacak şekilde hazırlanır

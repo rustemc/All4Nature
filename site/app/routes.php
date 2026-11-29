@@ -27,7 +27,7 @@ return [
     'booking/thanks' => 'booking_thanks',
     'privacy'        => 'privacy',      // aydınlatma metni (privacy notice)
 
-    // --- Yönetim paneli (yalnızca İngilizce; sitede linki yok) ---
+    // --- Yönetim paneli (varsayılan İngilizce, isteğe bağlı tr/bg/ro/ka; sitede linki yok) ---
     'admin'                => 'admin:dashboard',
     'admin/login'          => 'admin:login',
     'admin/logout'         => 'admin:logout',

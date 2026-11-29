@@ -37,7 +37,7 @@
   logları 3 yıl, silme talepleri 30 gün.
 - Google Analytics yalnızca çerez bandında "Kabul et" ile; footer'da kendi
   veritabanından çerezsiz "Total visitors" sayacı.
-- Yönetim paneli /admin altında, sitede linki yok, yalnızca İngilizce;
+- Yönetim paneli /admin altında, sitede linki yok, varsayılan İngilizce (isteğe bağlı tr/bg/ro/ka);
   5 hatalı girişte 2 dk bekleme.
 - Resources: tek kayıt + dil başına PDF, QR için kalıcı kısa link; QR en son.
 - Merkez konumları tıklanabilir Google Maps linki.
@@ -89,7 +89,7 @@
 | icerik-tr.md / İletişim | Bölüm başlıkları (adresler çevrilmez) |
 | kurslar.md | Konu adları ve merkez adları (dropdown) |
 | kvkk.md | Aydınlatma metni (TR, BG, RO, KA) |
-| Site arayüzü (lang/*.php) | Menü, butonlar, form etiketleri, hata mesajları, çerez bandı, onay e-postası şablonu (yönetim paneli çevrilmez, yalnızca İngilizce) |
+| Site arayüzü (lang/*.php) | Menü, butonlar, form etiketleri, hata mesajları, çerez bandı, onay e-postası şablonu (yönetim paneli metinleri ayrı: lang/admin_*.php) |
 | icerik-tr.md / Yasal beyanlar | Fon ibaresi, disclaimer [DOĞRULA: Programın bu metinlerin resmî çevirileri var mı?] |
 
 ## Merkez adresleri (2026-11-29)

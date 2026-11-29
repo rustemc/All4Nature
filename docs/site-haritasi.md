@@ -85,7 +85,7 @@
   editörler bilir. Arama motorları indekslemez (noindex).
 - Giriş zorunlu; HTTPS; 5 hatalı deneme = 2 dk bekleme; 30 dk
   hareketsizlikte çıkış; her editörün kendi hesabı.
-- Panelin dili yalnızca İngilizce (Rüstem, 2026-11-28).
+- Panelin dili varsayılan İngilizce; üst çubuktaki düğmeyle tr/bg/ro/ka seçilebilir (Rüstem, 2026-11-29; önceki karar: yalnızca İngilizce).
 - Giriş / çıkış / şifre değiştirme
 - Dashboard: yeni başvurular, yaklaşan etkinlikler, bu haftaki sayılar
 - Etkinlikler: ekle/düzenle (EN zorunlu + yerel dil), başvuruyu aç/kapat,

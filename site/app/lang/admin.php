@@ -1,6 +1,8 @@
 <?php
-// Yönetim paneli metinleri. Panel yalnızca İngilizcedir (CLAUDE.md kuralı),
-// bu yüzden çevirisi yok. Kullanım: at('users.title')
+// Yönetim paneli metinleri — İNGİLİZCE (ana dil ve eksik çevirilerin yedeği).
+// Çeviriler: admin_tr.php, admin_bg.php, admin_ro.php, admin_ka.php (aynı anahtarlar).
+// Kullanım: at('users.title'). Yeni metin eklerken önce buraya, sonra 4 çeviri dosyasına ekle;
+// eksikleri görmek için: php app/tools/missing_translations.php admin
 // {n} gibi süslü parantezli yerler kod tarafından doldurulur.
 
 return [
@@ -10,6 +12,9 @@ return [
     'panel.view_site'     => 'View site',
     'panel.signed_in_as'  => 'Signed in as {name}',
     'panel.menu'          => 'Menu',
+    'panel.language'      => 'Language',
+    'mon.1' => 'Jan', 'mon.2' => 'Feb', 'mon.3' => 'Mar', 'mon.4' => 'Apr', 'mon.5' => 'May', 'mon.6' => 'Jun',
+    'mon.7' => 'Jul', 'mon.8' => 'Aug', 'mon.9' => 'Sep', 'mon.10' => 'Oct', 'mon.11' => 'Nov', 'mon.12' => 'Dec',
     'common.save'         => 'Save',
     'common.cancel'       => 'Cancel',
     'common.edit'         => 'Edit',

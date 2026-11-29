@@ -1,21 +1,78 @@
 <?php
-// Yönetim paneli için ortak araçlar: panel metinleri (at), panel sayfasını
+// Yönetim paneli için ortak araçlar: panel dili ve metinleri (at), panel sayfasını
 // açma (render_admin), yönlendirme (redirect), tek seferlik bildirimler (flash).
-// Panel yalnızca İngilizcedir; metinler app/lang/admin.php dosyasından gelir.
+// Panel varsayılan olarak İngilizcedir; isteyen üst çubuktaki düğmeyle tr/bg/ro/ka seçer.
+// Metinler app/lang/admin.php (İngilizce) ve admin_tr.php, admin_bg.php ... dosyalarından gelir.
 
-// Panel metni: at('users.title') -> "Users". {yer} tutucular $replace ile dolar.
-// DİKKAT: at() HTML kaçırması yapmaz; ekrana basarken e(at(...)) kullan.
-function at(string $key, array $replace = []): string
+// Panel dili AYRI bir oturum anahtarında (admin_lang) tutulur: ziyaretçi sitesinin dil
+// seçimine (lang) dokunmaz, sitedeki içerik sorguları etkilenmez. Hesaba/veritabanına yazılmaz.
+// Düğmeler ?alang=tr adresine gider; seçim kaydedilir ve adres temizlenerek aynı sayfaya dönülür.
+function init_admin_language(): void
 {
-    static $strings = null;
-    if ($strings === null) {
-        $strings = require APP_DIR . '/lang/admin.php';
+    if (isset($_GET['alang']) && is_string($_GET['alang'])) {
+        // Güvenlik: yalnızca listedeki diller kabul edilir; başka her şey İngilizceye döner
+        $_SESSION['admin_lang'] = array_key_exists($_GET['alang'], LANGUAGES) ? $_GET['alang'] : DEFAULT_LANG;
+        // Adreste ?alang= kalmasın (yenileme, favori, paylaşma): diğer filtreler korunarak
+        // aynı sayfaya yönlendirilir. Yalnızca GET isteğinde; form gönderimine dokunulmaz.
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            $query = $_GET;
+            unset($query['alang']);
+            redirect(current_path() . ($query ? '?' . http_build_query($query) : ''));
+        }
     }
-    $text = $strings[$key] ?? $key;           // yoksa anahtarın kendisi (eksik fark edilsin)
+    if (!isset($_SESSION['admin_lang']) || !array_key_exists($_SESSION['admin_lang'], LANGUAGES)) {
+        $_SESSION['admin_lang'] = DEFAULT_LANG;
+    }
+}
+
+function admin_lang(): string
+{
+    $lang = $_SESSION['admin_lang'] ?? DEFAULT_LANG;
+    return array_key_exists($lang, LANGUAGES) ? $lang : DEFAULT_LANG;
+}
+
+// Dil düğmesindeki linkler: aynı sayfa, farklı panel dili (diğer filtreler korunur)
+function admin_lang_url(string $lang): string
+{
+    $query = $_GET;
+    $query['alang'] = $lang;
+    return url(current_path()) . '?' . http_build_query($query);
+}
+
+// Bir panel dil dosyasını okur. İngilizce: lang/admin.php, diğerleri: lang/admin_tr.php vb.
+function admin_strings(string $lang): array
+{
+    static $cache = [];
+    if (!isset($cache[$lang])) {
+        // Güvenlik: dosya adı yalnızca LANGUAGES listesindeki kodlardan oluşur
+        $file = APP_DIR . '/lang/' . ($lang === DEFAULT_LANG ? 'admin' : 'admin_' . $lang) . '.php';
+        $cache[$lang] = array_key_exists($lang, LANGUAGES) && is_file($file) ? require $file : [];
+    }
+    return $cache[$lang];
+}
+
+// Belirli bir dilde panel metni. Seçilen dilde yoksa İngilizcesi, orada da yoksa
+// anahtarın kendisi gösterilir (eksik fark edilsin). {yer} tutucular $replace ile dolar.
+function admin_text(string $lang, string $key, array $replace = []): string
+{
+    $text = admin_strings($lang)[$key] ?? admin_strings(DEFAULT_LANG)[$key] ?? $key;
     foreach ($replace as $name => $value) {
         $text = str_replace('{' . $name . '}', (string) $value, $text);
     }
     return $text;
+}
+
+// Panel metni (seçili panel dilinde): at('users.title') -> "Users"
+// DİKKAT: at() HTML kaçırması yapmaz; ekrana basarken e(at(...)) kullan.
+function at(string $key, array $replace = []): string
+{
+    return admin_text(admin_lang(), $key, $replace);
+}
+
+// Her zaman İngilizce panel metni (ör. personele giden bildirim e-postası: alıcının dili bilinmez)
+function at_en(string $key, array $replace = []): string
+{
+    return admin_text(DEFAULT_LANG, $key, $replace);
 }
 
 // app/admin içindeki bir panel sayfasını açar. $params: adresten gelen değerler (ör. id).
@@ -24,6 +81,7 @@ function render_admin(string $page, array $params = []): void
     // Güvenlik: panel sayfaları arama motorlarında görünmesin, tarayıcı önbelleğe almasın
     header('X-Robots-Tag: noindex, nofollow');
     header('Cache-Control: no-store');
+    init_admin_language();                // panel dilini belirle (?alang= ya da oturum)
 
     $file = APP_DIR . '/admin/' . $page . '.php';
     // Güvenlik: yalnızca harf/rakam/alt çizgi/tire içeren sayfa adları kabul edilir
@@ -168,15 +226,14 @@ function admin_page_url(string $path, array $query, int $page): string
     return url($path) . '?' . http_build_query($query + ['page' => $page]);
 }
 
-// Panelde tarih: '2026-12-05' -> "5 Dec 2026". Panel yalnızca İngilizce olduğu için
-// PHP'nin İngilizce kısa ay adları kullanılır (sitedeki format_date() dil dosyasını kullanır).
+// Panelde tarih: '2026-12-05' -> "5 Dec 2026". Ay adı panel dilindeki 'mon.N' metninden gelir.
 function admin_date(?string $ymd): string
 {
     if ($ymd === null || $ymd === '') {
         return '';
     }
     $ts = strtotime($ymd);
-    return $ts === false ? $ymd : date('j M Y', $ts);
+    return $ts === false ? $ymd : date('j', $ts) . ' ' . at('mon.' . date('n', $ts)) . ' ' . date('Y', $ts);
 }
 
 // Panelde tarih + saat: '2026-12-05 14:30:00' -> "5 Dec 2026, 14:30"
@@ -186,7 +243,7 @@ function admin_datetime(?string $datetime): string
         return '';
     }
     $ts = strtotime($datetime);
-    return $ts === false ? $datetime : date('j M Y, H:i', $ts);
+    return $ts === false ? $datetime : date('j', $ts) . ' ' . at('mon.' . date('n', $ts)) . ' ' . date('Y, H:i', $ts);
 }
 
 // Adresteki ?center=3 değerini okur. Geçerli değilse (yok, sayı değil, kullanıcının

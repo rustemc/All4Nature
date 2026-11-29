@@ -35,7 +35,7 @@ docs/eksikler.md içinde.
 Sunucu/ortam bilgileri docs/sunucu.md içinde (eksikse bana sor, varsayım yapma).
 
 ## Yönetim paneli (/admin) özellikleri
-- Panel yalnızca İngilizce; sitede /admin linki yok, noindex
+- Panel varsayılan İngilizce, isteğe bağlı tr/bg/ro/ka düğmesi (2026-11-29); sitede /admin linki yok, noindex
 - Kullanıcı adı + şifre ile giriş, çıkış, 30 dk hareketsizlikte oturum
   kapanması, 5 hatalı denemede 2 dk bekleme
 - Roller: site yöneticisi (Lead Partner, her şey) ve merkez editörü

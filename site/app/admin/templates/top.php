@@ -29,7 +29,7 @@ $flash = take_flash();
 $nav_new_bookings = $me ? booking_new_count() : 0;
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="<?= e(admin_lang()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,8 +52,25 @@ $nav_new_bookings = $me ? booking_new_count() : 0;
                  width="1094" height="236">
             <span><?= e(at('panel.name')) ?></span>
         </a>
-        <?php if ($me): ?>
-            <div class="admin-top-actions">
+        <div class="admin-top-actions">
+            <!-- Dil düğmesi: giriş sayfasında da görünür. Seçim yalnızca bu tarayıcıda (oturumda)
+                 kalır; hesaba kaydedilmez. -->
+            <div class="dropdown admin-lang">
+                <button class="btn btn-ghost btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false" aria-label="<?= e(at('panel.language')) ?>">
+                    <?= admin_icon('language') ?><?= e(strtoupper(admin_lang())) ?>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <?php foreach (LANGUAGES as $code => $name): ?>
+                        <li>
+                            <a class="dropdown-item<?= $code === admin_lang() ? ' active' : '' ?>"
+                               href="<?= e(admin_lang_url($code)) ?>" lang="<?= e($code) ?>" hreflang="<?= e($code) ?>"
+                               <?= $code === admin_lang() ? 'aria-current="true"' : '' ?>><?= e($name) ?></a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+            <?php if ($me): ?>
                 <a class="btn btn-ghost btn-sm admin-btn-icon" href="<?= e(url('')) ?>" target="_blank" rel="noopener">
                     <?= admin_icon('external') ?><span class="d-none d-sm-inline"><?= e(at('panel.view_site')) ?></span>
                     <span class="visually-hidden d-sm-none"><?= e(at('panel.view_site')) ?></span>
@@ -65,9 +82,9 @@ $nav_new_bookings = $me ? booking_new_count() : 0;
                 </span>
                 <button class="btn btn-accent btn-sm admin-btn-icon d-lg-none" type="button"
                         data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav"
-                        aria-expanded="false"><?= admin_icon('menu') ?><?= e(at('panel.menu')) ?></button>
-            </div>
-        <?php endif; ?>
+                        aria-expanded="false" aria-label="<?= e(at('panel.menu')) ?>"><?= admin_icon('menu') ?><span class="d-none d-sm-inline"><?= e(at('panel.menu')) ?></span></button>
+            <?php endif; ?>
+        </div>
     </div>
 </header>
 
