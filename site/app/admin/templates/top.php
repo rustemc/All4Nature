@@ -22,6 +22,7 @@ $admin_nav = [
     ['admin/centers',     'nav.centers',     'centers',     false],
     ['admin/event-types', 'nav.event_types', 'event_types', true],
     ['admin/users',    'nav.users',     'users',     true],
+    ['admin/data-retention', 'nav.retention', 'retention', true],
     ['admin/password', 'nav.password',  'password',  false],
 ];
 $flash = take_flash();

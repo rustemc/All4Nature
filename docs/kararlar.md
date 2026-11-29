@@ -420,3 +420,25 @@
 - **public/.htaccess**: .sql, .log, .bak, .ini, .env, .md, .zip, error_log ve noktalı dosyalar 403.
   CSS/JS/görsel/PDF de nosniff + Referrer-Policy başlığı alır. `.user.ini`: display_errors Off.
 - Yeni bir dış kaynak (başka sitedeki görsel/JS/harita) eklenirse CSP'ye de eklenmeli; yoksa tarayıcı engeller.
+
+## 2026-11-29 — Aşama 5b: kişisel verinin periyodik silinmesi
+- **Kural**: başvurunun tarihi (ziyarette ziyaret günü, etkinlikte etkinliğin BİTİŞ günü; etkinlik
+  silinmişse başvuru günü) geçtikten **30 gün** sonra başvuru silinir. Bekleme süresi config.php'de
+  `purge_keep_days` ile değiştirilebilir ama kod en fazla 150 güne izin verir (ayda bir cron ile en kötü
+  durumda 180 gün = 6 ay; KVKK kararı). Tarihi gelecekte olan başvuru hiçbir zaman silinmez.
+- **Nasıl çalışır**: `app/tools/purge.php` (komut satırı). Parametresiz = DENEME (hiçbir şey silinmez,
+  yalnızca sayılar). `--run` = gerçek silme. Canlıda cPanel cron ile **ayda bir** `--run` (Aşama 6'da kurulacak).
+  Panelde **Veri saklama** (/admin/data-retention, yalnızca site yöneticisi): bekleyen sayı, "şimdi sil"
+  düğmesi (CSRF + onay), son çalışma, silme kaydı, anonim sayılar.
+- **Anonim sayılar** (`booking_stats`, yeni tablo): silmeden önce merkez + ay + tür + ülke bazında başvuru,
+  katılımcı (iptaller hariç), onaylanan, iptal edilen sayısı saklanır. Ad, telefon, e-posta, şehir, not yok.
+  Elle silinen başvurular (spam olabilir) sayılmaz.
+- **Silme kaydı** (`purge_log`): her otomatik çalışma (0 silse bile) ve her elle silme yazılır; kişisel veri
+  yok. 3 yıldan eski kayıtlar silme sırasında temizlenir. Süresi dolmuş şifre sıfırlama kodları da silinir.
+- Sayılar + silme + kayıt tek transaction'da (hepsi ya olur ya hiçbiri); iki silme aynı anda çalışmaz (GET_LOCK).
+- **Uyarı**: otomatik silme 180 gündür (veya hiç) çalışmadıysa site yöneticisinin panosunda sarı kutu.
+- **Tek kişinin silme talebi** (30 gün içinde): Başvurular → başvuruyu aç → Sil. Bu zaten silme kaydına
+  yazılıyordu (Aşama 4), değişmedi.
+- Ziyaretçi formlarında dosya yükleme olmadığı için başvuruya bağlı dosya yok.
+- Hosting'in veritabanı yedekleri: yedeklerin de en geç 6 ay içinde silinmesi Aşama 6 (yayın rehberi) konusu.
+- Geliştirmede `logs/mail.log` başvuranın e-postasını içerebilir; canlıda (mail.mode=smtp) bu dosya yazılmaz.

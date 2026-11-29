@@ -63,4 +63,6 @@ return [
     'admin/bookings/{id}'    => 'admin:booking',
     'admin/forgot'           => 'admin:forgot',
     'admin/reset'            => 'admin:reset',
+    // AŞAMA 5b: kişisel veri saklama ve periyodik silme (yalnızca site yöneticisi)
+    'admin/data-retention'   => 'admin:data_retention',
 ];

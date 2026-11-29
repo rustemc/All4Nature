@@ -85,6 +85,14 @@ require __DIR__ . '/templates/top.php';
     </div>
 <?php endif; ?>
 
+<?php if ($scope === null && !in_array('2026-11-29-booking-stats.sql', $missing_updates, true) && purge_overdue()): ?>
+    <!-- Yalnızca site yöneticisi görür: periyodik silme 6 aydır (veya hiç) çalışmadı (KVKK) -->
+    <div class="alert alert-warning" role="status">
+        <?= e(at('retention.overdue')) ?>
+        <a class="alert-link" href="<?= e(url('admin/data-retention')) ?>"><?= e(at('retention.open')) ?></a>
+    </div>
+<?php endif; ?>
+
 <!-- Kısa sayılar: her kutu ilgili listeye gider -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">

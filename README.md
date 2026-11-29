@@ -117,6 +117,16 @@ Site e-postayı SMTP ile gönderir (PHPMailer, `site/app/lib/PHPMailer/`). Ayarl
 - `'base_url'` e-postalardaki linkler için kullanılır; canlıda sitenin gerçek adresi olmalı.
 - E-posta gönderilemezse başvuru yine kaydedilir; hata `logs/app.log` dosyasına yazılır.
 
+## Kişisel verinin silinmesi (KVKK)
+Etkinlik/ziyaret tarihi 30 günden eski başvurular silinir; silmeden önce anonim sayılar saklanır.
+Laragon Terminal'de, site klasöründe:
+```
+php app\tools\purge.php
+php app\tools\purge.php --run
+```
+İlki yalnızca DENEME'dir (hiçbir şey silinmez); ikincisi gerçekten siler. Panelde: **Veri saklama**
+(yalnızca site yöneticisi). Canlıda cron ile ayda bir `--run` çalışacak (Aşama 6). Ayrıntı: docs/kararlar.md.
+
 ## Klasörler (kısa)
 | Klasör | Ne var |
 |---|---|
