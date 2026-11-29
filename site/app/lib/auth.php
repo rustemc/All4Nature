@@ -266,3 +266,52 @@ function password_problem(string $password, string $confirm): ?string
     }
     return null;
 }
+
+// --- "Şifremi unuttum" (e-postayla şifre sıfırlama) ---------------------------
+const PASSWORD_RESET_MINUTES = 60;       // bağlantı 1 saat geçerli
+const PASSWORD_RESET_RATE_MAX = 5;       // aynı IP'den saatte en fazla 5 istek
+
+// Bu IP'den son bir saatte çok fazla sıfırlama isteği geldi mi? (IP değil, özeti saklanır)
+function password_reset_rate_limited(): bool
+{
+    $stmt = db()->prepare(
+        "SELECT COUNT(*) FROM rate_limits
+          WHERE ip_hash = ? AND action = 'reset' AND created_at > (NOW() - INTERVAL 1 HOUR)"
+    );
+    $stmt->execute([ip_hash()]);
+    return (int) $stmt->fetchColumn() >= PASSWORD_RESET_RATE_MAX;
+}
+
+// Kullanıcı için yeni bir tek kullanımlık kod üretir; eski kodlarını siler.
+// Dönen: e-postaya konacak kod (yalnızca bir kez görülür; veritabanında özeti durur).
+function password_reset_create(int $user_id): string
+{
+    // random_bytes: tahmin edilemeyen, kriptografik olarak güvenli rastgele sayı
+    $token = bin2hex(random_bytes(32));
+    db()->prepare('DELETE FROM password_resets WHERE user_id = ? OR expires_at < NOW()')->execute([$user_id]);
+    db()->prepare('INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, NOW() + INTERVAL ? MINUTE)')
+        ->execute([$user_id, hash('sha256', $token), PASSWORD_RESET_MINUTES]);
+    return $token;
+}
+
+// Adresteki koda ait aktif kullanıcıyı bulur (süresi geçmişse veya kod yanlışsa null).
+function password_reset_user(string $token): ?array
+{
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+        return null;
+    }
+    $stmt = db()->prepare(
+        'SELECT u.* FROM password_resets r
+           JOIN users u ON u.id = r.user_id AND u.is_active = 1
+          WHERE r.token_hash = ? AND r.expires_at > NOW()'
+    );
+    $stmt->execute([hash('sha256', $token)]);
+    $row = $stmt->fetch();
+    return $row ?: null;
+}
+
+// Şifre değişince kullanıcının bütün sıfırlama kodları geçersiz olur (tek kullanımlık)
+function password_reset_clear(int $user_id): void
+{
+    db()->prepare('DELETE FROM password_resets WHERE user_id = ?')->execute([$user_id]);
+}

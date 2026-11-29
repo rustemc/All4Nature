@@ -113,7 +113,10 @@ en (varsayılan/ana dil), tr, bg, ro, ka — lang/en.php, lang/tr.php,
 lang/bg.php, lang/ro.php, lang/ka.php
 Dil seçimi ?lang= ile yapılır, oturumda hatırlanır, geçersiz değer
 varsayılan dile (en) düşer. Eksik çeviri varsa İngilizceye düşer, boş görünmez.
-Çevirisi eksik metinler için bana liste çıkar; çevirileri ben vereceğim.
+Arayüz çevirilerini (tr, bg, ro, ka) Claude yapar (Rüstem'in kararı, 2026-11-29);
+ortakların ana dili konuşan çalışanları docs/ceviri-kontrol.md listesiyle kontrol eder.
+Resmî metinlerin (fon ibaresi, disclaimer, programın rıza metni) programın resmî
+çevirisi varsa o kullanılır; yoksa Claude çevirir ve "Claude çevirisi" diye işaretlenir.
 Panelden girilen içerik (haber, etkinlik): İngilizce ZORUNLU, editörün
 kendi dili isteğe bağlı. İngilizce sitede tüm içerik görünür; yerel dil
 versiyonu yoksa o dilin sitesinde İngilizcesi gösterilir.

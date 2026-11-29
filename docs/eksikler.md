@@ -98,3 +98,13 @@
   (Centers → Sulina) girilecek.
 - Yıldız Dağı merkezi için belgede yalnızca "Derekoy Village" yazıyor; harita köyü gösterir.
   Tam konum (pin) bilinirse panelden harita metni güncellenebilir.
+
+## Aşama 4 açık konular (2026-11-29)
+- Aydınlatma metni (/privacy) taslak: kurumun hukuk birimi onaylamalı. KVKK başvuruları
+  için hangi e-posta adresinin yazılacağı belli değil; şimdilik Lead Partner'ın kurumsal
+  adresi (bolge1.dkmp@milliparklar.gov.tr) yazıyor. [DOĞRULA]
+- Canlı sitede e-posta için SMTP bilgileri (hosting firmasından) ve gönderen adres
+  (ör. noreply@alanadi) gerekli. Domain belli olunca config.php'ye yazılacak.
+- Fon ibaresi, disclaimer ve programın rıza metninin BG / RO / KA resmî çevirileri var mı?
+  Varsa JTS'den istenip Claude çevirisinin yerine konmalı. [DOĞRULA]
+

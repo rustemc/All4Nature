@@ -238,6 +238,9 @@ function missing_db_updates(): array
         '2026-11-29-users-full-name.sql' =>
             "SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'full_name'",
+        '2026-11-29-password-resets.sql' =>
+            "SELECT COUNT(*) = 0 FROM information_schema.TABLES
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'password_resets'",
         // Veri güncellemesi: eski harita metni hâlâ duruyorsa çalıştırılmamış demektir
         '2026-11-29-center-addresses.sql' =>
             "SELECT COUNT(*) FROM centers WHERE maps_query IN ('Malko Tarnovo, Bulgaria', 'Sulina Visitor Center, Danube Delta, Romania')",

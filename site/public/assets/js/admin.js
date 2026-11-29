@@ -1,4 +1,4 @@
-// Yönetim panelinin küçük JavaScript'i (çerçeve yok). İki iş yapar:
+// Yönetim panelinin küçük JavaScript'i (çerçeve yok). Dört iş yapar (3 ve 4 aşağıda):
 // 1) Kullanıcı formunda rol "Site administrator" seçilince merkez seçimi gizlenir,
 //    çünkü admin tüm merkezleri görür.
 // 2) data-confirm="..." yazılı düğmeler (ör. Delete) form gönderilmeden önce onay sorar.
@@ -176,6 +176,19 @@
                     show(confirm);
                 }
             }
+        });
+    });
+})();
+
+// 4) Başvuru listesi: başlıktaki kutu (data-check-all) aynı formdaki bütün satırları seçer/bırakır.
+(function () {
+    'use strict';
+    document.querySelectorAll('[data-check-all]').forEach(function (all) {
+        var boxes = all.form.querySelectorAll('input[name="ids[]"]');
+        all.addEventListener('change', function () {
+            boxes.forEach(function (box) {
+                box.checked = all.checked;
+            });
         });
     });
 })();

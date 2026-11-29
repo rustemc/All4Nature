@@ -1,6 +1,6 @@
 <?php
 // "Partners" sayfası: 6 ortağın resmî adı, ülkesi, rolü ve web sitesi.
-// Ortak logoları henüz yok; gelince kartlara eklenecek.
+// Her kartın üstünde ortağın logosu (data/partners.php 'logo').
 
 $page_title = t('partners.title');
 $active_nav = 'partners';
@@ -21,6 +21,9 @@ require APP_DIR . '/templates/header.php';
             <?php foreach ($partners as $p): ?>
                 <div class="col-md-6">
                     <article class="partner-card h-100<?= $p['role'] === 'lead' ? ' is-lead' : '' ?>">
+                        <?php [$logo, $lw, $lh] = $p['logo']; ?>
+                        <!-- alt="": logonun yanında kurumun adı zaten yazılı, ekran okuyucu iki kez okumasın -->
+                        <div class="partner-logo"><img src="<?= e(asset($logo)) ?>" alt="" width="<?= (int) $lw ?>" height="<?= (int) $lh ?>"></div>
                         <p class="partner-role"><?= e(t($p['role'] === 'lead' ? 'partners.lead' : 'partners.partner')) ?></p>
                         <h2 class="h5"><?= e($p['name']) ?></h2>
                         <p class="mb-3"><?= e(t('country.' . $p['country'])) ?> · <?= e($p['city']) ?></p>

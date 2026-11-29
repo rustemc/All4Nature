@@ -20,6 +20,12 @@ return [
     'news/{id}'      => 'news_item',
     'resources'      => 'resources',
     'r/{id}'         => 'resource',     // QR kodlar için 10 yıl değişmeyecek kalıcı adres
+    // AŞAMA 4: başvuru ve ziyaret randevusu
+    'events/{id}/apply' => 'event_apply',
+    'visit'          => 'visit',
+    'visit/slots'    => 'visit_slots',  // ziyaret formundaki JS için o günün saatleri (JSON)
+    'booking/thanks' => 'booking_thanks',
+    'privacy'        => 'privacy',      // aydınlatma metni (privacy notice)
 
     // --- Yönetim paneli (yalnızca İngilizce; sitede linki yok) ---
     'admin'                => 'admin:dashboard',
@@ -51,4 +57,10 @@ return [
     'admin/resources'        => 'admin:resources',
     'admin/resources/new'    => 'admin:resource_form',
     'admin/resources/{id}'   => 'admin:resource_form',
+    // AŞAMA 4: başvurular (Applications) ve şifre sıfırlama
+    'admin/bookings'         => 'admin:bookings',
+    'admin/bookings/export'  => 'admin:bookings_export',
+    'admin/bookings/{id}'    => 'admin:booking',
+    'admin/forgot'           => 'admin:forgot',
+    'admin/reset'            => 'admin:reset',
 ];

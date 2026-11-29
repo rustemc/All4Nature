@@ -225,3 +225,22 @@ function calendar_url(array $query): string
     });
     return url('calendar') . ($query ? '?' . http_build_query($query) : '');
 }
+
+// Başvuru durumunun ziyaretçiye açıklaması ("How to apply" kutusu ve başvuru sayfası için)
+function booking_state_text(string $state, array $event): string
+{
+    switch ($state) {
+        case 'open':
+            return t('calendar.apply_open');
+        case 'full':
+            return t('calendar.apply_full');
+        case 'not_yet':
+            return t('calendar.apply_not_yet', ['date' => format_date((string) $event['booking_from'])]);
+        case 'completed':
+            return t('calendar.apply_completed');
+        case 'cancelled':
+            return t('calendar.apply_cancelled');
+        default:
+            return t('calendar.apply_closed');
+    }
+}

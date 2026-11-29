@@ -61,6 +61,7 @@ require __DIR__ . '/templates/top.php';
             </div>
             <button type="submit" class="btn btn-accent w-100"><?= e(at('login.submit')) ?></button>
         </form>
+        <p class="mt-3 mb-0 small text-center"><a href="<?= e(url('admin/forgot')) ?>"><?= e(at('reset.forgot_link')) ?></a></p>
     <?php endif; ?>
 </div>
 <?php require __DIR__ . '/templates/bottom.php';
