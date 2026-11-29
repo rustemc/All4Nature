@@ -62,7 +62,10 @@ function visit_slots_redirect(int $center_id): void
 }
 
 $add_errors = [];                 // "yeni saat ekle" formunun hataları
-$add = ['weekdays' => [], 'start_time' => '', 'end_time' => '', 'capacity' => '', 'is_active' => 1];
+const ADD_MAX_RANGES = 6;         // bir seferde en fazla 6 saat aralığı eklenebilir
+$range_errors = [];               // saat aralığı satırlarının hataları: [satır no => hatalar]
+$blank_range  = ['start_time' => '', 'end_time' => '', 'capacity' => ''];
+$add = ['weekdays' => [], 'ranges' => [$blank_range, $blank_range], 'is_active' => 1];
 $row_errors = [];                 // satır içi düzenleme hataları: [slot id => hatalar]
 $row_values = [];                 // hatalı satırda formun yeniden gösterilecek değerleri
 $ovr_errors = [];                 // kontenjan değişikliği formunun hataları
@@ -82,10 +85,22 @@ if (is_post()) {
             }
         }
         ksort($add['weekdays']);
-        $add['start_time'] = post_str('start_time');
-        $add['end_time']   = post_str('end_time');
-        $add['capacity']   = post_str('capacity');
-        $add['is_active']  = isset($_POST['is_active']) ? 1 : 0;
+        $add['is_active'] = isset($_POST['is_active']) ? 1 : 0;
+
+        // Saat aralıkları: start_time[], end_time[], capacity[] dizileri satır satır eşleşir.
+        // Üçü de boş olan satır "kullanılmadı" sayılır; en çok ADD_MAX_RANGES satır okunur.
+        $add['ranges'] = [];
+        $raw = [];
+        foreach (['start_time', 'end_time', 'capacity'] as $f) {
+            $raw[$f] = is_array($_POST[$f] ?? null) ? array_values($_POST[$f]) : [];
+        }
+        for ($i = 0; $i < ADD_MAX_RANGES; $i++) {
+            $row = [];
+            foreach (['start_time', 'end_time', 'capacity'] as $f) {
+                $row[$f] = is_string($raw[$f][$i] ?? null) ? trim($raw[$f][$i]) : '';
+            }
+            $add['ranges'][$i] = $row;
+        }
 
         // Güvenlik: editörün merkezi oturumdan gelir; admin'in seçtiği merkez var olmalı
         $target = $is_admin ? post_int('center_id') : $scope;
@@ -95,37 +110,70 @@ if (is_post()) {
         }
         $center_id = $target;
 
-        $add_errors = visit_slot_errors($add['start_time'], $add['end_time'], post_int('capacity'));
         if (!$add['weekdays']) {
             $add_errors['weekdays'] = at('slots.err_weekday');
         }
+        $used = [];                                   // doldurulmuş satırlar: [satır no => [start, end, kapasite]]
+        foreach ($add['ranges'] as $i => $r) {
+            if ($r['start_time'] === '' && $r['end_time'] === '' && $r['capacity'] === '') {
+                continue;
+            }
+            $errs = visit_slot_errors($r['start_time'], $r['end_time'], ctype_digit($r['capacity']) ? (int) $r['capacity'] : null);
+            if ($errs) {
+                $range_errors[$i] = $errs;
+            } else {
+                $used[$i] = [$r['start_time'], $r['end_time'], (int) $r['capacity']];
+            }
+        }
+        if (!$used && !$range_errors) {
+            $add_errors['ranges'] = at('slots.err_range');
+        }
+        if ($range_errors) {
+            $add_errors['ranges'] = at('common.fix_errors');
+        }
+        // Formdaki aralıklar birbiriyle çakışmasın
         if (!$add_errors) {
-            // Aynı gün, saatleri çakışan ikinci bir ziyaret saati eklenemez
-            // (yoksa o saatin kontenjanı sitede iki kez sayılırdı)
+            foreach ($used as $i => $x) {
+                foreach ($used as $j => $y) {
+                    if ($j > $i && $x[0] < $y[1] && $y[0] < $x[1]) {
+                        $add_errors['ranges'] = at('slots.err_range_overlap');
+                    }
+                }
+            }
+        }
+        // Aynı gün, saatleri çakışan ikinci bir ziyaret saati eklenemez
+        // (yoksa o saatin kontenjanı sitede iki kez sayılırdı)
+        if (!$add_errors) {
             foreach ($add['weekdays'] as $day) {
-                if (slot_overlaps($center_id, $day, $add['start_time'], $add['end_time'])) {
-                    $add_errors['weekdays'] = at('slots.err_overlap', ['day' => at('day.' . $day)]);
-                    break;
+                foreach ($used as $x) {
+                    if (slot_overlaps($center_id, $day, $x[0], $x[1])) {
+                        $add_errors['weekdays'] = at('slots.err_overlap', ['day' => at('day.' . $day)]);
+                        break 2;
+                    }
                 }
             }
         }
         if (!$add_errors) {
-            // Her seçilen gün için bir satır; hepsi birlikte kaydedilir ya da hiçbiri
+            // Her gün x her aralık için bir satır; hepsi birlikte kaydedilir ya da hiçbiri
             $pdo = db();
             $pdo->beginTransaction();
             try {
                 $stmt = $pdo->prepare(
                     'INSERT INTO visit_slots (center_id, weekday, start_time, end_time, capacity, is_active) VALUES (?, ?, ?, ?, ?, ?)'
                 );
+                $count = 0;
                 foreach ($add['weekdays'] as $day) {
-                    $stmt->execute([$center_id, $day, $add['start_time'], $add['end_time'], post_int('capacity'), $add['is_active']]);
+                    foreach ($used as $x) {
+                        $stmt->execute([$center_id, $day, $x[0], $x[1], $x[2], $add['is_active']]);
+                        $count++;
+                    }
                 }
                 $pdo->commit();
             } catch (Throwable $e) {
                 $pdo->rollBack();
                 throw $e;                 // hata log'a yazılır, kullanıcı genel hata sayfası görür
             }
-            flash('success', at('slots.added', ['n' => count($add['weekdays'])]));
+            flash('success', at('slots.added', ['n' => $count]));
             visit_slots_redirect($center_id);
         }
     }
@@ -370,14 +418,12 @@ require __DIR__ . '/templates/top.php';
                         <tr<?= $s['is_active'] ? '' : ' class="slot-inactive"' ?>>
                             <td>
                                 <label class="visually-hidden" for="<?= e($fid) ?>-start"><?= e(at('slots.start') . ' (' . $name . ')') ?></label>
-                                <input class="form-control form-control-sm<?= invalid_class($err, 'start_time') ?>" type="time"
-                                       id="<?= e($fid) ?>-start" name="start_time" form="<?= e($fid) ?>" value="<?= e($val['start_time']) ?>" required>
+                                <?= time_select($fid . '-start', 'start_time', $val['start_time'], true, ' form-select-sm' . invalid_class($err, 'start_time'), '', $fid) ?>
                                 <?= field_error($err, 'start_time') ?>
                             </td>
                             <td>
                                 <label class="visually-hidden" for="<?= e($fid) ?>-end"><?= e(at('slots.end') . ' (' . $name . ')') ?></label>
-                                <input class="form-control form-control-sm<?= invalid_class($err, 'end_time') ?>" type="time"
-                                       id="<?= e($fid) ?>-end" name="end_time" form="<?= e($fid) ?>" value="<?= e($val['end_time']) ?>" required>
+                                <?= time_select($fid . '-end', 'end_time', $val['end_time'], true, ' form-select-sm' . invalid_class($err, 'end_time'), '', $fid) ?>
                                 <?= field_error($err, 'end_time') ?>
                             </td>
                             <td>
@@ -438,6 +484,12 @@ require __DIR__ . '/templates/top.php';
         <fieldset class="mb-3"<?= isset($add_errors['weekdays']) ? ' aria-describedby="weekdays-error"' : '' ?>>
             <legend class="form-label fs-6 mb-1"><?= e(at('slots.weekdays')) ?><?= required_mark() ?></legend>
             <div class="form-text mt-0 mb-2"><?= e(at('slots.weekdays_help')) ?></div>
+            <!-- Hazır seçimler (yalnızca JS açıksa görünür): tek tıkla günleri işaretler -->
+            <div class="mb-2 day-presets" hidden>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-days="1,2,3,4,5"><?= e(at('slots.preset_weekdays')) ?></button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-days="1,2,3,4,5,6,7"><?= e(at('slots.preset_all')) ?></button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-days="6,7"><?= e(at('slots.preset_weekend')) ?></button>
+            </div>
             <div class="d-flex flex-wrap gap-3">
                 <?php for ($d = 1; $d <= 7; $d++): ?>
                     <div class="form-check">
@@ -450,32 +502,51 @@ require __DIR__ . '/templates/top.php';
             <?= field_error($add_errors, 'weekdays') ?>
         </fieldset>
 
-        <div class="row g-3 mb-3">
-            <div class="col-6 col-lg-3">
-                <label class="form-label" for="add-start"><?= e(at('slots.start')) ?><?= required_mark() ?></label>
-                <input class="form-control<?= invalid_class($add_errors, 'start_time') ?>" type="time" id="add-start"
-                       name="start_time" value="<?= e($add['start_time']) ?>" required>
-                <?= field_error($add_errors, 'start_time') ?>
-            </div>
-            <div class="col-6 col-lg-3">
-                <label class="form-label" for="add-end"><?= e(at('slots.end')) ?><?= required_mark() ?></label>
-                <input class="form-control<?= invalid_class($add_errors, 'end_time') ?>" type="time" id="add-end"
-                       name="end_time" value="<?= e($add['end_time']) ?>" required>
-                <?= field_error($add_errors, 'end_time') ?>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="add-capacity"><?= e(at('slots.capacity')) ?><?= required_mark() ?></label>
-                <input class="form-control<?= invalid_class($add_errors, 'capacity') ?>" type="number" min="1" max="<?= SLOT_MAX_CAPACITY ?>"
-                       id="add-capacity" name="capacity" value="<?= e($add['capacity']) ?>" required aria-describedby="add-capacity-help">
-                <div class="form-text" id="add-capacity-help"><?= e(at('slots.capacity_help', ['max' => SLOT_MAX_CAPACITY])) ?></div>
-                <?= field_error($add_errors, 'capacity') ?>
-            </div>
-            <div class="col-sm-6 col-lg-3 d-flex align-items-lg-center pt-lg-4">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="add-active" name="is_active" value="1"<?= $add['is_active'] ? ' checked' : '' ?>>
-                    <label class="form-check-label" for="add-active"><?= e(at('slots.active')) ?></label>
+        <!-- Saat aralıkları: ör. sabah 09:00-12:00 ve öğleden sonra 13:00-17:00. Boş bırakılan satır yok sayılır.
+             JS açıksa "Add another time range" düğmesi satır ekler; JS kapalıysa en az 2 satır zaten görünür. -->
+        <fieldset class="mb-3" id="ranges">
+            <legend class="form-label fs-6 mb-1"><?= e(at('slots.ranges')) ?><?= required_mark() ?></legend>
+            <div class="form-text mt-0 mb-2"><?= e(at('slots.ranges_help', ['max' => SLOT_MAX_CAPACITY])) ?></div>
+            <?php
+                // Gösterilecek satır sayısı: dolu olan son satıra kadar, en az 2
+                $shown = 2;
+                foreach ($add['ranges'] as $i => $r) {
+                    if ($r['start_time'] !== '' || $r['end_time'] !== '' || $r['capacity'] !== '') {
+                        $shown = max($shown, $i + 1);
+                    }
+                }
+                $shown = min(count($add['ranges']), $shown);
+            ?>
+            <?php for ($i = 0; $i < ADD_MAX_RANGES; $i++):
+                $r  = $add['ranges'][$i] ?? $blank_range;
+                $re = $range_errors[$i] ?? [];
+            ?>
+                <div class="row g-2 mb-2 align-items-end range-row"<?= $i >= $shown ? ' hidden' : '' ?>>
+                    <div class="col-4 col-md-3">
+                        <label class="form-label small mb-1" for="add-start-<?= $i ?>"><?= e(at('slots.start')) ?></label>
+                        <?= time_select('add-start-' . $i, 'start_time[]', $r['start_time'], false, invalid_class($re, 'start_time')) ?>
+                        <?= field_error($re, 'start_time') ?>
+                    </div>
+                    <div class="col-4 col-md-3">
+                        <label class="form-label small mb-1" for="add-end-<?= $i ?>"><?= e(at('slots.end')) ?></label>
+                        <?= time_select('add-end-' . $i, 'end_time[]', $r['end_time'], false, invalid_class($re, 'end_time')) ?>
+                        <?= field_error($re, 'end_time') ?>
+                    </div>
+                    <div class="col-4 col-md-3">
+                        <label class="form-label small mb-1" for="add-capacity-<?= $i ?>"><?= e(at('slots.capacity')) ?></label>
+                        <input class="form-control<?= invalid_class($re, 'capacity') ?>" type="number" min="1" max="<?= SLOT_MAX_CAPACITY ?>"
+                               id="add-capacity-<?= $i ?>" name="capacity[]" value="<?= e($r['capacity']) ?>">
+                        <?= field_error($re, 'capacity') ?>
+                    </div>
                 </div>
-            </div>
+            <?php endfor; ?>
+            <?= field_error($add_errors, 'ranges') ?>
+            <button type="button" class="btn btn-outline-secondary btn-sm mt-1" id="add-range" hidden><?= e(at('slots.add_range')) ?></button>
+        </fieldset>
+
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="add-active" name="is_active" value="1"<?= $add['is_active'] ? ' checked' : '' ?>>
+            <label class="form-check-label" for="add-active"><?= e(at('slots.active')) ?></label>
         </div>
         <button type="submit" class="btn btn-accent"><?= e(at('slots.add')) ?></button>
     </form>

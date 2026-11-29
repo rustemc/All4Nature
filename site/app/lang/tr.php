@@ -33,6 +33,11 @@ return [
     'country.GE'         => 'Gürcistan',
     'country.MD'         => 'Moldova',
     'country.RO'         => 'Romanya',
+    'center.short.yildiz-mountain' => 'Yıldız Dağı',
+    'center.short.malko-tarnovo' => 'Malko Tarnovo',
+    'center.short.mtirala' => 'Mtirala',
+    'center.short.lower-prut' => 'Aşağı Prut',
+    'center.short.sulina' => 'Sulina',
 
     // --- Ana sayfa ---
     'home.intro'         => 'All4Nature, Karadeniz Havzası\'nın önemli ekosistem alanlarında doğal mirası korumak ve biyolojik çeşitlilik kaybını önlemek için beş ülkeden (Türkiye, Bulgaristan, Gürcistan, Moldova ve Romanya) altı kurumu bir araya getiriyor. Biri yeni kurulan beş doğa koruma merkezi, ortak bir interaktif eğitim programıyla "Save Nature" ağının parçası olarak birlikte çalışıyor. Merkezler çocuklara ve gençlere interaktif, uygulamalı çevre eğitimi sunuyor; farkındalık kampanyaları, temizlik etkinlikleri, doğa gezileri ve ortak bir uluslararası kamp ile yerel toplulukları da sürece katıyor. Proje, doğa merkezlerini birbirine bağlayarak ve sınır ötesi işbirliğini güçlendirerek yeni kuşağa ilham vermeyi ve onları doğal çevrelerinin koruyucuları olmaya hazırlamayı amaçlıyor.',

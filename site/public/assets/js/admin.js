@@ -192,3 +192,37 @@
         });
     });
 })();
+
+// 5) Ziyaret saatleri formu: hazır gün seçimleri (Mon-Fri, Every day, Weekend) ve "başka saat aralığı ekle".
+// JS kapalıysa bu düğmeler görünmez; form yine de çalışır (günler elle işaretlenir, 2 satır hazırdır).
+(function () {
+    'use strict';
+    var presets = document.querySelector('.day-presets');
+    if (presets) {
+        presets.hidden = false;
+        presets.querySelectorAll('button[data-days]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var days = btn.getAttribute('data-days').split(',');
+                for (var d = 1; d <= 7; d++) {
+                    var box = document.getElementById('add-day-' + d);
+                    if (box) {
+                        box.checked = days.indexOf(String(d)) !== -1;
+                    }
+                }
+            });
+        });
+    }
+    var addBtn = document.getElementById('add-range');
+    if (addBtn) {
+        addBtn.hidden = !document.querySelector('#ranges .range-row[hidden]');
+        addBtn.addEventListener('click', function () {
+            var hiddenRow = document.querySelector('#ranges .range-row[hidden]');
+            if (hiddenRow) {
+                hiddenRow.hidden = false;
+            }
+            if (!document.querySelector('#ranges .range-row[hidden]')) {
+                addBtn.hidden = true;     // en fazla satıra ulaşıldı
+            }
+        });
+    }
+})();

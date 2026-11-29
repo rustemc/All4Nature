@@ -326,3 +326,17 @@
   Bu nedenle 1200–1399 px genişlikte İngilizce dahil, 1400 px üstünde ise tr/bg/ro/ka
   menüsü iki satırdır. Daha önce İngilizce menü bu genişlikte logoyu sıkıştırıyordu.
   Menüde birkaç kısa ad kullanıldı (bg "Центрове", ka "პროექტი", "ცენტრები").
+
+## 2026-11-29 — Aşama 4 sonrası kullanım düzeltmeleri (Rüstem'in Laragon denemesi)
+- **Merkez adları dile göre**: tr/bg/ro/ka merkez adı çevirileri veritabanına eklendi
+  (`database/updates/2026-11-29-center-names.sql`, seed.sql'e de işlendi). `INSERT IGNORE`
+  kullanıldığı için panelden girilmiş bir ad ezilmez. Çeviriler Claude çevirisidir
+  (docs/ceviri-kontrol.md ile ortaklar kontrol eder).
+- **Admin'de 24 saat**: `<input type="time">` Windows diline göre AM/PM gösteriyordu. Yerine
+  `time_select()` (lib/admin.php) açılır listesi: 30 dk adımlarla 05:00–23:30, listede olmayan
+  mevcut değer korunur. Etkinlik başlangıç saati ve ziyaret saatleri formu bunu kullanır.
+- **Takvimde kapalı gün**: "Kapalı: Türkiye" yerine merkezin kısa adı (`center.short.<slug>`,
+  lang dosyalarında). Hücre dar olduğu için tam ad yerine kısa ad; tam ad title/ekran okuyucuda.
+- **Ziyaret saatleri toplu ekleme**: günler (hazır: Mon-Fri / Every day / Weekend) x en çok
+  6 saat aralığı tek formda eklenir; hepsi ya birlikte kaydedilir ya hiçbiri. Çakışma hem form içinde
+  hem mevcut saatlerle denetlenir. JS kapalıyken de çalışır (2 satır görünür, günler elle işaretlenir).

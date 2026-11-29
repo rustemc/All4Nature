@@ -33,6 +33,11 @@ return [
     'country.GE'         => 'Georgia',
     'country.MD'         => 'Republica Moldova',
     'country.RO'         => 'România',
+    'center.short.yildiz-mountain' => 'Muntele Yıldız',
+    'center.short.malko-tarnovo' => 'Malko Târnovo',
+    'center.short.mtirala' => 'Mtirala',
+    'center.short.lower-prut' => 'Prutul de Jos',
+    'center.short.sulina' => 'Sulina',
 
     // --- Ana sayfa ---
     'home.intro'         => 'All4Nature reunește șase organizații din cinci țări (Turcia, Bulgaria, Georgia, Republica Moldova și România) pentru a proteja patrimoniul natural și a preveni pierderea biodiversității în zone-cheie ale ecosistemelor din Bazinul Mării Negre. Cinci centre de protecție a naturii, dintre care unul nou înființat, lucrează împreună în cadrul rețelei „Save Nature”, pe baza unui program comun de instruire interactivă. Centrele oferă copiilor și tinerilor educație ecologică interactivă și practică și implică comunitățile locale prin campanii de conștientizare, acțiuni de ecologizare, excursii în natură și o tabără internațională comună. Prin conectarea centrelor de natură și încurajarea cooperării transfrontaliere, proiectul urmărește să inspire și să pregătească noua generație să devină ocrotitorii mediului lor natural.',

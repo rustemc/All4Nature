@@ -28,7 +28,7 @@ foreach ($centers as $c) {
     }
 }
 $center_id   = $center ? (int) $center['id'] : null;
-$country_of  = array_column($centers, 'country', 'id');   // merkez no => ülke kodu (takvim hücresi için)
+$slug_of     = array_column($centers, 'slug', 'id');       // merkez no => kısa ad anahtarı (takvim hücresi için)
 $center_slug = $center ? $center['slug'] : '';
 
 // Etkinlik türü filtresi: aktif türlerden birinin numarası olmalı
@@ -210,12 +210,12 @@ require APP_DIR . '/templates/header.php';
                                         <span class="cal-daynum"><?= e(date('j', strtotime($d))) ?><?php if ($d === $today): ?><span class="visually-hidden"> (<?= e(t('calendar.today')) ?>)</span><?php endif; ?></span>
                                         <?php if (!$cell['outside']): ?>
                                             <?php if (!empty($days[$d]['closed'])): ?>
-                                                <?php /* Kapalı merkezler: hücre dar olduğu için ülke adıyla (her ülkede tek merkez var).
+                                                <?php /* Kapalı merkezler: hücre dar olduğu için merkezin KISA adıyla (lang: center.short.<slug>).
                                                      Merkezin tam adı: fareyle üstüne gelince (title), ekran okuyucuda
                                                      (visually-hidden) ve liste görünümünde. */ ?>
                                                 <span class="cal-closed">
                                                     <?= e(t('calendar.closed')) ?><?php if ($center_id === null): ?>:
-                                                        <?php foreach ($days[$d]['closed'] as $k => $cd): ?><?= $k > 0 ? ', ' : '' ?><span aria-hidden="true" title="<?= e($cd['center_name']) ?>"><?= e(t('country.' . $country_of[(int) $cd['center_id']])) ?></span><span class="visually-hidden"><?= e($cd['center_name']) ?></span><?php endforeach; ?>
+                                                        <?php foreach ($days[$d]['closed'] as $k => $cd): ?><?= $k > 0 ? ', ' : '' ?><span aria-hidden="true" title="<?= e($cd['center_name']) ?>"><?= e(t('center.short.' . $slug_of[(int) $cd['center_id']])) ?></span><span class="visually-hidden"><?= e($cd['center_name']) ?></span><?php endforeach; ?>
                                                     <?php endif; ?>
                                                 </span>
                                             <?php endif; ?>
