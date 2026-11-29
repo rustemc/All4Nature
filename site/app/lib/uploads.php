@@ -118,6 +118,14 @@ function upload_max_mb(string $kind): int
     return max(1, (int) floor($limit / 1048576));
 }
 
+// Tek seferde gönderilebilecek toplam veri (MB): sunucunun post_max_size ayarı.
+// Bu aşılırsa PHP formu tamamen boş verir; hata mesajında bu sayı gösterilir.
+function upload_total_max_mb(): int
+{
+    $bytes = ini_size_to_bytes((string) ini_get('post_max_size'));
+    return $bytes > 0 ? max(1, (int) floor($bytes / 1048576)) : 0;
+}
+
 // PHP ayarındaki "20M", "2G", "512K" gibi değerleri bayta çevirir
 function ini_size_to_bytes(string $value): int
 {

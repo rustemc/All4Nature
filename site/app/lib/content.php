@@ -80,18 +80,3 @@ function lang_is_filled(array $translations, string $lang, array $lang_fields): 
     }
     return false;
 }
-
-// Tarih doğrulama: "2026-12-05" biçiminde gerçek bir gün mü?
-function valid_date(string $value): bool
-{
-    $d = DateTime::createFromFormat('!Y-m-d', $value);
-    // Yıl 2000-2100 arasında olmalı (yanlışlıkla 0026 veya 9999 yazılmasın)
-    return $d !== false && $d->format('Y-m-d') === $value
-        && (int) $d->format('Y') >= 2000 && (int) $d->format('Y') <= 2100;
-}
-
-// Saat doğrulama: "09:30" biçimi (00:00 - 23:59)
-function valid_time(string $value): bool
-{
-    return (bool) preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $value);
-}

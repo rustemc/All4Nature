@@ -3,7 +3,6 @@
 // ?center=mtirala ile yalnızca bir merkezin haberleri, ?page=2 ile sonraki sayfa.
 // Haberler yönetim panelinden girilir (bkz. app/admin/news_form.php).
 
-
 $page_title = t('news.title');
 $active_nav = 'news';
 $centers    = get_centers();
@@ -17,24 +16,22 @@ if (is_string($slug) && $slug !== '' && preg_match('/^[a-z0-9-]{1,60}$/', $slug)
 }
 $filter_id = $filter ? (int) $filter['id'] : null;
 
-// Sayfa numarası: yalnızca rakam; geçersizse 1, son sayfadan büyükse son sayfa
-$total = count_public_news($filter_id);
-$pages = max(1, (int) ceil($total / NEWS_PER_PAGE));
-$page  = 1;
-if (isset($_GET['page']) && is_string($_GET['page']) && preg_match('/^\d{1,5}$/', $_GET['page'])) {
-    $page = min(max(1, (int) $_GET['page']), $pages);
-}
-$items = get_public_news($filter_id, NEWS_PER_PAGE, ($page - 1) * NEWS_PER_PAGE);
+// Sayfa numarası (?page=2): get_page_number() (lib/admin.php) yalnızca pozitif tam sayı
+// kabul eder; geçersizse 1, son sayfadan büyükse son sayfa döner.
+$total       = count_public_news($filter_id);
+$page_count  = max(1, (int) ceil($total / NEWS_PER_PAGE));
+$page_number = get_page_number($page_count);
+$items       = get_public_news($filter_id, NEWS_PER_PAGE, ($page_number - 1) * NEWS_PER_PAGE);
 
 // Sayfa linki: merkez filtresi korunur
-function news_page_url(int $page, ?array $filter): string
+function news_page_url(int $page_number, ?array $filter): string
 {
     $query = [];
     if ($filter) {
         $query['center'] = $filter['slug'];
     }
-    if ($page > 1) {
-        $query['page'] = $page;
+    if ($page_number > 1) {
+        $query['page'] = $page_number;
     }
     return url('news') . ($query ? '?' . http_build_query($query) : '');
 }
@@ -75,17 +72,17 @@ require APP_DIR . '/templates/header.php';
                 <?php endforeach; ?>
             </div>
 
-            <?php if ($pages > 1): ?>
+            <?php if ($page_count > 1): ?>
                 <nav class="news-pager" aria-label="<?= e(t('news.pages_label')) ?>">
-                    <?php if ($page > 1): ?>
-                        <a class="btn btn-ghost btn-sm" href="<?= e(news_page_url($page - 1, $filter)) ?>" rel="prev">
-                            <?= e(t('news.newer')) ?>
+                    <?php if ($page_number > 1): ?>
+                        <a class="btn btn-ghost btn-sm" href="<?= e(news_page_url($page_number - 1, $filter)) ?>" rel="prev">
+                            <?= e(t('pagination.prev')) ?>
                         </a>
                     <?php endif; ?>
-                    <span class="news-pager-info"><?= e(t('news.page_of', ['page' => $page, 'pages' => $pages])) ?></span>
-                    <?php if ($page < $pages): ?>
-                        <a class="btn btn-ghost btn-sm" href="<?= e(news_page_url($page + 1, $filter)) ?>" rel="next">
-                            <?= e(t('news.older')) ?>
+                    <span class="news-pager-info"><?= e(t('pagination.page_of', ['page' => $page_number, 'pages' => $page_count])) ?></span>
+                    <?php if ($page_number < $page_count): ?>
+                        <a class="btn btn-ghost btn-sm" href="<?= e(news_page_url($page_number + 1, $filter)) ?>" rel="next">
+                            <?= e(t('pagination.next')) ?>
                         </a>
                     <?php endif; ?>
                 </nav>

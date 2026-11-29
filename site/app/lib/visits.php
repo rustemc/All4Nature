@@ -1,8 +1,7 @@
 <?php
 // Merkez ziyaretleriyle ilgili okuma fonksiyonları: kapalı günler, haftalık
 // ziyaret saatleri ve o güne özel kontenjan değişiklikleri. Ziyaret randevu
-// formu ve herkese açık takvim bunları kullanır. Ayrıca panel sayfaları için
-// "bu kullanıcının yönetebildiği merkezler" yardımcıları burada.
+// formu, herkese açık takvim ve panel sayfaları bunları kullanır.
 
 // Merkez bu tarihte kapalı mı? (closed_days tablosunda bu günü kapsayan bir satır var mı)
 // $date: "2026-12-05" biçiminde
@@ -53,8 +52,8 @@ function visit_slots_for_date(int $center_id, string $date): array
     foreach ($stmt->fetchAll() as $row) {
         $capacity = (int) $row['capacity'];
         $booked   = (int) $row['booked'];
-        $start    = substr($row['start_time'], 0, 5);   // "10:00:00" -> "10:00"
-        $end      = substr($row['end_time'], 0, 5);
+        $start    = format_time($row['start_time']);   // "10:00:00" -> "10:00"
+        $end      = format_time($row['end_time']);
         $slots[] = [
             'id'         => (int) $row['id'],
             'start'      => $start,
@@ -97,36 +96,16 @@ function closed_days_between(?int $center_id, string $from, string $to): array
     return $stmt->fetchAll();
 }
 
-// ----------------------------------------------------------------------
-// Panel yardımcıları (kapalı günler, ziyaret saatleri ve merkezler sayfaları)
-// ----------------------------------------------------------------------
-
-// Giriş yapmış kullanıcının yönetebildiği merkezler (id, name, is_active).
-// Admin: hepsi (pasifler dahil). Editör: yalnızca kendi merkezi.
-function managed_centers(): array
+// Bir merkezin verilen tarih aralığıyla çakışan kapalı günleri (panel uyarıları için).
+// closed_days_between()'den farkı: merkez pasif olsa da çalışır, merkez adı getirmez.
+// Her satır: id, date_from, date_to.
+function center_closed_ranges(int $center_id, string $from, string $to): array
 {
-    // Güvenlik: editör için liste sunucuda kendi merkeziyle sınırlanır
-    $scope = user_center_scope();
     $stmt = db()->prepare(
-        "SELECT c.id, ce.name, c.is_active
-           FROM centers c
-           JOIN center_translations ce ON ce.center_id = c.id AND ce.lang = 'en'
-          WHERE (? IS NULL OR c.id = ?)
-       ORDER BY c.sort_order, c.id"
+        'SELECT id, date_from, date_to FROM closed_days
+          WHERE center_id = ? AND date_from <= ? AND date_to >= ?
+       ORDER BY date_from'
     );
-    $stmt->execute([$scope, $scope]);
+    $stmt->execute([$center_id, $to, $from]);
     return $stmt->fetchAll();
-}
-
-// Adresteki ?center=3 değerini okur. Geçerli değilse (yok, sayı değil, kullanıcının
-// yönetemediği bir merkez) null döner. $centers: managed_centers() sonucu.
-function selected_center_from_query(array $centers): ?int
-{
-    $v = $_GET['center'] ?? '';
-    if (!is_string($v) || !preg_match('/^\d{1,9}$/', $v)) {
-        return null;
-    }
-    $id = (int) $v;
-    // Güvenlik: yalnızca kullanıcının yönetebildiği merkezler kabul edilir
-    return in_array($id, array_map('intval', array_column($centers, 'id')), true) ? $id : null;
 }

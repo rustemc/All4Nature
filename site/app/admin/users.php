@@ -1,5 +1,6 @@
 <?php
-// Kullanıcı listesi. Yalnızca site yöneticisi (admin) görür.
+// Kullanıcı listesi (/admin/users). Yalnızca site yöneticisi (admin) görür.
+// Her satırda rol, merkez, durum ve son giriş zamanı; "Edit" ile user_form.php açılır.
 $me     = require_admin();
 $title  = at('users.title');
 $active = 'users';
@@ -27,7 +28,7 @@ require __DIR__ . '/templates/top.php';
             <tr>
                 <th scope="col"><?= e(at('users.username')) ?></th>
                 <th scope="col"><?= e(at('users.role')) ?></th>
-                <th scope="col"><?= e(at('users.center')) ?></th>
+                <th scope="col" class="admin-col-center"><?= e(at('users.center')) ?></th>
                 <th scope="col"><?= e(at('users.status')) ?></th>
                 <th scope="col"><?= e(at('users.last_login')) ?></th>
                 <th scope="col"><span class="visually-hidden"><?= e(at('common.edit')) ?></span></th>
@@ -37,12 +38,12 @@ require __DIR__ . '/templates/top.php';
             <?php foreach ($users as $u): ?>
                 <tr>
                     <td>
-                        <strong><?= e($u['username']) ?></strong>
+                        <a class="admin-row-link" href="<?= e(url('admin/users/' . (int) $u['id'])) ?>"><?= e($u['username']) ?></a>
                         <?= (int) $u['id'] === (int) $me['id'] ? '<span class="text-muted small">' . e(at('users.you')) . '</span>' : '' ?>
                         <div class="small text-muted"><?= e($u['email']) ?></div>
                     </td>
                     <td><?= e(at('role.' . $u['role'])) ?></td>
-                    <td><?= e($u['role'] === 'admin' ? at('common.all_centers') : ($u['center_name'] ?? '—')) ?></td>
+                    <td class="admin-col-center"><?= e($u['role'] === 'admin' ? at('common.all_centers') : ($u['center_name'] ?? '—')) ?></td>
                     <td>
                         <?php if ($u['is_active']): ?>
                             <span class="badge text-bg-success"><?= e(at('users.status_active')) ?></span>
@@ -50,7 +51,7 @@ require __DIR__ . '/templates/top.php';
                             <span class="badge text-bg-secondary"><?= e(at('users.status_inactive')) ?></span>
                         <?php endif; ?>
                     </td>
-                    <td class="small"><?= e($u['last_login_at'] ?? at('common.never')) ?></td>
+                    <td class="small text-nowrap"><?= e($u['last_login_at'] === null ? at('common.never') : admin_datetime($u['last_login_at'])) ?></td>
                     <td class="text-end">
                         <a class="btn btn-outline-secondary btn-sm" href="<?= e(url('admin/users/' . (int) $u['id'])) ?>"
                            aria-label="<?= e(at('common.edit') . ' ' . $u['username']) ?>"><?= e(at('common.edit')) ?></a>

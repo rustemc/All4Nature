@@ -41,23 +41,24 @@ require __DIR__ . '/templates/top.php';
 <h1 class="h3 mb-3"><?= e(at('password.title')) ?></h1>
 <form method="post" class="admin-form" action="<?= e(url('admin/password')) ?>" novalidate>
     <?= csrf_field() ?>
+    <?= required_legend() ?>
     <!-- Tarayıcının şifre yöneticisi doğru hesabı bulsun diye gizli kullanıcı adı -->
     <input type="text" name="username" value="<?= e($me['username']) ?>" autocomplete="username" hidden>
     <div class="mb-3">
-        <label class="form-label" for="current_password"><?= e(at('password.current')) ?></label>
+        <label class="form-label" for="current_password"><?= e(at('password.current')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'current_password') ?>" id="current_password"
                name="current_password" type="password" autocomplete="current-password" required>
         <?= field_error($errors, 'current_password') ?>
     </div>
     <div class="mb-3">
-        <label class="form-label" for="password"><?= e(at('password.new')) ?></label>
+        <label class="form-label" for="password"><?= e(at('password.new')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'password') ?>" id="password" name="password"
                type="password" autocomplete="new-password" required aria-describedby="password-help">
         <div class="form-text" id="password-help"><?= e(at('password.help', ['n' => PASSWORD_MIN_LENGTH])) ?></div>
         <?= field_error($errors, 'password') ?>
     </div>
     <div class="mb-3">
-        <label class="form-label" for="password_confirm"><?= e(at('password.confirm')) ?></label>
+        <label class="form-label" for="password_confirm"><?= e(at('password.confirm')) ?><?= required_mark() ?></label>
         <input class="form-control" id="password_confirm" name="password_confirm" type="password"
                autocomplete="new-password" required>
     </div>

@@ -2,6 +2,7 @@
 // Etkinlik listesi (/admin/events). Admin tüm merkezlerin, merkez editörü yalnızca
 // kendi merkezinin etkinliklerini görür. Varsayılan: yaklaşan ve devam eden etkinlikler
 // (en yakın tarih üstte); "Past" seçilince geçmiş etkinlikler (en yeni üstte). 50'şerli sayfalanır.
+// "Booked" sütunu: alınan yer / kontenjan; kontenjan dolunca "Full" rozeti.
 
 $me     = require_login();
 $title  = at('events.title');
@@ -10,37 +11,15 @@ $scope  = user_center_scope();                 // null = admin (tüm merkezler),
 
 const EVENTS_PER_PAGE = 50;
 
-// Adresteki (?center=3 gibi) pozitif tam sayıyı okur; yoksa veya geçersizse null
-function events_get_int(string $name): ?int
-{
-    $v = $_GET[$name] ?? '';
-    return (is_string($v) && preg_match('/^[1-9]\d{0,8}$/', $v)) ? (int) $v : null;
-}
-
-// Panelde tarih gösterimi: "5 Dec 2026" (panel yalnızca İngilizce olduğu için PHP'nin
-// İngilizce kısa ay adları kullanılır)
-function events_admin_date(?string $ymd): string
-{
-    return $ymd ? date('j M Y', strtotime($ymd)) : '';
-}
-
 // --- Filtreler ---
 $past        = ($_GET['when'] ?? '') === 'past';
-$type_filter = events_get_int('type');
+$type_filter = get_int('type');
 // Güvenlik: merkez filtresi yalnızca admin içindir; editör her zaman kendi merkezini görür
-$center_filter = $scope === null ? events_get_int('center') : null;
-$page        = events_get_int('page') ?? 1;
+$center_filter = $scope === null ? get_int('center') : null;
 $today       = date('Y-m-d');
 
 // Filtre seçenekleri
-$centers = [];
-if ($scope === null) {
-    $centers = db()->query(
-        "SELECT c.id, ct.name FROM centers c
-           JOIN center_translations ct ON ct.center_id = c.id AND ct.lang = 'en'
-          ORDER BY c.sort_order, c.id"
-    )->fetchAll();
-}
+$centers = $scope === null ? managed_centers() : [];
 $types = db()->query(
     "SELECT t.id, tt.name FROM event_types t
        JOIN event_type_translations tt ON tt.event_type_id = t.id AND tt.lang = 'en'
@@ -71,7 +50,7 @@ $stmt = db()->prepare('SELECT COUNT(*) ' . EVENTS_LIST_WHERE);
 $stmt->execute($where_params);
 $total = (int) $stmt->fetchColumn();
 $pages = max(1, (int) ceil($total / EVENTS_PER_PAGE));
-$page  = min($page, $pages);
+$page  = get_page_number($pages);
 
 // Sıralama: yaklaşanlarda en yakın tarih üstte; geçmişte en yeni üstte
 // (TO_DAYS tarihi gün sayısına çevirir; eksi işareti sırayı ters çevirir)
@@ -82,26 +61,21 @@ $stmt = db()->prepare(
     ' ORDER BY CASE WHEN ? = 1 THEN -TO_DAYS(e.start_date) ELSE TO_DAYS(e.start_date) END, e.start_time, e.id
       LIMIT ? OFFSET ?'
 );
-$i = 1;
-foreach ($where_params as $value) {
-    $stmt->bindValue($i++, $value);
-}
-$stmt->bindValue($i++, $past ? 1 : 0, PDO::PARAM_INT);
-$stmt->bindValue($i++, EVENTS_PER_PAGE, PDO::PARAM_INT);              // LIMIT/OFFSET tam sayı olarak bağlanır
-$stmt->bindValue($i, ($page - 1) * EVENTS_PER_PAGE, PDO::PARAM_INT);
-$stmt->execute();
-$events = $stmt->fetchAll();
+// Son "?" sıralama içindir (geçmiş mi?); ardından LIMIT ve OFFSET gelir
+$events = fetch_page($stmt, array_merge($where_params, [$past ? 1 : 0]), $page, EVENTS_PER_PAGE);
 
-// Sayfa linkleri seçili filtreleri korusun
-$filter_query = array_filter([
+// Her etkinlikte alınmış yer sayısı (iptal edilmemiş başvurulardaki katılımcı toplamı)
+foreach ($events as $k => $ev) {
+    $events[$k]['seats_taken'] = event_seats_taken((int) $ev['id']);
+}
+
+// Sayfa linkleri seçili filtreleri korusun (templates/pagination.php)
+$pager_path  = 'admin/events';
+$pager_query = array_filter([
     'when'   => $past ? 'past' : null,
     'center' => $center_filter,
     'type'   => $type_filter,
 ]);
-function events_page_url(array $filter_query, int $page): string
-{
-    return url('admin/events') . '?' . http_build_query($filter_query + ['page' => $page]);
-}
 
 $status_badge = ['scheduled' => 'text-bg-primary', 'completed' => 'text-bg-secondary', 'cancelled' => 'text-bg-danger'];
 
@@ -160,9 +134,9 @@ require __DIR__ . '/templates/top.php';
                 <th scope="col"><?= e(at('events.dates')) ?></th>
                 <th scope="col"><?= e(at('events.event')) ?></th>
                 <?php if ($scope === null): ?>
-                    <th scope="col"><?= e(at('events.center')) ?></th>
+                    <th scope="col" class="admin-col-center"><?= e(at('events.center')) ?></th>
                 <?php endif; ?>
-                <th scope="col"><?= e(at('events.capacity')) ?></th>
+                <th scope="col"><?= e(at('events.booked')) ?></th>
                 <th scope="col"><?= e(at('events.booking')) ?></th>
                 <th scope="col"><?= e(at('events.status')) ?></th>
                 <th scope="col"><span class="visually-hidden"><?= e(at('common.edit')) ?></span></th>
@@ -172,22 +146,32 @@ require __DIR__ . '/templates/top.php';
             <?php foreach ($events as $ev): ?>
                 <tr>
                     <td class="text-nowrap small">
-                        <?= e(events_admin_date($ev['start_date'])) ?>
+                        <?= e(admin_date($ev['start_date'])) ?>
                         <?php if ($ev['end_date'] !== $ev['start_date']): ?>
-                            <br>&ndash; <?= e(events_admin_date($ev['end_date'])) ?>
+                            <br>&ndash; <?= e(admin_date($ev['end_date'])) ?>
                         <?php endif; ?>
                         <?php if ($ev['start_time'] !== null): ?>
-                            <div class="text-muted"><?= e(substr($ev['start_time'], 0, 5)) ?></div>
+                            <div class="text-muted"><?= e(format_time($ev['start_time'])) ?></div>
                         <?php endif; ?>
                     </td>
                     <td>
-                        <strong><?= e($ev['title']) ?></strong>
+                        <!-- Başlığın kendisi de düzenleme linki: telefonda tablo kaydırmadan açılabilsin -->
+                        <a class="admin-row-link" href="<?= e(url('admin/events/' . (int) $ev['id'])) ?>"><?= e($ev['title']) ?></a>
                         <div class="small text-muted"><?= e($ev['type_name']) ?></div>
                     </td>
                     <?php if ($scope === null): ?>
-                        <td class="small"><?= e($ev['center_name']) ?></td>
+                        <td class="small admin-col-center"><?= e($ev['center_name']) ?></td>
                     <?php endif; ?>
-                    <td><?= $ev['capacity'] === null ? e(at('events.unlimited')) : (int) $ev['capacity'] ?></td>
+                    <td class="text-nowrap">
+                        <?php if ($ev['capacity'] === null): ?>
+                            <?= (int) $ev['seats_taken'] ?> <span class="small text-muted">(<?= e(at('events.unlimited')) ?>)</span>
+                        <?php else: ?>
+                            <?= e(at('events.booked_of', ['n' => (int) $ev['seats_taken'], 'capacity' => (int) $ev['capacity']])) ?>
+                            <?php if (event_seats_left($ev) === 0): ?>
+                                <span class="badge text-bg-danger"><?= e(at('events.full')) ?></span>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                    </td>
                     <td class="small">
                         <?php if ($ev['booking_open']): ?>
                             <span class="badge text-bg-success"><?= e(at('events.booking_open_badge')) ?></span>
@@ -195,10 +179,10 @@ require __DIR__ . '/templates/top.php';
                             <span class="badge text-bg-secondary"><?= e(at('events.booking_closed_badge')) ?></span>
                         <?php endif; ?>
                         <?php if ($ev['booking_from'] !== null): ?>
-                            <div class="text-muted"><?= e(at('events.window_from', ['date' => events_admin_date($ev['booking_from'])])) ?></div>
+                            <div class="text-muted"><?= e(at('events.window_from', ['date' => admin_date($ev['booking_from'])])) ?></div>
                         <?php endif; ?>
                         <?php if ($ev['booking_until'] !== null): ?>
-                            <div class="text-muted"><?= e(at('events.window_until', ['date' => events_admin_date($ev['booking_until'])])) ?></div>
+                            <div class="text-muted"><?= e(at('events.window_until', ['date' => admin_date($ev['booking_until'])])) ?></div>
                         <?php endif; ?>
                     </td>
                     <td>
@@ -214,16 +198,6 @@ require __DIR__ . '/templates/top.php';
         </table>
     </div>
 
-    <?php if ($pages > 1): ?>
-        <nav class="mt-3 d-flex flex-wrap align-items-center gap-2" aria-label="<?= e(at('events.pagination')) ?>">
-            <?php if ($page > 1): ?>
-                <a class="btn btn-outline-secondary btn-sm" href="<?= e(events_page_url($filter_query, $page - 1)) ?>">&larr; <?= e(at('events.prev')) ?></a>
-            <?php endif; ?>
-            <span class="small text-muted"><?= e(at('events.page', ['page' => $page, 'pages' => $pages])) ?></span>
-            <?php if ($page < $pages): ?>
-                <a class="btn btn-outline-secondary btn-sm" href="<?= e(events_page_url($filter_query, $page + 1)) ?>"><?= e(at('events.next')) ?> &rarr;</a>
-            <?php endif; ?>
-        </nav>
-    <?php endif; ?>
+    <?php require __DIR__ . '/templates/pagination.php'; ?>
 <?php endif; ?>
 <?php require __DIR__ . '/templates/bottom.php';

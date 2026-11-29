@@ -52,6 +52,25 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     outline-offset: 3px;
     border-radius: 4px;
 }
+/* Bootstrap düğmelerde odak çerçevesini kapatıp yerine soluk bir gölge koyar; koyu
+   düğmelerde (.btn-accent, .btn-leaf) bu neredeyse görünmez. Bu yüzden düğmelere de
+   aynı belirgin çerçeve verilir. */
+.btn:focus-visible {
+    outline: 3px solid var(--a4n-blue);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+/* Koyu yeşil zeminlerde (hero, footer, çerez bandı) mavi çerçeve görünmez: beyaz kullanılır */
+.hero-frame :focus-visible, .hero-frame .btn:focus-visible,
+.site-footer :focus-visible, .site-footer .btn:focus-visible,
+.cookie-banner :focus-visible, .cookie-banner .btn:focus-visible { outline-color: #fff; }
+/* Form alanları: Bootstrap'in soluk mavi halkası yerine belirgin bir çerçeve */
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: var(--a4n-blue);
+    outline: 3px solid var(--a4n-blue);
+    outline-offset: 1px;
+    box-shadow: none;
+}
 .skip-link {
     position: absolute;
     top: .5rem;
@@ -235,7 +254,6 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     color: #fff;
 }
 .btn-light-ghost:hover, .btn-light-ghost:focus-visible { background: #fff; border-color: #fff; color: var(--a4n-forest); }
-.hero-frame :focus-visible { outline-color: #fff; }
 /* Tanıtım cümlesi: büyük, sola hizalı ve koyu renkte; solda yaprak yeşili
    ince çizgi. Ortalanmış gri uzun satırlardan çok daha kolay okunur. */
 .hero-lead {
@@ -868,7 +886,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     inset: 0;
 }
 .news-card:hover .news-card-title a { text-decoration: underline; text-decoration-color: var(--a4n-leaf); text-underline-offset: 4px; }
-.news-card:focus-within { outline: 3px solid var(--a4n-leaf); outline-offset: 2px; }
+.news-card:focus-within { outline: 3px solid var(--a4n-blue); outline-offset: 3px; }   /* mavi: açık yeşil beyaz zeminde yeterince belirgin değil */
 .news-card-title a:focus-visible { outline: none; }  /* odak çerçevesi kartın etrafında görünür */
 .news-excerpt { color: var(--a4n-muted); margin: 0; font-size: .98rem; }
 
@@ -885,10 +903,9 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 }
 .news-filter a:hover { border-color: var(--a4n-forest); }
 .news-filter a.active { background: var(--a4n-forest); border-color: var(--a4n-forest); color: #fff; }
+/* Telefonda da alt satıra geçer (yana kaydırma gizli kalıyordu; tüm merkezler görünsün) */
 @media (max-width: 575.98px) {
-    /* Telefonda filtre tek satır, yana kaydırılır (uzun merkez adları sayfayı uzatmasın) */
-    .news-filter { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .5rem; margin-bottom: 1.5rem; }
-    .news-filter a { flex: 0 0 auto; white-space: nowrap; }
+    .news-filter { margin-bottom: 1.5rem; }
 }
 .news-empty { color: var(--a4n-muted); }
 

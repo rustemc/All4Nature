@@ -54,7 +54,8 @@ $today = calendar_today();
 
 if ($view === 'month') {
     $events = calendar_events($month_start, $month_end, $center_id, $type_id);
-    $closed = closed_days_between($center_id, $month_start, $month_end);
+    // Aynı merkezin çakışan kapalılık kayıtları birleştirilir (bir günde iki kez yazılmasın)
+    $closed = merge_closed_days(closed_days_between($center_id, $month_start, $month_end));
 
     // Her gün için o güne düşen etkinlikler ve kapalı merkezler: $days['2026-12-05']
     // Birden çok gün süren etkinlik (ör. 3 günlük kamp) her gününde görünür.
@@ -99,7 +100,7 @@ if ($view === 'month') {
     // Liste: bugünden itibaren 12 ay. Devam eden etkinlikler de (bitişi bugün veya sonra) dahil.
     $list_end = date('Y-m-d', strtotime($today . ' +12 months'));
     $events = calendar_events($today, $list_end, $center_id, $type_id);
-    $closed = closed_days_between($center_id, $today, $list_end);
+    $closed = merge_closed_days(closed_days_between($center_id, $today, $list_end));
 
     // Aylara göre grupla: $groups['2026-12'] = ['events' => [...], 'closed' => [...]]
     $groups = [];
@@ -209,20 +210,26 @@ require APP_DIR . '/templates/header.php';
                                         <span class="cal-daynum"><?= e(date('j', strtotime($d))) ?><?php if ($d === $today): ?><span class="visually-hidden"> (<?= e(t('calendar.today')) ?>)</span><?php endif; ?></span>
                                         <?php if (!$cell['outside']): ?>
                                             <?php if (!empty($days[$d]['closed'])): ?>
-                                                <!-- Kapalı merkezler: hücre dar olduğu için ülke adıyla (her ülkede tek merkez var);
-                                                     merkezin tam adı ekran okuyucuya ve liste görünümüne yazılır -->
+                                                <?php /* Kapalı merkezler: hücre dar olduğu için ülke adıyla (her ülkede tek merkez var).
+                                                     Merkezin tam adı: fareyle üstüne gelince (title), ekran okuyucuda
+                                                     (visually-hidden) ve liste görünümünde. */ ?>
                                                 <span class="cal-closed">
                                                     <?= e(t('calendar.closed')) ?><?php if ($center_id === null): ?>:
-                                                        <?php foreach ($days[$d]['closed'] as $k => $cd): ?><?= $k > 0 ? ', ' : '' ?><span aria-hidden="true"><?= e(t('country.' . $country_of[(int) $cd['center_id']])) ?></span><span class="visually-hidden"><?= e($cd['center_name']) ?></span><?php endforeach; ?>
+                                                        <?php foreach ($days[$d]['closed'] as $k => $cd): ?><?= $k > 0 ? ', ' : '' ?><span aria-hidden="true" title="<?= e($cd['center_name']) ?>"><?= e(t('country.' . $country_of[(int) $cd['center_id']])) ?></span><span class="visually-hidden"><?= e($cd['center_name']) ?></span><?php endforeach; ?>
                                                     <?php endif; ?>
                                                 </span>
                                             <?php endif; ?>
                                             <?php if (!empty($days[$d]['events'])): ?>
                                                 <ul class="cal-items">
-                                                    <?php foreach ($days[$d]['events'] as $ev): $st = event_booking_state($ev); ?>
+                                                    <?php foreach ($days[$d]['events'] as $ev):
+                                                        $st = event_booking_state($ev);
+                                                        // Birkaç gün süren etkinlik her gününde görünür ama klavyeyle yalnızca
+                                                        // bu aydaki ilk gününde durulur; diğer günlerde tabindex="-1" (Tab atlar).
+                                                        $is_first_day = ($d === max($ev['start_date'], $month_start));
+                                                    ?>
                                                         <li>
-                                                            <a class="cal-event state-<?= e($st) ?>" href="<?= e(url('events/' . (int) $ev['id'])) ?>">
-                                                                <?= e($ev['title']) ?>
+                                                            <a class="cal-event state-<?= e($st) ?>" href="<?= e(url('events/' . (int) $ev['id'])) ?>"<?= $is_first_day ? '' : ' tabindex="-1"' ?>>
+                                                                <span<?= lang_attr($ev['title_lang']) ?>><?= e($ev['title']) ?></span>
                                                                 <?php if ($st === 'cancelled' || $st === 'full'): ?>
                                                                     <span class="cal-event-flag"><?= e(booking_state_label($st, $ev)) ?></span>
                                                                 <?php endif; ?>
@@ -263,7 +270,7 @@ require APP_DIR . '/templates/header.php';
                                     <?php endforeach; ?>
                                     <?php foreach ($items['events'] ?? [] as $ev): $st = event_booking_state($ev); ?>
                                         <li>
-                                            <a class="cal-event state-<?= e($st) ?>" href="<?= e(url('events/' . (int) $ev['id'])) ?>"><?= e($ev['title']) ?></a>
+                                            <a class="cal-event state-<?= e($st) ?>" href="<?= e(url('events/' . (int) $ev['id'])) ?>"<?= lang_attr($ev['title_lang']) ?>><?= e($ev['title']) ?></a>
                                             <span class="cal-agenda-meta">
                                                 <?= e($ev['center_name']) ?>
                                                 <?php if ($ev['start_date'] !== $ev['end_date']): ?>
@@ -294,7 +301,7 @@ require APP_DIR . '/templates/header.php';
                     <h3 class="cal-group-title" id="m-<?= e($ym) ?>"><?= e(t('month.' . (int) substr($ym, 5, 2)) . ' ' . substr($ym, 0, 4)) ?></h3>
                     <?php if (!empty($group['events'])): ?>
                         <div class="event-list">
-                            <?php foreach ($group['events'] as $ev): $card_heading = 'h4'; ?>
+                            <?php foreach ($group['events'] as $ev): $card_heading = 'h4'; $card_show_center = true; ?>
                                 <?php require APP_DIR . '/templates/event_card.php'; ?>
                             <?php endforeach; ?>
                         </div>

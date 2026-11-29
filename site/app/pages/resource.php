@@ -14,7 +14,8 @@ $resource = get_public_resource((int) ($params['id'] ?? 0));
 if ($resource === null) {
     not_found();
 }
-$res_files = get_resource_files((int) $resource['id']);
+$res_files    = get_resource_files((int) $resource['id']);
+$res_title_en = $resource['title_en'];         // indirilen dosyanın adı için (templates/resource_downloads.php)
 
 $page_title = $resource['title'];
 $active_nav = 'resources';
@@ -25,17 +26,18 @@ require APP_DIR . '/templates/header.php';
     <div class="container">
         <a href="<?= e(url('resources')) ?>" class="back-link"><?= e(t('resources.back')) ?></a>
         <p class="center-country mt-3"><?= e(t('resources.type.' . $resource['resource_type'])) ?></p>
-        <h1><?= e($resource['title']) ?></h1>
+        <h1<?= lang_attr($resource['title_lang']) ?>><?= e($resource['title']) ?></h1>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
-        <div class="row g-5">
+        <!-- g-4 g-lg-5: telefonda daha dar boşluk: g-5 kenardan taşıp yatay kaydırma çıkarıyordu -->
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-7">
                 <?php if (!empty($resource['description'])): ?>
                     <!-- nl2br: açıklamadaki satır sonlarını korur; e() önce çalıştığı için güvenli -->
-                    <p><?= nl2br(e($resource['description'])) ?></p>
+                    <p<?= lang_attr($resource['description_lang']) ?>><?= nl2br(e($resource['description'])) ?></p>
                 <?php endif; ?>
                 <dl class="center-meta mt-4">
                     <dt><?= e(t('resources.type')) ?></dt>

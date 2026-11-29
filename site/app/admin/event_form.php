@@ -3,6 +3,8 @@
 // Admin her merkez için etkinlik girer; merkez editörü yalnızca kendi merkezi için
 // (merkez alanı ona sabit gösterilir ve sunucuda her zaman kendi merkezine zorlanır).
 // Başvurusu olan etkinlik silinmez; onun yerine durumu "Cancelled" yapılır.
+// Kayıt sonrası uyarılar (kayıt yine yapılır): merkez o tarihlerde kapalıysa, yeni etkinliğin
+// tarihi geçmişse, kontenjan alınmış yer sayısından azsa.
 
 $me     = require_login();
 $active = 'events';
@@ -34,7 +36,7 @@ if (!$is_new) {
         'event_type_id' => (int) $row['event_type_id'],
         'start_date'    => $row['start_date'],
         'end_date'      => $row['end_date'],
-        'start_time'    => $row['start_time'] === null ? '' : substr($row['start_time'], 0, 5),
+        'start_time'    => format_time($row['start_time']),
         'duration_text' => (string) $row['duration_text'],
         'capacity'      => $row['capacity'] === null ? '' : (string) $row['capacity'],
         'booking_open'  => (int) $row['booking_open'],
@@ -49,15 +51,8 @@ if (!$is_new) {
 $saved_type_id = $event['event_type_id'];      // düzenlenen etkinliğin kayıtlı türü
 
 // Merkez seçenekleri: admin tüm merkezleri görür, editör yalnızca kendi merkezini
-$stmt = db()->prepare(
-    "SELECT c.id, ct.name FROM centers c
-       JOIN center_translations ct ON ct.center_id = c.id AND ct.lang = 'en'
-      WHERE (? IS NULL OR c.id = ?)
-      ORDER BY c.sort_order, c.id"
-);
-$stmt->execute([$scope, $scope]);
-$centers = $stmt->fetchAll();
-$center_ids = array_map('intval', array_column($centers, 'id'));
+$centers    = managed_centers();
+$center_ids = center_ids($centers);
 
 // Tür seçenekleri: aktif türler + (düzenlemede) etkinliğin şu anki türü pasif olsa bile
 $stmt = db()->prepare(
@@ -70,12 +65,15 @@ $stmt->execute([$saved_type_id ?? 0]);
 $types = $stmt->fetchAll();
 $type_ids = array_map('intval', array_column($types, 'id'));
 
-// Bu etkinliğe yapılmış başvuru sayısı (silme kontrolü ve bilgi için)
+// Bu etkinliğe yapılmış başvuru sayısı (silme kontrolü ve bilgi için) ve alınmış yer
+// sayısı (iptal edilmemiş başvurulardaki katılımcı toplamı; kontenjanın yanında gösterilir)
 $booking_count = 0;
+$seats_taken   = 0;
 if (!$is_new) {
     $stmt = db()->prepare('SELECT COUNT(*) FROM bookings WHERE event_id = ?');
     $stmt->execute([$id]);
     $booking_count = (int) $stmt->fetchColumn();
+    $seats_taken   = event_seats_taken((int) $id);
 }
 
 $errors = [];
@@ -141,8 +139,8 @@ if (is_post()) {
     $capacity = null;                                     // null = sınırsız
     if ($event['capacity'] !== '') {
         $capacity = post_int('capacity');
-        if ($capacity === null || $capacity < 1 || $capacity > 100000) {
-            $errors['capacity'] = at('events.err_capacity');
+        if ($capacity === null || $capacity < 1 || $capacity > MAX_CAPACITY) {
+            $errors['capacity'] = at('events.err_capacity', ['max' => MAX_CAPACITY]);
         }
     }
     if ($event['booking_from'] !== '' && !valid_date($event['booking_from'])) {
@@ -155,6 +153,16 @@ if (is_post()) {
         && empty($errors['booking_from']) && empty($errors['booking_until'])
         && $event['booking_until'] < $event['booking_from']) {
         $errors['booking_until'] = at('events.err_until_before_from');
+    }
+    // Başvuru tarihleri etkinlik bittikten sonra olamaz
+    $dates_ok = empty($errors['start_date']) && empty($errors['end_date']);
+    if ($dates_ok && $event['booking_from'] !== '' && empty($errors['booking_from'])
+        && $event['booking_from'] > $event['end_date']) {
+        $errors['booking_from'] = at('events.err_from_after_end');
+    }
+    if ($dates_ok && $event['booking_until'] !== '' && empty($errors['booking_until'])
+        && $event['booking_until'] > $event['end_date']) {
+        $errors['booking_until'] = at('events.err_until_after_end');
     }
     if (!in_array($event['status'], EVENT_STATUSES, true)) {
         $errors['status'] = at('events.err_status');
@@ -208,7 +216,29 @@ if (is_post()) {
             $pdo->rollBack();
             throw $e;                          // hata log'a yazılır, kullanıcı genel hata sayfası görür
         }
-        flash('success', $is_new ? at('events.created') : at('events.updated'));
+        // Kayıt yapıldı; dikkat edilmesi gereken durumlar varsa sarı uyarı olarak gösterilir
+        $warnings = [];
+        $closed = center_closed_ranges((int) $event['center_id'], $event['start_date'], $event['end_date']);
+        if ($closed) {
+            $ranges = [];
+            foreach ($closed as $c) {
+                $ranges[] = admin_date($c['date_from'])
+                    . ($c['date_to'] !== $c['date_from'] ? ' – ' . admin_date($c['date_to']) : '');
+            }
+            $warnings[] = at('events.warn_closed', ['dates' => implode(', ', $ranges)]);
+        }
+        if ($is_new && $event['end_date'] < date('Y-m-d')) {
+            $warnings[] = at('events.warn_past');
+        }
+        if ($capacity !== null && $capacity < $seats_taken) {
+            $warnings[] = at('events.warn_capacity', ['n' => $seats_taken]);
+        }
+        $message = $is_new ? at('events.created') : at('events.updated');
+        if ($warnings) {
+            flash('warning', $message . ' ' . implode(' ', $warnings));
+        } else {
+            flash('success', $message);
+        }
         redirect('admin/events');
     }
 }
@@ -232,6 +262,7 @@ require __DIR__ . '/templates/top.php';
 <form method="post" class="admin-form" novalidate
       action="<?= e(url($is_new ? 'admin/events/new' : 'admin/events/' . (int) $id)) ?>">
     <?= csrf_field() ?>
+    <?= required_legend() ?>
 
     <fieldset class="mb-4">
         <legend class="h5"><?= e(at('events.section_when')) ?></legend>
@@ -239,7 +270,7 @@ require __DIR__ . '/templates/top.php';
         <div class="row g-3 mb-3">
             <div class="col-md-6">
                 <?php if ($scope === null): ?>
-                    <label class="form-label" for="center_id"><?= e(at('events.center')) ?></label>
+                    <label class="form-label" for="center_id"><?= e(at('events.center')) ?><?= required_mark() ?></label>
                     <select class="form-select<?= invalid_class($errors, 'center_id') ?>" id="center_id" name="center_id" required>
                         <option value=""><?= e(at('events.choose_center')) ?></option>
                         <?php foreach ($centers as $c): ?>
@@ -248,15 +279,15 @@ require __DIR__ . '/templates/top.php';
                     </select>
                     <?= field_error($errors, 'center_id') ?>
                 <?php else: ?>
-                    <!-- Editör merkezi değiştiremez; değer sunucuda zaten kendi merkezine zorlanır -->
-                    <label class="form-label" for="center_fixed"><?= e(at('events.center')) ?></label>
-                    <input class="form-control" id="center_fixed" value="<?= e($fixed_center_name) ?>" readonly
-                           aria-describedby="center-help">
-                    <div class="form-text" id="center-help"><?= e(at('events.center_fixed')) ?></div>
+                    <!-- Editör merkezi değiştiremez; değer sunucuda zaten kendi merkezine zorlanır.
+                         Uzun merkez adı kesilmesin diye kutu değil düz metin. -->
+                    <div class="form-label"><?= e(at('events.center')) ?></div>
+                    <p class="admin-fixed-value mb-1"><?= e($fixed_center_name) ?></p>
+                    <div class="form-text"><?= e(at('events.center_fixed')) ?></div>
                 <?php endif; ?>
             </div>
             <div class="col-md-6">
-                <label class="form-label" for="event_type_id"><?= e(at('events.type')) ?></label>
+                <label class="form-label" for="event_type_id"><?= e(at('events.type')) ?><?= required_mark() ?></label>
                 <select class="form-select<?= invalid_class($errors, 'event_type_id') ?>" id="event_type_id" name="event_type_id" required>
                     <option value=""><?= e(at('events.choose_type')) ?></option>
                     <?php foreach ($types as $t): ?>
@@ -271,7 +302,7 @@ require __DIR__ . '/templates/top.php';
 
         <div class="row g-3 mb-3">
             <div class="col-sm-6 col-md-3">
-                <label class="form-label" for="start_date"><?= e(at('events.start_date')) ?></label>
+                <label class="form-label" for="start_date"><?= e(at('events.start_date')) ?><?= required_mark() ?></label>
                 <input class="form-control<?= invalid_class($errors, 'start_date') ?>" id="start_date" name="start_date"
                        type="date" value="<?= e($event['start_date']) ?>" required>
                 <?= field_error($errors, 'start_date') ?>
@@ -301,7 +332,7 @@ require __DIR__ . '/templates/top.php';
 
         <div class="row g-3">
             <div class="col-sm-6">
-                <label class="form-label" for="status"><?= e(at('events.status')) ?></label>
+                <label class="form-label" for="status"><?= e(at('events.status')) ?><?= required_mark() ?></label>
                 <select class="form-select<?= invalid_class($errors, 'status') ?>" id="status" name="status">
                     <?php foreach (EVENT_STATUSES as $s): ?>
                         <option value="<?= e($s) ?>"<?= $event['status'] === $s ? ' selected' : '' ?>><?= e(at('events.status_' . $s)) ?></option>
@@ -321,27 +352,37 @@ require __DIR__ . '/templates/top.php';
         </div>
 
         <div class="row g-3">
-            <div class="col-sm-4">
+            <div class="col-md-4">
                 <label class="form-label" for="capacity"><?= e(at('events.capacity')) ?></label>
                 <input class="form-control<?= invalid_class($errors, 'capacity') ?>" id="capacity" name="capacity"
                        value="<?= e($event['capacity']) ?>" inputmode="numeric" maxlength="6" aria-describedby="capacity-help">
-                <div class="form-text" id="capacity-help"><?= e(at('events.capacity_help')) ?></div>
+                <div class="form-text" id="capacity-help">
+                    <?= e(at('events.capacity_help')) ?>
+                    <?php if (!$is_new): ?>
+                        <strong class="d-block"><?= e(at('events.booked_now', ['n' => $seats_taken])) ?></strong>
+                    <?php endif; ?>
+                </div>
                 <?= field_error($errors, 'capacity') ?>
             </div>
-            <div class="col-sm-4">
-                <label class="form-label" for="booking_from"><?= e(at('events.booking_from')) ?></label>
-                <input class="form-control<?= invalid_class($errors, 'booking_from') ?>" id="booking_from" name="booking_from"
-                       type="date" value="<?= e($event['booking_from']) ?>" aria-describedby="window-help">
-                <?= field_error($errors, 'booking_from') ?>
-            </div>
-            <div class="col-sm-4">
-                <label class="form-label" for="booking_until"><?= e(at('events.booking_until')) ?></label>
-                <input class="form-control<?= invalid_class($errors, 'booking_until') ?>" id="booking_until" name="booking_until"
-                       type="date" value="<?= e($event['booking_until']) ?>" aria-describedby="window-help">
-                <?= field_error($errors, 'booking_until') ?>
+            <!-- Başvuru tarihleri ve onların açıklaması bir arada -->
+            <div class="col-md-8">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="booking_from"><?= e(at('events.booking_from')) ?></label>
+                        <input class="form-control<?= invalid_class($errors, 'booking_from') ?>" id="booking_from" name="booking_from"
+                               type="date" value="<?= e($event['booking_from']) ?>" aria-describedby="window-help">
+                        <?= field_error($errors, 'booking_from') ?>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="booking_until"><?= e(at('events.booking_until')) ?></label>
+                        <input class="form-control<?= invalid_class($errors, 'booking_until') ?>" id="booking_until" name="booking_until"
+                               type="date" value="<?= e($event['booking_until']) ?>" aria-describedby="window-help">
+                        <?= field_error($errors, 'booking_until') ?>
+                    </div>
+                </div>
+                <div class="form-text" id="window-help"><?= e(at('events.booking_window_help')) ?></div>
             </div>
         </div>
-        <div class="form-text" id="window-help"><?= e(at('events.booking_window_help')) ?></div>
     </fieldset>
 
     <fieldset class="mb-3">

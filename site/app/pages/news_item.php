@@ -24,7 +24,7 @@ require APP_DIR . '/templates/header.php';
                 <span class="news-source"><?= e(t('news.project')) ?></span>
             <?php endif; ?>
         </p>
-        <h1 class="news-title"><?= e($item['title']) ?></h1>
+        <h1 class="news-title"<?= lang_attr($item['title_lang']) ?>><?= e($item['title']) ?></h1>
     </div>
 </section>
 
@@ -32,12 +32,12 @@ require APP_DIR . '/templates/header.php';
     <div class="container">
         <article class="news-article">
             <?php if (!empty($item['image_path'])): ?>
-                <img class="news-article-img" src="<?= e(upload_url('image', $item['image_path'])) ?>"
-                     alt="<?= e($item['title']) ?>">
+                <!-- alt="": başlık hemen üstte yazılı; ekran okuyucu aynı metni iki kez okumasın -->
+                <img class="news-article-img" src="<?= e(upload_url('image', $item['image_path'])) ?>" alt="">
             <?php endif; ?>
 
             <!-- nl2br: metindeki satır sonlarını korur; e() önce çalıştığı için güvenli -->
-            <div class="news-body"><?= nl2br(e($item['body'])) ?></div>
+            <div class="news-body"<?= lang_attr($item['body_lang']) ?>><?= nl2br(e($item['body'])) ?></div>
 
             <?php if (!empty($item['link_url']) && is_http_url($item['link_url'])): ?>
                 <p class="mt-4">

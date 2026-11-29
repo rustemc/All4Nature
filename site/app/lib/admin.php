@@ -42,7 +42,7 @@ function redirect(string $path): void
 }
 
 // Bir sonraki sayfada bir kez gösterilecek bildirim ("Saved." gibi).
-// $type: success | danger | info
+// $type: success | danger | info | warning (kaydedildi ama dikkat edilecek bir şey var)
 function flash(string $type, string $text): void
 {
     $_SESSION['flash'] = ['type' => $type, 'text' => $text];
@@ -87,4 +87,88 @@ function field_error(array $errors, string $field): string
         return '';
     }
     return '<div class="invalid-feedback d-block" id="' . e($field) . '-error">' . e($errors[$field]) . '</div>';
+}
+
+// Kontenjan üst sınırları (formlarda ve hata metinlerinde aynı sayı kullanılsın diye tek yerde)
+const MAX_CAPACITY      = 100000;         // etkinlik kontenjanı, merkezin konaklama kapasitesi
+const SLOT_MAX_CAPACITY = 10000;          // bir ziyaret saatine gelebilecek en fazla kişi
+
+// Zorunlu alan işareti: etiketin yanına kırmızı yıldız. Ekran okuyucular yıldızı okumaz
+// (aria-hidden); alanın "required" özelliği zaten "zorunlu" diye okunur.
+function required_mark(): string
+{
+    return ' <span class="req" aria-hidden="true">*</span>';
+}
+
+// Formun üstündeki tek satırlık açıklama: "* Required field"
+function required_legend(): string
+{
+    return '<p class="small text-muted mb-3"><span class="req" aria-hidden="true">*</span> '
+        . e(at('common.required_legend')) . '</p>';
+}
+
+// Adresteki pozitif tam sayı (?center=3, ?page=2 gibi). Yoksa veya geçersizse null.
+function get_int(string $name): ?int
+{
+    $v = $_GET[$name] ?? '';
+    return (is_string($v) && preg_match('/^[1-9]\d{0,8}$/', $v)) ? (int) $v : null;
+}
+
+// Adresteki sayfa numarası (?page=3). Yoksa 1; son sayfadan büyükse son sayfa.
+function get_page_number(int $pages): int
+{
+    return min(get_int('page') ?? 1, max(1, $pages));
+}
+
+// Sayfalı liste sorgusunu çalıştırır: SQL'deki "?" değerlerini sırayla bağlar, en sondaki
+// "LIMIT ? OFFSET ?" için sayfanın değerlerini ekler. LIMIT/OFFSET tam sayı olarak
+// bağlanmalı (metin olarak bağlanırsa MySQL hata verir); bu yüzden execute([...]) yetmez.
+function fetch_page(PDOStatement $stmt, array $values, int $page, int $per_page): array
+{
+    $i = 1;
+    foreach ($values as $value) {
+        $type = $value === null ? PDO::PARAM_NULL : (is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        $stmt->bindValue($i++, $value, $type);
+    }
+    $stmt->bindValue($i++, $per_page, PDO::PARAM_INT);
+    $stmt->bindValue($i, ($page - 1) * $per_page, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+// Sayfa linki: filtreler korunur, sayfa numarası eklenir.
+// admin_page_url('admin/news', ['center' => 3], 2) -> /admin/news?center=3&page=2
+function admin_page_url(string $path, array $query, int $page): string
+{
+    return url($path) . '?' . http_build_query($query + ['page' => $page]);
+}
+
+// Panelde tarih: '2026-12-05' -> "5 Dec 2026". Panel yalnızca İngilizce olduğu için
+// PHP'nin İngilizce kısa ay adları kullanılır (sitedeki format_date() dil dosyasını kullanır).
+function admin_date(?string $ymd): string
+{
+    if ($ymd === null || $ymd === '') {
+        return '';
+    }
+    $ts = strtotime($ymd);
+    return $ts === false ? $ymd : date('j M Y', $ts);
+}
+
+// Panelde tarih + saat: '2026-12-05 14:30:00' -> "5 Dec 2026, 14:30"
+function admin_datetime(?string $datetime): string
+{
+    if ($datetime === null || $datetime === '') {
+        return '';
+    }
+    $ts = strtotime($datetime);
+    return $ts === false ? $datetime : date('j M Y, H:i', $ts);
+}
+
+// Adresteki ?center=3 değerini okur. Geçerli değilse (yok, sayı değil, kullanıcının
+// yönetemediği bir merkez) null döner. $centers: managed_centers() sonucu.
+function selected_center_from_query(array $centers): ?int
+{
+    $id = get_int('center');
+    // Güvenlik: yalnızca kullanıcının yönetebildiği merkezler kabul edilir
+    return in_array($id, array_map('intval', array_column($centers, 'id')), true) ? $id : null;
 }

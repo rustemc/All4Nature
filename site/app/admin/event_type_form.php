@@ -104,6 +104,7 @@ require __DIR__ . '/templates/top.php';
 <form method="post" class="admin-form" novalidate
       action="<?= e(url($is_new ? 'admin/event-types/new' : 'admin/event-types/' . (int) $id)) ?>">
     <?= csrf_field() ?>
+    <?= required_legend() ?>
 
     <?php
     $lang_fields = [

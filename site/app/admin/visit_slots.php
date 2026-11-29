@@ -3,20 +3,22 @@
 // (gün, başlangıç, bitiş, kontenjan) ve belirli bir güne özel kontenjan değişiklikleri
 // (ör. 12 Mayıs'ta 10:00-12:00 için 30 yerine 10 kişi; 0 = o gün bu saat kapalı).
 // Admin üstten merkez seçer; editör yalnızca kendi merkezini görür.
+// Yeni saat eklerken birden fazla gün seçilebilir: her gün için ayrı bir satır oluşur.
 
 $me     = require_login();
 $active = 'visit_slots';
 $title  = at('slots.title');
 
 $centers  = managed_centers();
-$is_admin = user_center_scope() === null;
+$is_admin = is_admin();
+$scope    = user_center_scope();          // null = admin, sayı = editörün merkezi
 $today    = date('Y-m-d');
 
 // Gösterilen merkez: editör için kendi merkezi; admin için ?center=3 (yoksa ilk merkez)
 if ($is_admin) {
     $center_id = selected_center_from_query($centers) ?? (int) ($centers[0]['id'] ?? 0);
 } else {
-    $center_id = (int) $me['center_id'];
+    $center_id = $scope;
 }
 
 // Bir ziyaret saatini numarasıyla okur. Yoksa veya kullanıcının merkezine ait
@@ -47,8 +49,8 @@ function visit_slot_errors(string $start, string $end, ?int $capacity): array
         // "HH:MM" biçiminde metin karşılaştırması saat sırasıyla aynıdır
         $errors['end_time'] = at('slots.err_end');
     }
-    if ($capacity === null || $capacity < 1 || $capacity > 10000) {
-        $errors['capacity'] = at('slots.err_capacity');
+    if ($capacity === null || $capacity < 1 || $capacity > SLOT_MAX_CAPACITY) {
+        $errors['capacity'] = at('slots.err_capacity', ['max' => SLOT_MAX_CAPACITY]);
     }
     return $errors;
 }
@@ -59,14 +61,8 @@ function visit_slots_redirect(int $center_id): void
     redirect('admin/visit-slots?center=' . $center_id);
 }
 
-// Saati ekranda kısaltır: "10:00:00" -> "10:00"
-function slot_time_short(string $time): string
-{
-    return substr($time, 0, 5);
-}
-
 $add_errors = [];                 // "yeni saat ekle" formunun hataları
-$add = ['weekday' => 1, 'start_time' => '', 'end_time' => '', 'capacity' => '', 'is_active' => 1];
+$add = ['weekdays' => [], 'start_time' => '', 'end_time' => '', 'capacity' => '', 'is_active' => 1];
 $row_errors = [];                 // satır içi düzenleme hataları: [slot id => hatalar]
 $row_values = [];                 // hatalı satırda formun yeniden gösterilecek değerleri
 $ovr_errors = [];                 // kontenjan değişikliği formunun hataları
@@ -78,31 +74,48 @@ if (is_post()) {
 
     // --- Yeni haftalık saat ---
     if ($action === 'add_slot') {
-        $add['weekday']    = post_int('weekday');
+        // Seçilen günler (1 = Pazartesi ... 7 = Pazar); listede olmayan değerler atılır
+        $raw_days = $_POST['weekdays'] ?? [];
+        foreach (is_array($raw_days) ? $raw_days : [] as $v) {
+            if (is_string($v) && preg_match('/^[1-7]$/', $v)) {
+                $add['weekdays'][(int) $v] = (int) $v;    // anahtar = gün: aynı gün iki kez eklenmez
+            }
+        }
+        ksort($add['weekdays']);
         $add['start_time'] = post_str('start_time');
         $add['end_time']   = post_str('end_time');
         $add['capacity']   = post_str('capacity');
         $add['is_active']  = isset($_POST['is_active']) ? 1 : 0;
 
         // Güvenlik: editörün merkezi oturumdan gelir; admin'in seçtiği merkez var olmalı
-        $target = $is_admin ? post_int('center_id') : (int) $me['center_id'];
-        if (!in_array($target, array_map('intval', array_column($centers, 'id')), true)) {
+        $target = $is_admin ? post_int('center_id') : $scope;
+        if (!in_array($target, center_ids($centers), true)) {
             render_admin('not_found');
             exit;
         }
         $center_id = $target;
 
         $add_errors = visit_slot_errors($add['start_time'], $add['end_time'], post_int('capacity'));
-        if ($add['weekday'] === null || $add['weekday'] < 1 || $add['weekday'] > 7) {
-            $add_errors['weekday'] = at('slots.err_weekday');
-            $add['weekday'] = 1;
+        if (!$add['weekdays']) {
+            $add_errors['weekdays'] = at('slots.err_weekday');
         }
         if (!$add_errors) {
-            $stmt = db()->prepare(
-                'INSERT INTO visit_slots (center_id, weekday, start_time, end_time, capacity, is_active) VALUES (?, ?, ?, ?, ?, ?)'
-            );
-            $stmt->execute([$center_id, $add['weekday'], $add['start_time'], $add['end_time'], post_int('capacity'), $add['is_active']]);
-            flash('success', at('slots.added'));
+            // Her seçilen gün için bir satır; hepsi birlikte kaydedilir ya da hiçbiri
+            $pdo = db();
+            $pdo->beginTransaction();
+            try {
+                $stmt = $pdo->prepare(
+                    'INSERT INTO visit_slots (center_id, weekday, start_time, end_time, capacity, is_active) VALUES (?, ?, ?, ?, ?, ?)'
+                );
+                foreach ($add['weekdays'] as $day) {
+                    $stmt->execute([$center_id, $day, $add['start_time'], $add['end_time'], post_int('capacity'), $add['is_active']]);
+                }
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw $e;                 // hata log'a yazılır, kullanıcı genel hata sayfası görür
+            }
+            flash('success', at('slots.added', ['n' => count($add['weekdays'])]));
             visit_slots_redirect($center_id);
         }
     }
@@ -122,8 +135,13 @@ if (is_post()) {
             $row_errors[(int) $slot['id']] = $errors;
             $row_values[(int) $slot['id']] = $values;
         } else {
-            $stmt = db()->prepare('UPDATE visit_slots SET start_time = ?, end_time = ?, capacity = ?, is_active = ? WHERE id = ?');
-            $stmt->execute([$values['start_time'], $values['end_time'], post_int('capacity'), $values['is_active'], $slot['id']]);
+            // Güvenlik: merkez koşulu UPDATE'te de tekrar edilir (load_visit_slot kontrolüne ek güvence)
+            $stmt = db()->prepare(
+                'UPDATE visit_slots SET start_time = ?, end_time = ?, capacity = ?, is_active = ?
+                  WHERE id = ? AND (? IS NULL OR center_id = ?)'
+            );
+            $stmt->execute([$values['start_time'], $values['end_time'], post_int('capacity'), $values['is_active'],
+                            $slot['id'], $scope, $scope]);
             flash('success', at('slots.updated'));
             visit_slots_redirect($center_id);
         }
@@ -143,8 +161,10 @@ if (is_post()) {
         if ((int) $stmt->fetchColumn() > 0) {
             flash('danger', at('slots.err_has_bookings'));
         } else {
-            // Bu saate ait güne özel kontenjanlar da silinir (veritabanı: ON DELETE CASCADE)
-            db()->prepare('DELETE FROM visit_slots WHERE id = ?')->execute([$slot['id']]);
+            // Bu saate ait güne özel kontenjanlar da silinir (veritabanı: ON DELETE CASCADE).
+            // Güvenlik: merkez koşulu DELETE'te de tekrar edilir
+            db()->prepare('DELETE FROM visit_slots WHERE id = ? AND (? IS NULL OR center_id = ?)')
+                ->execute([$slot['id'], $scope, $scope]);
             flash('success', at('common.deleted'));
         }
         visit_slots_redirect($center_id);
@@ -176,8 +196,8 @@ if (is_post()) {
                 'slot_day' => at('day.' . (int) $slot['weekday']),
             ]);
         }
-        if ($capacity === null || $capacity > 10000) {
-            $ovr_errors['capacity'] = at('ovr.err_capacity');
+        if ($capacity === null || $capacity > SLOT_MAX_CAPACITY) {
+            $ovr_errors['capacity'] = at('ovr.err_capacity', ['max' => SLOT_MAX_CAPACITY]);
         }
         if (mb_strlen($ovr['note']) > 255) {
             $ovr_errors['note'] = at('content.too_long', ['n' => 255]);
@@ -185,20 +205,15 @@ if (is_post()) {
 
         if (!$ovr_errors) {
             $note = $ovr['note'] !== '' ? $ovr['note'] : null;
-            // Aynı saat + aynı gün için tek kayıt olur (veritabanında benzersiz anahtar):
-            // varsa güncellenir, yoksa eklenir
-            $stmt = db()->prepare('SELECT id FROM visit_slot_overrides WHERE slot_id = ? AND date = ?');
-            $stmt->execute([$slot['id'], $ovr['date']]);
-            $existing_id = $stmt->fetchColumn();
-            if ($existing_id !== false) {
-                db()->prepare('UPDATE visit_slot_overrides SET capacity = ?, note = ? WHERE id = ?')
-                    ->execute([$capacity, $note, $existing_id]);
-                $message = at('ovr.updated');
-            } else {
-                db()->prepare('INSERT INTO visit_slot_overrides (slot_id, date, capacity, note) VALUES (?, ?, ?, ?)')
-                    ->execute([$slot['id'], $ovr['date'], $capacity, $note]);
-                $message = at('ovr.saved');
-            }
+            // Aynı saat + aynı gün için tek kayıt olur (veritabanında benzersiz anahtar uq_vso_slot_date).
+            // Tek sorgu: kayıt yoksa eklenir; varsa (ON DUPLICATE KEY) kontenjanı ve notu güncellenir.
+            // rowCount(): 1 = yeni eklendi, 2 = güncellendi, 0 = aynı değerler zaten kayıtlıydı.
+            $stmt = db()->prepare(
+                'INSERT INTO visit_slot_overrides (slot_id, date, capacity, note) VALUES (?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE capacity = ?, note = ?'
+            );
+            $stmt->execute([$slot['id'], $ovr['date'], $capacity, $note, $capacity, $note]);
+            $message = $stmt->rowCount() === 1 ? at('ovr.saved') : at('ovr.updated');
             // Yeni kontenjan, o gün zaten alınmış randevulardan azsa uyar (randevular silinmez)
             $stmt = db()->prepare(
                 "SELECT COALESCE(SUM(participants), 0) FROM bookings
@@ -207,7 +222,7 @@ if (is_post()) {
             $stmt->execute([$slot['id'], $ovr['date']]);
             $booked = (int) $stmt->fetchColumn();
             if ($booked > $capacity) {
-                flash('info', $message . ' ' . at('ovr.booked_warning', ['n' => $booked]));
+                flash('warning', $message . ' ' . at('ovr.booked_warning', ['n' => $booked]));
             } else {
                 flash('success', $message);
             }
@@ -227,7 +242,11 @@ if (is_post()) {
             render_admin('not_found');
             exit;
         }
-        db()->prepare('DELETE FROM visit_slot_overrides WHERE id = ?')->execute([$row['id']]);
+        // Güvenlik: merkez koşulu DELETE'te de tekrar edilir (saatin merkezi üzerinden)
+        db()->prepare(
+            'DELETE FROM visit_slot_overrides
+              WHERE id = ? AND slot_id IN (SELECT id FROM visit_slots WHERE ? IS NULL OR center_id = ?)'
+        )->execute([$row['id'], $scope, $scope]);
         flash('success', at('common.deleted'));
         visit_slots_redirect((int) $row['center_id']);
     }
@@ -328,10 +347,10 @@ require __DIR__ . '/templates/top.php';
                         $fid  = 'slot-' . $sid;                      // satırın form kimliği
                         $err  = $row_errors[$sid] ?? [];
                         $val  = $row_values[$sid] ?? [
-                            'start_time' => slot_time_short($s['start_time']), 'end_time' => slot_time_short($s['end_time']),
+                            'start_time' => format_time($s['start_time']), 'end_time' => format_time($s['end_time']),
                             'capacity'   => (string) $s['capacity'], 'is_active' => (int) $s['is_active'],
                         ];
-                        $name = at('day.' . $day) . ' ' . slot_time_short($s['start_time']) . '-' . slot_time_short($s['end_time']);
+                        $name = at('day.' . $day) . ' ' . format_time($s['start_time']) . '-' . format_time($s['end_time']);
                     ?>
                         <!-- Satırdaki alanlar form="..." ile satırın sonundaki forma bağlıdır
                              (tablo içinde form etiketi satırı saramaz) -->
@@ -351,7 +370,7 @@ require __DIR__ . '/templates/top.php';
                             <td>
                                 <label class="visually-hidden" for="<?= e($fid) ?>-cap"><?= e(at('slots.capacity') . ' (' . $name . ')') ?></label>
                                 <input class="form-control form-control-sm slot-cap<?= invalid_class($err, 'capacity') ?>" type="number"
-                                       min="1" max="10000" id="<?= e($fid) ?>-cap" name="capacity" form="<?= e($fid) ?>"
+                                       min="1" max="<?= SLOT_MAX_CAPACITY ?>" id="<?= e($fid) ?>-cap" name="capacity" form="<?= e($fid) ?>"
                                        value="<?= e($val['capacity']) ?>" required>
                                 <?= field_error($err, 'capacity') ?>
                             </td>
@@ -396,41 +415,49 @@ require __DIR__ . '/templates/top.php';
         <input type="hidden" name="action" value="add_slot">
         <input type="hidden" name="center_id" value="<?= $center_id ?>">
         <h3 class="h6 mb-3"><?= e(at('slots.add_title', ['center' => $center_name])) ?></h3>
+        <?= required_legend() ?>
 
         <?php if ($add_errors): ?>
             <div class="alert alert-danger" role="alert"><?= e(at('common.fix_errors')) ?></div>
         <?php endif; ?>
 
-        <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="add-weekday"><?= e(at('slots.weekday')) ?></label>
-                <select class="form-select<?= invalid_class($add_errors, 'weekday') ?>" id="add-weekday" name="weekday">
-                    <?php for ($d = 1; $d <= 7; $d++): ?>
-                        <option value="<?= $d ?>"<?= (int) $add['weekday'] === $d ? ' selected' : '' ?>><?= e(at('day.' . $d)) ?></option>
-                    <?php endfor; ?>
-                </select>
-                <?= field_error($add_errors, 'weekday') ?>
+        <!-- Birden fazla gün seçilebilir: her gün için aynı saatte ayrı bir satır eklenir -->
+        <fieldset class="mb-3"<?= isset($add_errors['weekdays']) ? ' aria-describedby="weekdays-error"' : '' ?>>
+            <legend class="form-label fs-6 mb-1"><?= e(at('slots.weekdays')) ?><?= required_mark() ?></legend>
+            <div class="form-text mt-0 mb-2"><?= e(at('slots.weekdays_help')) ?></div>
+            <div class="d-flex flex-wrap gap-3">
+                <?php for ($d = 1; $d <= 7; $d++): ?>
+                    <div class="form-check">
+                        <input class="form-check-input<?= invalid_class($add_errors, 'weekdays') ?>" type="checkbox"
+                               id="add-day-<?= $d ?>" name="weekdays[]" value="<?= $d ?>"<?= isset($add['weekdays'][$d]) ? ' checked' : '' ?>>
+                        <label class="form-check-label" for="add-day-<?= $d ?>"><?= e(at('day.' . $d)) ?></label>
+                    </div>
+                <?php endfor; ?>
             </div>
-            <div class="col-6 col-lg-2">
-                <label class="form-label" for="add-start"><?= e(at('slots.start')) ?></label>
+            <?= field_error($add_errors, 'weekdays') ?>
+        </fieldset>
+
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="add-start"><?= e(at('slots.start')) ?><?= required_mark() ?></label>
                 <input class="form-control<?= invalid_class($add_errors, 'start_time') ?>" type="time" id="add-start"
                        name="start_time" value="<?= e($add['start_time']) ?>" required>
                 <?= field_error($add_errors, 'start_time') ?>
             </div>
-            <div class="col-6 col-lg-2">
-                <label class="form-label" for="add-end"><?= e(at('slots.end')) ?></label>
+            <div class="col-6 col-lg-3">
+                <label class="form-label" for="add-end"><?= e(at('slots.end')) ?><?= required_mark() ?></label>
                 <input class="form-control<?= invalid_class($add_errors, 'end_time') ?>" type="time" id="add-end"
                        name="end_time" value="<?= e($add['end_time']) ?>" required>
                 <?= field_error($add_errors, 'end_time') ?>
             </div>
             <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="add-capacity"><?= e(at('slots.capacity')) ?></label>
-                <input class="form-control<?= invalid_class($add_errors, 'capacity') ?>" type="number" min="1" max="10000"
+                <label class="form-label" for="add-capacity"><?= e(at('slots.capacity')) ?><?= required_mark() ?></label>
+                <input class="form-control<?= invalid_class($add_errors, 'capacity') ?>" type="number" min="1" max="<?= SLOT_MAX_CAPACITY ?>"
                        id="add-capacity" name="capacity" value="<?= e($add['capacity']) ?>" required aria-describedby="add-capacity-help">
-                <div class="form-text" id="add-capacity-help"><?= e(at('slots.capacity_help')) ?></div>
+                <div class="form-text" id="add-capacity-help"><?= e(at('slots.capacity_help', ['max' => SLOT_MAX_CAPACITY])) ?></div>
                 <?= field_error($add_errors, 'capacity') ?>
             </div>
-            <div class="col-lg-2 d-flex align-items-lg-center pt-lg-4">
+            <div class="col-sm-6 col-lg-3 d-flex align-items-lg-center pt-lg-4">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="add-active" name="is_active" value="1"<?= $add['is_active'] ? ' checked' : '' ?>>
                     <label class="form-check-label" for="add-active"><?= e(at('slots.active')) ?></label>
@@ -466,8 +493,8 @@ require __DIR__ . '/templates/top.php';
                         <tbody>
                         <?php foreach ($overrides as $o): ?>
                             <tr>
-                                <td class="text-nowrap"><?= e(date('D j M Y', strtotime($o['date']))) ?></td>
-                                <td class="text-nowrap"><?= e(slot_time_short($o['start_time']) . '-' . slot_time_short($o['end_time'])) ?></td>
+                                <td class="text-nowrap"><?= e(admin_date($o['date'])) ?></td>
+                                <td class="text-nowrap"><?= e(format_time($o['start_time']) . '-' . format_time($o['end_time'])) ?></td>
                                 <td>
                                     <span class="text-muted text-decoration-line-through"><?= (int) $o['normal_capacity'] ?></span>
                                     &rarr;
@@ -493,7 +520,7 @@ require __DIR__ . '/templates/top.php';
                                         <input type="hidden" name="id" value="<?= (int) $o['id'] ?>">
                                         <button type="submit" class="btn btn-outline-danger btn-sm"
                                                 data-confirm="<?= e(at('common.confirm_delete')) ?>"
-                                                aria-label="<?= e(at('common.delete') . ' ' . $o['date'] . ' ' . slot_time_short($o['start_time'])) ?>"><?= e(at('common.delete')) ?></button>
+                                                aria-label="<?= e(at('common.delete') . ' ' . admin_date($o['date']) . ' ' . format_time($o['start_time'])) ?>"><?= e(at('common.delete')) ?></button>
                                     </form>
                                 </td>
                             </tr>
@@ -513,19 +540,20 @@ require __DIR__ . '/templates/top.php';
                 <?php if (!$slots): ?>
                     <p class="mb-0"><?= e(at('ovr.need_slots')) ?></p>
                 <?php else: ?>
+                    <?= required_legend() ?>
                     <?php if ($ovr_errors): ?>
                         <div class="alert alert-danger" role="alert"><?= e(at('common.fix_errors')) ?></div>
                     <?php endif; ?>
 
                     <div class="mb-3">
-                        <label class="form-label" for="ovr-slot"><?= e(at('ovr.slot')) ?></label>
+                        <label class="form-label" for="ovr-slot"><?= e(at('ovr.slot')) ?><?= required_mark() ?></label>
                         <select class="form-select<?= invalid_class($ovr_errors, 'slot_id') ?>" id="ovr-slot" name="slot_id" required>
                             <option value=""><?= e(at('ovr.choose_slot')) ?></option>
                             <?php foreach ($slots_by_day as $day => $day_slots): ?>
                                 <optgroup label="<?= e(at('day.' . $day)) ?>">
                                     <?php foreach ($day_slots as $s): ?>
                                         <option value="<?= (int) $s['id'] ?>"<?= $ovr['slot_id'] === (int) $s['id'] ? ' selected' : '' ?>>
-                                            <?= e(at('day.' . $day) . ' ' . slot_time_short($s['start_time']) . '-' . slot_time_short($s['end_time'])
+                                            <?= e(at('day.' . $day) . ' ' . format_time($s['start_time']) . '-' . format_time($s['end_time'])
                                                 . ' (' . at('ovr.normally', ['n' => (int) $s['capacity']]) . ')'
                                                 . ($s['is_active'] ? '' : ' - ' . at('slots.inactive'))) ?>
                                         </option>
@@ -538,15 +566,15 @@ require __DIR__ . '/templates/top.php';
 
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">
-                            <label class="form-label" for="ovr-date"><?= e(at('ovr.date')) ?></label>
+                            <label class="form-label" for="ovr-date"><?= e(at('ovr.date')) ?><?= required_mark() ?></label>
                             <input class="form-control<?= invalid_class($ovr_errors, 'date') ?>" type="date" id="ovr-date" name="date"
                                    value="<?= e($ovr['date']) ?>" min="<?= e($today) ?>" required aria-describedby="ovr-date-help">
                             <div class="form-text" id="ovr-date-help"><?= e(at('ovr.date_help')) ?></div>
                             <?= field_error($ovr_errors, 'date') ?>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label" for="ovr-capacity"><?= e(at('ovr.capacity')) ?></label>
-                            <input class="form-control<?= invalid_class($ovr_errors, 'capacity') ?>" type="number" min="0" max="10000"
+                            <label class="form-label" for="ovr-capacity"><?= e(at('ovr.capacity')) ?><?= required_mark() ?></label>
+                            <input class="form-control<?= invalid_class($ovr_errors, 'capacity') ?>" type="number" min="0" max="<?= SLOT_MAX_CAPACITY ?>"
                                    id="ovr-capacity" name="capacity" value="<?= e($ovr['capacity']) ?>" required aria-describedby="ovr-capacity-help">
                             <div class="form-text" id="ovr-capacity-help"><?= e(at('ovr.capacity_help')) ?></div>
                             <?= field_error($ovr_errors, 'capacity') ?>

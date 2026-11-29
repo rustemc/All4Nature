@@ -24,7 +24,8 @@ require APP_DIR . '/templates/header.php';
 
 <section class="section">
     <div class="container">
-        <div class="row g-5">
+        <!-- g-4 g-lg-5: telefonda daha dar boşluk: g-5 kenardan taşıp yatay kaydırma çıkarıyordu -->
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-7">
                 <?php if (!empty($center['description'])): ?>
                     <!-- nl2br: açıklamadaki satır sonlarını korur; e() önce çalıştığı için güvenli -->
@@ -51,6 +52,10 @@ require APP_DIR . '/templates/header.php';
                         <?php if ($center['accommodation_capacity'] !== null): ?>
                             <dt><?= e(t('centers.capacity')) ?></dt>
                             <dd><?= e(t('centers.capacity_value', ['n' => (int) $center['accommodation_capacity']])) ?></dd>
+                        <?php endif; ?>
+                        <?php if (!empty($center['address'])): ?>
+                            <dt><?= e(t('contact.address')) ?></dt>
+                            <dd><?= e($center['address']) ?></dd>
                         <?php endif; ?>
                         <?php if (!empty($center['phone'])): ?>
                             <dt><?= e(t('contact.phone')) ?></dt>

@@ -40,7 +40,7 @@ require __DIR__ . '/templates/top.php';
             <?php foreach ($rows as $c): ?>
                 <tr>
                     <td>
-                        <strong><?= e($c['name']) ?></strong>
+                        <a class="admin-row-link" href="<?= e(url('admin/centers/' . (int) $c['id'])) ?>"><?= e($c['name']) ?></a>
                         <div class="small text-muted">/centers/<?= e($c['slug']) ?></div>
                     </td>
                     <td><?= e($c['country']) ?></td>

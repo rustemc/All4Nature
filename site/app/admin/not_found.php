@@ -1,5 +1,7 @@
 <?php
-// Panelde bulunamayan sayfa veya kayıt (404).
+// Panelde bulunamayan sayfa veya kayıt (404). Başka merkezin kaydı istendiğinde de bu
+// sayfa gösterilir; böylece o kaydın var olup olmadığı bile belli olmaz.
+// Giriş yapılmamışsa menüsüz ($bare) gösterilir.
 http_response_code(404);
 $title = at('common.not_found_title');
 $bare  = current_user() === null;

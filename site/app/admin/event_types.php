@@ -42,7 +42,7 @@ require __DIR__ . '/templates/top.php';
             <tbody>
             <?php foreach ($types as $type): ?>
                 <tr>
-                    <td><strong><?= e($type['name']) ?></strong></td>
+                    <td><a class="admin-row-link" href="<?= e(url('admin/event-types/' . (int) $type['id'])) ?>"><?= e($type['name']) ?></a></td>
                     <td>
                         <?php if ($type['is_active']): ?>
                             <span class="badge text-bg-success"><?= e(at('users.status_active')) ?></span>

@@ -22,12 +22,8 @@ if (!$is_new) {
 }
 $is_self = !$is_new && (int) $user['id'] === (int) $me['id'];
 
-$centers = db()->query(
-    "SELECT c.id, ct.name FROM centers c
-       JOIN center_translations ct ON ct.center_id = c.id AND ct.lang = 'en'
-      ORDER BY c.sort_order"
-)->fetchAll();
-$center_ids = array_map('intval', array_column($centers, 'id'));
+$centers    = managed_centers();          // admin olduğu için tüm merkezler
+$center_ids = center_ids($centers);
 
 // Kendisi hariç aktif admin sayısı (son admin korunması için)
 function other_active_admins(?int $except_id): int
@@ -119,13 +115,22 @@ if (is_post()) {
             ]);
             flash('success', at('users.created'));
         } else {
-            $stmt = db()->prepare(
-                'UPDATE users SET username = ?, email = ?, role = ?, center_id = ?, is_active = ? WHERE id = ?'
-            );
-            $stmt->execute([$user['username'], $user['email'], $user['role'], $user['center_id'], $user['is_active'], $id]);
-            if ($password !== '') {
-                // Şifre değişince o kullanıcının açık oturumları kendiliğinden düşer (bkz. current_user)
-                set_user_password((int) $id, $password);
+            // Bilgiler ve (girildiyse) yeni şifre birlikte kaydedilir: biri başarısız olursa hiçbiri
+            $pdo = db();
+            $pdo->beginTransaction();
+            try {
+                $stmt = $pdo->prepare(
+                    'UPDATE users SET username = ?, email = ?, role = ?, center_id = ?, is_active = ? WHERE id = ?'
+                );
+                $stmt->execute([$user['username'], $user['email'], $user['role'], $user['center_id'], $user['is_active'], $id]);
+                if ($password !== '') {
+                    // Şifre değişince o kullanıcının açık oturumları kendiliğinden düşer (bkz. current_user)
+                    set_user_password((int) $id, $password);
+                }
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw $e;                      // hata log'a yazılır, kullanıcı genel hata sayfası görür
             }
             flash('success', at('users.updated'));
         }
@@ -146,9 +151,10 @@ require __DIR__ . '/templates/top.php';
 <form method="post" class="admin-form" novalidate
       action="<?= e(url($is_new ? 'admin/users/new' : 'admin/users/' . (int) $id)) ?>">
     <?= csrf_field() ?>
+    <?= required_legend() ?>
 
     <div class="mb-3">
-        <label class="form-label" for="username"><?= e(at('users.username')) ?></label>
+        <label class="form-label" for="username"><?= e(at('users.username')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'username') ?>" id="username" name="username"
                value="<?= e($user['username']) ?>" required maxlength="60" autocomplete="off"
                aria-describedby="username-help">
@@ -157,7 +163,7 @@ require __DIR__ . '/templates/top.php';
     </div>
 
     <div class="mb-3">
-        <label class="form-label" for="email"><?= e(at('users.email')) ?></label>
+        <label class="form-label" for="email"><?= e(at('users.email')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'email') ?>" id="email" name="email" type="email"
                value="<?= e($user['email']) ?>" required maxlength="190" aria-describedby="email-help">
         <div class="form-text" id="email-help"><?= e(at('users.email_help')) ?></div>
@@ -166,7 +172,7 @@ require __DIR__ . '/templates/top.php';
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label class="form-label" for="role"><?= e(at('users.role')) ?></label>
+            <label class="form-label" for="role"><?= e(at('users.role')) ?><?= required_mark() ?></label>
             <select class="form-select<?= invalid_class($errors, 'role') ?>" id="role" name="role" data-role-select>
                 <?php foreach (['editor', 'admin'] as $r): ?>
                     <option value="<?= e($r) ?>"<?= $user['role'] === $r ? ' selected' : '' ?>><?= e(at('role.' . $r)) ?></option>
@@ -175,7 +181,7 @@ require __DIR__ . '/templates/top.php';
             <?= field_error($errors, 'role') ?>
         </div>
         <div class="col-md-6" data-center-field>
-            <label class="form-label" for="center_id"><?= e(at('users.center')) ?></label>
+            <label class="form-label" for="center_id"><?= e(at('users.center')) ?><?= required_mark() ?></label>
             <select class="form-select<?= invalid_class($errors, 'center_id') ?>" id="center_id" name="center_id"
                     aria-describedby="center-help">
                 <option value=""><?= e(at('users.choose_center')) ?></option>
@@ -201,13 +207,13 @@ require __DIR__ . '/templates/top.php';
         <legend class="h6"><?= e($is_new ? at('users.password') : at('users.password_edit')) ?></legend>
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label" for="password"><?= e($is_new ? at('users.password') : at('users.password_edit')) ?></label>
+                <label class="form-label" for="password"><?= e($is_new ? at('users.password') : at('users.password_edit')) ?><?= $is_new ? required_mark() : '' ?></label>
                 <input class="form-control<?= invalid_class($errors, 'password') ?>" id="password" name="password"
                        type="password" autocomplete="new-password" aria-describedby="password-help"<?= $is_new ? ' required' : '' ?>>
                 <?= field_error($errors, 'password') ?>
             </div>
             <div class="col-md-6">
-                <label class="form-label" for="password_confirm"><?= e(at('users.password_confirm')) ?></label>
+                <label class="form-label" for="password_confirm"><?= e(at('users.password_confirm')) ?><?= $is_new ? required_mark() : '' ?></label>
                 <input class="form-control" id="password_confirm" name="password_confirm" type="password"
                        autocomplete="new-password">
             </div>

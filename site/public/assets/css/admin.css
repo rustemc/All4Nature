@@ -121,3 +121,44 @@ body.admin { background: var(--a4n-mist); font-size: 1rem; }
 /* Tablo kutusu "relative": içindeki gizli (visually-hidden, position:absolute) metinler
    kaydırma kutusunun dışına taşıp telefonda sayfayı yatay kaydırmasın */
 .admin-table-wrap { position: relative; }
+
+/* --- İnceleme düzeltmeleri: zorunlu alan, düz metin alanı, tablo ve odak --- */
+body.admin .req { color: #b02a37; font-weight: 700; }   /* zorunlu alan yıldızı (lang_tabs ile aynı renk) */
+.admin-fixed-value {                               /* editörün değiştiremediği merkez adı: kesilmeden alt satıra geçer */
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.admin-row-link { font-weight: 700; }              /* tablodaki başlık = düzenleme linki (telefonda kaydırmadan açılır) */
+.admin-col-center { min-width: 9rem; }             /* merkez adları kelime kelime alt alta kırılmasın */
+
+/* Odak görünürlüğü: koyu düğmelerde Bootstrap'in soluk gölgesi yerine belirgin çerçeve;
+   form alanlarında daha güçlü bir mavi halka (klavyeyle gezenler nerede olduğunu görsün) */
+body.admin .btn:focus-visible {
+    outline: 3px solid var(--a4n-blue);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+body.admin .form-control:focus,
+body.admin .form-select:focus,
+body.admin .form-check-input:focus {
+    border-color: var(--a4n-blue);
+    box-shadow: 0 0 0 .25rem rgba(38, 72, 154, .35);
+    outline: none;
+}
+
+/* Pano: kısa sayı kutuları ve listeler */
+.admin-stat {
+    display: block;
+    height: 100%;
+    background: #fff;
+    border: 1px solid var(--a4n-line);
+    border-radius: var(--a4n-radius);
+    padding: 1rem 1.25rem;
+    text-decoration: none;
+    color: var(--a4n-ink);
+}
+.admin-stat:hover { border-color: var(--a4n-sage); }
+.admin-stat-number { display: block; font-size: 2rem; font-weight: 700; color: var(--a4n-forest); line-height: 1.1; }
+.admin-stat-label { color: var(--a4n-muted); }
+.admin-dash-list li { padding: .5rem 0; border-bottom: 1px solid var(--a4n-line); }
+.admin-dash-list li:last-child { border-bottom: 0; }

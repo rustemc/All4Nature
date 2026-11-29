@@ -36,7 +36,6 @@ return [
     // --- Ana sayfa ---
     'home.intro'         => 'All4Nature brings together six organisations from five countries (Türkiye, Bulgaria, Georgia, Moldova and Romania) to protect natural heritage and prevent biodiversity loss in key ecosystem areas of the Black Sea Basin. Five nature protection centers, including one newly established center, work together as part of the "Save Nature" network under a joint interactive training program. The centers offer interactive, hands-on environmental education for children and young people, and engage local communities through awareness campaigns, clean-up activities, field trips and a joint international camp. By connecting nature centers and fostering cross-border cooperation, the project seeks to inspire and empower the next generation to become stewards of their natural environment.',
     'home.lead'          => 'All4Nature brings together six organisations from five countries (Türkiye, Bulgaria, Georgia, Moldova and Romania) to protect natural heritage and prevent biodiversity loss in key ecosystem areas of the Black Sea Basin.',
-    'home.intro_rest'    => 'Five nature protection centers, including one newly established center, work together as part of the "Save Nature" network under a joint interactive training program. The centers offer interactive, hands-on environmental education for children and young people, and engage local communities through awareness campaigns, clean-up activities, field trips and a joint international camp. By connecting nature centers and fostering cross-border cooperation, the project seeks to inspire and empower the next generation to become stewards of their natural environment.',
     'home.map_caption'   => 'The five nature centers of the Save Nature network. Select a center to learn more.',
     'home.map_sea'       => 'Black Sea',
     'home.cta_centers'   => 'Find a nature center',
@@ -55,7 +54,6 @@ return [
     'home.pillar3'       => 'Save Nature Network',
     'home.pillar4'       => 'Cross-border cooperation',
     'home.centers_title' => 'Five nature centers, one network',
-    'home.centers_all'   => 'See all centers',
 
     // --- Hakkında ---
     'about.title'        => 'About the project',
@@ -81,7 +79,6 @@ return [
     'centers.details'    => 'View center',
     'centers.back'       => 'All nature centers',
     'centers.upcoming'   => 'Upcoming events',
-    'centers.upcoming_soon' => 'The event calendar for this center will be published here soon.',
 
     // --- Ortaklar ---
     'partners.title'     => 'Partners',
@@ -100,7 +97,6 @@ return [
     'contact.phone'      => 'Phone',
     'contact.email'      => 'Email',
     'contact.website'    => 'Website',
-    'contact.partner'    => 'Partner',
 
     // --- Footer ---
     'footer.follow'      => 'Follow us',
@@ -149,6 +145,11 @@ return [
     'weekday_short.5' => 'Fri',
     'weekday_short.6' => 'Sat',
     'weekday_short.7' => 'Sun',
+
+    // Sayfalama (haber listesi ve ileride diğer uzun listeler için ortak)
+    'pagination.prev'    => 'Previous page',
+    'pagination.next'    => 'Next page',
+    'pagination.page_of' => 'Page {page} of {pages}',
 
     // Form güvenlik kodu (CSRF) geçersiz veya süresi dolmuşsa
     'form.expired' => 'This form has expired. Please go back, reload the page and try again.',
@@ -212,7 +213,7 @@ return [
 
     // === AŞAMA 3: HABERLER (ziyaretçi) ===
     'news.title'         => 'News',
-    'news.intro'         => 'Announcements and news from the All4Nature project and the nature centres.',
+    'news.intro'         => 'Announcements and news from the All4Nature project and the nature centers.',
     'news.latest'        => 'Latest news',
     'news.all'           => 'All news',
     'news.project'       => 'All4Nature project',
@@ -220,9 +221,6 @@ return [
     'news.filter_label'  => 'Show news from',
     'news.filter_all'    => 'All',
     'news.pages_label'   => 'News pages',
-    'news.page_of'       => 'Page {page} of {pages}',
-    'news.newer'         => 'Newer news',
-    'news.older'         => 'Older news',
     'news.back'          => 'All news',
     'news.more_info'     => 'More information',
 
@@ -231,7 +229,7 @@ return [
     'resources.intro'         => 'Practice books, guides and reports from the All4Nature project, free to download as PDF files.',
     'resources.filter_heading' => 'Filter materials',
     'resources.filter_type'   => 'Type',
-    'resources.filter_center' => 'Centre',
+    'resources.filter_center' => 'Center',
     'resources.filter_lang'   => 'File language',
     'resources.filter_age'    => 'Age group',
     'resources.filter_all'    => 'All',
@@ -244,12 +242,11 @@ return [
     'resources.type.guide'    => 'Guide',
     'resources.type.report'   => 'Report',
     'resources.type'          => 'Type',
-    'resources.center'        => 'Centre',
+    'resources.center'        => 'Center',
     'resources.age_group'     => 'Age group',
-    'resources.project_wide'  => 'All centres',
+    'resources.project_wide'  => 'All centers',
     'resources.age'           => 'Ages {range}',
     'resources.downloads'     => 'Download (PDF)',
     'resources.file_meta'     => 'PDF, {size}',
-    'resources.details'       => 'Details',
     'resources.back'          => 'All resources',
 ];

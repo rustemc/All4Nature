@@ -1,6 +1,8 @@
-// Yönetim panelinin küçük JavaScript'i (çerçeve yok).
-// Kullanıcı formunda rol "Site administrator" seçilince merkez seçimi gizlenir,
-// çünkü admin tüm merkezleri görür. Asıl kontrol sunucuda yapılır; bu yalnızca kolaylık.
+// Yönetim panelinin küçük JavaScript'i (çerçeve yok). İki iş yapar:
+// 1) Kullanıcı formunda rol "Site administrator" seçilince merkez seçimi gizlenir,
+//    çünkü admin tüm merkezleri görür.
+// 2) data-confirm="..." yazılı düğmeler (ör. Delete) form gönderilmeden önce onay sorar.
+// Asıl kontroller sunucuda yapılır; bunlar yalnızca kolaylık.
 
 (function () {
     'use strict';

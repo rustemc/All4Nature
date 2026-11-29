@@ -4,7 +4,6 @@
 // dil başına bir PDF (satır satır "dil + dosya"). Silme de bu sayfadan (POST) yapılır.
 // Merkez kapsamı: editör yalnızca kendi merkezinin materyallerini açabilir/kaydedebilir.
 
-
 $me     = require_login();
 $scope  = user_center_scope();            // null = admin, sayı = editörün merkezi
 $active = 'resources';
@@ -36,12 +35,8 @@ if (!$is_new) {
     }
 }
 
-// Merkezler (İngilizce adlarıyla). Admin listeden seçer; editörün merkezi sabittir.
-$centers = db()->query(
-    "SELECT c.id, c.is_active, ct.name FROM centers c
-       JOIN center_translations ct ON ct.center_id = c.id AND ct.lang = 'en'
-      ORDER BY c.sort_order, c.id"
-)->fetchAll();
+// Merkezler (İngilizce adlarıyla). Admin listeden seçer; editör yalnızca kendi merkezini görür.
+$centers = managed_centers();
 $centers_by_id = [];
 foreach ($centers as $c) {
     $centers_by_id[(int) $c['id']] = $c;
@@ -74,7 +69,7 @@ if (is_post()) {
     // Toplam yükleme sunucunun sınırını (post_max_size) aşarsa PHP formu tamamen
     // boş verir; CSRF hatası yerine anlaşılır bir mesaj gösterilir. Hiçbir şey kaydedilmez.
     if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
-        flash('danger', at('resources.too_big_total'));
+        flash('danger', at('upload.too_big_total', ['mb' => upload_max_mb('pdf'), 'total' => upload_total_max_mb()]));
         redirect($self_path);
     }
     csrf_check();
@@ -83,7 +78,9 @@ if (is_post()) {
     if (!$is_new && post_str('action') === 'delete') {
         // Kayıt silinince çevirileri ve dosya satırları da silinir (ON DELETE CASCADE);
         // diskteki PDF'ler ayrıca silinir.
-        db()->prepare('DELETE FROM resources WHERE id = ?')->execute([$id]);
+        // Güvenlik: merkez koşulu DELETE'te de tekrar edilir (yukarıdaki kontrole ek güvence)
+        db()->prepare('DELETE FROM resources WHERE id = ? AND (? IS NULL OR center_id = ?)')
+            ->execute([$id, $scope, $scope]);
         foreach ($files as $f) {
             delete_upload('pdf', $f['stored_name']);
         }
@@ -218,10 +215,13 @@ if (is_post()) {
                 $stmt->execute([$resource['center_id'], $resource['resource_type'], $resource['age_group'], $resource['is_published']]);
                 $id = (int) $pdo->lastInsertId();
             } else {
+                // Güvenlik: merkez koşulu UPDATE'te de tekrar edilir (editör başka merkezin kaydını değiştiremez)
                 $stmt = $pdo->prepare(
-                    'UPDATE resources SET center_id = ?, resource_type = ?, age_group = ?, is_published = ? WHERE id = ?'
+                    'UPDATE resources SET center_id = ?, resource_type = ?, age_group = ?, is_published = ?
+                      WHERE id = ? AND (? IS NULL OR center_id = ?)'
                 );
-                $stmt->execute([$resource['center_id'], $resource['resource_type'], $resource['age_group'], $resource['is_published'], $id]);
+                $stmt->execute([$resource['center_id'], $resource['resource_type'], $resource['age_group'],
+                                $resource['is_published'], $id, $scope, $scope]);
             }
 
             // Çeviriler: eskiler silinir, yalnızca doldurulan diller yeniden yazılır
@@ -275,8 +275,6 @@ if (is_post()) {
 $visible = !$is_new && (int) $resource['is_published'] === 1 && $files
     && ($resource['center_id'] === null || !empty($centers_by_id[(int) $resource['center_id']]['is_active']));
 
-// DİKKAT: top.php kendi döngüsünde $id adlı değişkeni kullanır; bu yüzden numara
-// şablondan önce ayrı bir değişkene alınır.
 $resource_id = (int) $id;
 $title = $is_new ? at('resources.new') : at('resources.edit');
 require __DIR__ . '/templates/top.php';
@@ -310,10 +308,11 @@ require __DIR__ . '/templates/top.php';
 
 <form method="post" class="admin-form" novalidate enctype="multipart/form-data" action="<?= e(url($self_path)) ?>">
     <?= csrf_field() ?>
+    <?= required_legend() ?>
 
     <div class="row g-3 mb-3">
         <div class="col-md-4">
-            <label class="form-label" for="resource_type"><?= e(at('resources.type')) ?></label>
+            <label class="form-label" for="resource_type"><?= e(at('resources.type')) ?><?= required_mark() ?></label>
             <select class="form-select<?= invalid_class($errors, 'resource_type') ?>" id="resource_type" name="resource_type">
                 <?php foreach (RESOURCE_TYPES as $type): ?>
                     <option value="<?= e($type) ?>"<?= $resource['resource_type'] === $type ? ' selected' : '' ?>>
@@ -324,8 +323,8 @@ require __DIR__ . '/templates/top.php';
             <?= field_error($errors, 'resource_type') ?>
         </div>
         <div class="col-md-4">
-            <label class="form-label" for="center_id"><?= e(at('resources.center')) ?></label>
             <?php if ($scope === null): ?>
+                <label class="form-label" for="center_id"><?= e(at('resources.center')) ?></label>
                 <select class="form-select<?= invalid_class($errors, 'center_id') ?>" id="center_id" name="center_id"
                         aria-describedby="center-help">
                     <option value=""><?= e(at('resources.project_wide')) ?></option>
@@ -337,10 +336,11 @@ require __DIR__ . '/templates/top.php';
                 </select>
                 <div class="form-text" id="center-help"><?= e(at('resources.center_help_admin')) ?></div>
             <?php else: ?>
-                <!-- Editör merkez seçemez; kayıt sunucuda zaten kendi merkezine yazılır -->
-                <input class="form-control" id="center_id" type="text" readonly
-                       value="<?= e($centers_by_id[$scope]['name'] ?? '') ?>" aria-describedby="center-help">
-                <div class="form-text" id="center-help"><?= e(at('resources.center_help_editor')) ?></div>
+                <!-- Editör merkez seçemez; kayıt sunucuda zaten kendi merkezine yazılır.
+                     Uzun merkez adı kesilmesin diye kutu değil düz metin. -->
+                <div class="form-label"><?= e(at('resources.center')) ?></div>
+                <p class="admin-fixed-value mb-1"><?= e($centers_by_id[$scope]['name'] ?? '') ?></p>
+                <div class="form-text"><?= e(at('resources.center_help_editor')) ?></div>
             <?php endif; ?>
             <?= field_error($errors, 'center_id') ?>
         </div>
@@ -391,7 +391,7 @@ require __DIR__ . '/templates/top.php';
                            type="application/pdf" class="text-break"><?= e($f['original_name']) ?></a>
                         <span class="small text-muted">
                             <?= e(format_file_size((int) $f['size_bytes'])) ?> ·
-                            <?= e(at('resources.file_uploaded', ['date' => substr($f['uploaded_at'], 0, 10)])) ?>
+                            <?= e(at('resources.file_uploaded', ['date' => admin_date($f['uploaded_at'])])) ?>
                         </span>
                     </div>
                     <div class="row g-2 align-items-end">

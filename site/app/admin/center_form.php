@@ -6,7 +6,7 @@
 
 $me       = require_login();
 $active   = 'centers';
-$is_admin = user_center_scope() === null;
+$is_admin = is_admin();
 $id       = (int) ($params['id'] ?? 0);
 
 $stmt = db()->prepare(
@@ -70,10 +70,10 @@ if (is_post()) {
     }
     $capacity = null;
     if ($form['accommodation_capacity'] !== '') {
-        if (preg_match('/^\d{1,6}$/', $form['accommodation_capacity']) && (int) $form['accommodation_capacity'] <= 100000) {
+        if (preg_match('/^\d{1,6}$/', $form['accommodation_capacity']) && (int) $form['accommodation_capacity'] <= MAX_CAPACITY) {
             $capacity = (int) $form['accommodation_capacity'];
         } else {
-            $errors['accommodation_capacity'] = at('centers.err_capacity');
+            $errors['accommodation_capacity'] = at('centers.err_capacity', ['max' => MAX_CAPACITY]);
         }
     }
 
@@ -139,6 +139,7 @@ require __DIR__ . '/templates/top.php';
 
 <form method="post" class="admin-form" novalidate action="<?= e(url('admin/centers/' . $id)) ?>">
     <?= csrf_field() ?>
+    <?= required_legend() ?>
 
     <!-- Değiştirilemeyen bilgiler (yalnızca gösterilir, formla gönderilmez) -->
     <dl class="row small mb-3 center-fixed">
@@ -166,7 +167,7 @@ require __DIR__ . '/templates/top.php';
     </div>
 
     <div class="mb-3">
-        <label class="form-label" for="maps_query"><?= e(at('centers.maps_query')) ?> <span class="req" aria-hidden="true">*</span></label>
+        <label class="form-label" for="maps_query"><?= e(at('centers.maps_query')) ?><?= required_mark() ?></label>
         <input class="form-control<?= invalid_class($errors, 'maps_query') ?>" id="maps_query" name="maps_query"
                value="<?= e($form['maps_query']) ?>" maxlength="255" required aria-describedby="maps-help">
         <div class="form-text" id="maps-help">
@@ -198,7 +199,7 @@ require __DIR__ . '/templates/top.php';
     <div class="mb-3">
         <label class="form-label" for="accommodation_capacity"><?= e(at('centers.capacity')) ?></label>
         <input class="form-control admin-input-short<?= invalid_class($errors, 'accommodation_capacity') ?>" id="accommodation_capacity"
-               name="accommodation_capacity" type="number" min="0" max="100000"
+               name="accommodation_capacity" type="number" min="0" max="<?= MAX_CAPACITY ?>"
                value="<?= e($form['accommodation_capacity']) ?>" aria-describedby="capacity-help">
         <div class="form-text" id="capacity-help"><?= e(at('centers.capacity_help')) ?></div>
         <?= field_error($errors, 'accommodation_capacity') ?>

@@ -13,10 +13,33 @@ const RESOURCE_AGE_GROUPS = ['5-10', '10-18'];
 // Dosya boyutunu okunur yazar: 2411724 -> "2.3 MB", 85000 -> "83 KB"
 function format_file_size(int $bytes): string
 {
-    if ($bytes >= 1048576) {
+    // Önce KB'ye yuvarlanır; yuvarlanınca 1024 KB veya üstü olursa MB yazılır
+    // (1048575 bayt "1024 KB" değil "1.0 MB" görünsün).
+    $kb = (int) round($bytes / 1024);
+    if ($kb >= 1024) {
         return number_format($bytes / 1048576, 1, '.', '') . ' MB';
     }
-    return max(1, (int) round($bytes / 1024)) . ' KB';
+    return max(1, $kb) . ' KB';
+}
+
+// İndirilen PDF'in ziyaretçinin bilgisayarına kaydedileceği ad: İngilizce başlığın
+// sade hali + dil + ".pdf". Örnek: "Forest Guide: Birds & Trees" + tr -> "forest-guide-birds-trees-tr.pdf".
+// Sunucudaki rastgele ad (ör. 3f9a...pdf) yerine okunur bir ad olsun diye.
+// Yalnızca a-z, 0-9 ve "-" kalır (her işletim sisteminde güvenli bir dosya adı).
+function resource_download_name(string $title_en, string $lang): string
+{
+    // Sık görülen aksanlı harfler sadeleştirilir (ü -> u); kalan diğer işaretler "-" olur
+    $plain = strtr(mb_strtolower($title_en), [
+        'ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u',
+        'â' => 'a', 'î' => 'i', 'ă' => 'a', 'ș' => 's', 'ț' => 't', 'ţ' => 't',
+        'é' => 'e', 'è' => 'e', 'á' => 'a', 'ä' => 'a', 'ó' => 'o', 'í' => 'i',
+    ]);
+    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $plain), '-');
+    $slug = rtrim(substr($slug, 0, 80), '-');               // çok uzun ad olmasın
+    if ($slug === '') {
+        $slug = 'resource';
+    }
+    return $slug . '-' . $lang . '.pdf';
 }
 
 // Dosyaları gösterim sırasına koyar: önce sitenin şu anki dili, sonra İngilizce,
@@ -50,12 +73,18 @@ const RESOURCE_PUBLIC_FROM = '
        AND EXISTS (SELECT 1 FROM resource_files fx WHERE fx.resource_id = r.id)
 ';
 
-const RESOURCE_PUBLIC_COLUMNS = '
+// Metinler: seçilen dildeki metin, yoksa veya boşsa İngilizcesi (COALESCE + NULLIF).
+// title_lang / description_lang: metnin geldiği dil ('en' = yedek; sayfada lang_attr()).
+// title_en: İngilizce başlık; indirilen PDF'e okunur bir dosya adı vermek için.
+const RESOURCE_PUBLIC_COLUMNS = "
     SELECT r.id, r.resource_type, r.age_group, r.center_id, c.slug AS center_slug,
-           COALESCE(loc.title, en.title)             AS title,
-           COALESCE(loc.description, en.description) AS description,
-           COALESCE(cl.name, ce.name)                AS center_name
-';
+           COALESCE(NULLIF(loc.title, ''), en.title)             AS title,
+           COALESCE(NULLIF(loc.description, ''), en.description) AS description,
+           IF(NULLIF(loc.title, '') IS NULL, 'en', loc.lang)       AS title_lang,
+           IF(NULLIF(loc.description, '') IS NULL, 'en', loc.lang) AS description_lang,
+           en.title                                              AS title_en,
+           COALESCE(NULLIF(cl.name, ''), ce.name)                AS center_name
+";
 
 // Sitede görünen materyaller, süzgeçlerle. Boş süzgeç ('') = hepsi.
 // $filters: ['type' => '', 'center' => '' (merkezin kısa adı), 'file_lang' => '', 'age' => '']

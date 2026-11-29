@@ -64,3 +64,16 @@ function lang_url(string $lang): string
     $query['lang'] = $lang;
     return url(current_path()) . '?' . http_build_query($query);
 }
+
+// Panelden girilen bir metin (haber, etkinlik, materyal) seçilen dilde yoksa İngilizcesi
+// gösterilir. O metnin etiketine lang="en" eklenir ki ekran okuyucu onu Türkçe/Gürcüce
+// gibi değil İngilizce telaffuz etsin. Metin sitenin diliyle aynıysa hiçbir şey eklenmez.
+// $text_lang: sorgunun döndürdüğü dil kodu (ör. $ev['title_lang']).
+// Kullanım (şablonda): <h1 + lang_attr($ev['title_lang']) + > ... </h1>
+function lang_attr(string $text_lang): string
+{
+    if ($text_lang === current_lang() || !array_key_exists($text_lang, LANGUAGES)) {
+        return '';
+    }
+    return ' lang="' . $text_lang . '"';    // yalnızca LANGUAGES listesindeki kodlar: güvenli
+}

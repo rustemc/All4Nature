@@ -8,6 +8,10 @@
 // Listede gösterilen haber sayısı (sayfa başına)
 const NEWS_PER_PAGE = 9;
 
+// Metinler: COALESCE(NULLIF(loc.x, ''), en.x) = seçilen dildeki metin, yoksa veya boşsa
+// İngilizcesi. title_lang / body_lang metnin hangi dilden geldiğini söyler ('en' = yedek);
+// sayfada lang_attr() ile lang="en" yazılır (ekran okuyucu doğru telaffuz etsin).
+
 // Tüm sorgularda ortak olan kısım. Görünür olma kuralları WHERE içinde:
 //  - yayında ve yayın tarihi bugün veya geçmişte
 //  - genel proje haberi (center_id NULL) ya da aktif bir merkezin haberi
@@ -30,10 +34,12 @@ const NEWS_PUBLIC_FROM = '
 function get_public_news(?int $center_id, int $limit, int $offset = 0): array
 {
     $stmt = db()->prepare(
-        'SELECT n.id, n.image_path, n.published_at, n.center_id,
-                COALESCE(loc.title, en.title) AS title,
-                LEFT(COALESCE(loc.body, en.body), 400) AS body_start,
-                COALESCE(cl.name, ce.name) AS center_name'
+        "SELECT n.id, n.image_path, n.published_at, n.center_id,
+                COALESCE(NULLIF(loc.title, ''), en.title) AS title,
+                LEFT(COALESCE(NULLIF(loc.body, ''), en.body), 400) AS body_start,
+                IF(NULLIF(loc.title, '') IS NULL, 'en', loc.lang) AS title_lang,
+                IF(NULLIF(loc.body, '') IS NULL, 'en', loc.lang) AS body_lang,
+                COALESCE(NULLIF(cl.name, ''), ce.name) AS center_name"
         . NEWS_PUBLIC_FROM .
         '  AND (? IS NULL OR n.center_id = ?)
          ORDER BY n.published_at DESC, n.id DESC
@@ -65,10 +71,12 @@ function count_public_news(?int $center_id): int
 function get_public_news_item(int $id): ?array
 {
     $stmt = db()->prepare(
-        'SELECT n.id, n.image_path, n.link_url, n.published_at, n.center_id, c.slug AS center_slug,
-                COALESCE(loc.title, en.title) AS title,
-                COALESCE(loc.body, en.body) AS body,
-                COALESCE(cl.name, ce.name) AS center_name'
+        "SELECT n.id, n.image_path, n.link_url, n.published_at, n.center_id, c.slug AS center_slug,
+                COALESCE(NULLIF(loc.title, ''), en.title) AS title,
+                COALESCE(NULLIF(loc.body, ''), en.body) AS body,
+                IF(NULLIF(loc.title, '') IS NULL, 'en', loc.lang) AS title_lang,
+                IF(NULLIF(loc.body, '') IS NULL, 'en', loc.lang) AS body_lang,
+                COALESCE(NULLIF(cl.name, ''), ce.name) AS center_name"
         . NEWS_PUBLIC_FROM .
         '  AND n.id = ?'
     );

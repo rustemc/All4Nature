@@ -5,7 +5,6 @@
 // Merkez kapsamı: editör yalnızca kendi merkezinin haberini açar ve kaydeder;
 // genel proje haberleri (merkezi olmayan) yalnızca admin içindir.
 
-
 $me     = require_login();
 $active = 'news';
 $scope  = user_center_scope();            // null = admin, sayı = editörün merkezi
@@ -43,19 +42,19 @@ if (!$is_new) {
 $old_image = $news['image_path'];         // veritabanındaki görsel (formdan asla gelmez)
 
 // Merkez listesi: admin tüm merkezlerden seçer; editör yalnızca kendi merkezinin adını görür
-$stmt = db()->prepare(
-    "SELECT c.id, ct.name FROM centers c
-       JOIN center_translations ct ON ct.center_id = c.id AND ct.lang = 'en'
-      WHERE (? IS NULL OR c.id = ?)
-      ORDER BY c.sort_order, c.id"
-);
-$stmt->execute([$scope, $scope]);
-$centers    = $stmt->fetchAll();
-$center_ids = array_map('intval', array_column($centers, 'id'));
+$centers    = managed_centers();
+$center_ids = center_ids($centers);
 
 $errors = [];
+$self_path = $is_new ? 'admin/news/new' : 'admin/news/' . (int) $id;
 
 if (is_post()) {
+    // Gönderilen veri sunucunun sınırını (post_max_size) aşarsa PHP formu tamamen boş
+    // verir; "form süresi doldu" hatası yerine anlaşılır bir mesaj gösterilir.
+    if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        flash('danger', at('upload.too_big_total', ['mb' => upload_max_mb('image'), 'total' => upload_total_max_mb()]));
+        redirect($self_path);
+    }
     csrf_check();
 
     // --- Çeviriler: başlık en fazla 255, metin en fazla 20000 karakter ---
@@ -125,8 +124,8 @@ if (is_post()) {
 
         // Transaction (işlem bütünlüğü): haber ve çevirileri ya birlikte kaydedilir ya hiç
         $pdo = db();
+        $pdo->beginTransaction();
         try {
-            $pdo->beginTransaction();
             if ($is_new) {
                 $stmt = $pdo->prepare(
                     'INSERT INTO news (center_id, image_path, link_url, published_at, is_published, created_by)
@@ -135,11 +134,13 @@ if (is_post()) {
                 $stmt->execute([$news['center_id'], $image, $link, $news['published_at'], $news['is_published'], $me['id']]);
                 $id = (int) $pdo->lastInsertId();
             } else {
+                // Güvenlik: merkez koşulu UPDATE'te de tekrar edilir (editör başka merkezin haberini değiştiremez)
                 $stmt = $pdo->prepare(
                     'UPDATE news SET center_id = ?, image_path = ?, link_url = ?, published_at = ?, is_published = ?
-                      WHERE id = ?'
+                      WHERE id = ? AND (? IS NULL OR center_id = ?)'
                 );
-                $stmt->execute([$news['center_id'], $image, $link, $news['published_at'], $news['is_published'], $id]);
+                $stmt->execute([$news['center_id'], $image, $link, $news['published_at'], $news['is_published'],
+                                $id, $scope, $scope]);
             }
             // Çeviriler: önce hepsi silinir, sonra yalnızca doldurulan diller eklenir
             $pdo->prepare('DELETE FROM news_translations WHERE news_id = ?')->execute([$id]);
@@ -184,12 +185,13 @@ require __DIR__ . '/templates/top.php';
 
 <!-- enctype="multipart/form-data": dosya gönderen formlarda gerekli -->
 <form method="post" class="admin-form" novalidate enctype="multipart/form-data"
-      action="<?= e(url($is_new ? 'admin/news/new' : 'admin/news/' . (int) $id)) ?>">
+      action="<?= e(url($self_path)) ?>">
     <?= csrf_field() ?>
+    <?= required_legend() ?>
 
     <div class="mb-3">
         <?php if ($scope === null): ?>
-            <label class="form-label" for="center_id"><?= e(at('common.center')) ?></label>
+            <label class="form-label" for="center_id"><?= e(at('common.center')) ?><?= required_mark() ?></label>
             <select class="form-select<?= invalid_class($errors, 'center_id') ?>" id="center_id" name="center_id"
                     aria-describedby="center-help">
                 <option value="0"<?= $news['center_id'] === null ? ' selected' : '' ?>><?= e(at('news.general')) ?></option>
@@ -210,7 +212,7 @@ require __DIR__ . '/templates/top.php';
 
     <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <label class="form-label" for="published_at"><?= e(at('news.published_at')) ?></label>
+            <label class="form-label" for="published_at"><?= e(at('news.published_at')) ?><?= required_mark() ?></label>
             <input class="form-control<?= invalid_class($errors, 'published_at') ?>" id="published_at" name="published_at"
                    type="date" value="<?= e($news['published_at']) ?>" required aria-describedby="published-help">
             <div class="form-text" id="published-help"><?= e(at('news.published_at_help')) ?></div>

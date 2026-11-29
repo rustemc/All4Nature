@@ -30,7 +30,7 @@ require APP_DIR . '/templates/header.php';
     <div class="container">
         <a href="<?= e(url('calendar')) ?>" class="back-link"><?= e(t('calendar.back')) ?></a>
         <p class="center-country mt-3"><?= e($event['type_name']) ?></p>
-        <h1><?= e($event['title']) ?></h1>
+        <h1<?= lang_attr($event['title_lang']) ?>><?= e($event['title']) ?></h1>
         <p class="event-head-meta">
             <span class="state-badge state-<?= e($state) ?>"><?= e(booking_state_label($state, $event)) ?></span>
             <span><?= e(format_date_range($event['start_date'], $event['end_date'])) ?></span>
@@ -40,12 +40,13 @@ require APP_DIR . '/templates/header.php';
 
 <section class="section">
     <div class="container">
-        <div class="row g-5">
+        <!-- g-4 g-lg-5: telefonda daha dar boşluk: g-5 kenardan taşıp yatay kaydırma çıkarıyordu -->
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-7">
                 <?php if (!empty($event['description'])): ?>
                     <h2 class="h4"><?= e(t('calendar.about_event')) ?></h2>
                     <!-- nl2br: açıklamadaki satır sonlarını korur; e() önce çalıştığı için güvenli -->
-                    <p><?= nl2br(e($event['description'])) ?></p>
+                    <p<?= lang_attr($event['description_lang']) ?>><?= nl2br(e($event['description'])) ?></p>
                 <?php endif; ?>
 
                 <div class="apply-box state-<?= e($state) ?>">

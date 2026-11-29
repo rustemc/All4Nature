@@ -6,6 +6,8 @@
 // Etkinlik sorgularının ortak SELECT kısmı.
 // COALESCE = ilk boş olmayan değer: önce seçilen dil (loc), yoksa İngilizce (en).
 // NULLIF(x, '') boş metni NULL yapar; böylece boş bırakılmış çeviri de İngilizceye düşer.
+// title_lang / description_lang: metnin hangi dilden geldiği ('en' = İngilizce yedek).
+// Sayfada lang_attr() ile lang="en" yazılır ki ekran okuyucu metni doğru telaffuz etsin.
 // seats_taken: bu etkinliğe gelen, iptal edilmemiş başvuruların katılımcı toplamı.
 // Sorgudaki dört "?" sırasıyla: etkinlik dili, tür dili, merkez dili (hepsi current_lang()).
 const EVENT_SELECT = "
@@ -13,6 +15,8 @@ const EVENT_SELECT = "
            ev.duration_text, ev.capacity, ev.booking_open, ev.booking_from, ev.booking_until, ev.status,
            COALESCE(NULLIF(loc.title, ''), en.title)              AS title,
            COALESCE(NULLIF(loc.description, ''), en.description)  AS description,
+           IF(NULLIF(loc.title, '') IS NULL, 'en', loc.lang)       AS title_lang,
+           IF(NULLIF(loc.description, '') IS NULL, 'en', loc.lang) AS description_lang,
            COALESCE(NULLIF(tl.name, ''), te.name)                 AS type_name,
            COALESCE(NULLIF(cl.name, ''), ce.name)                 AS center_name,
            c.slug AS center_slug, c.country AS center_country,
@@ -157,6 +161,36 @@ function event_booking_state(array $event): string
 
 // Kapalı günler takvimde lib/visits.php içindeki closed_days_between() ile okunur
 // (ziyaret randevusu da aynı fonksiyonu kullanır; sorgu tek yerde kalsın diye).
+
+// Aynı merkezin çakışan veya art arda gelen kapalılık kayıtlarını tek kayıtta birleştirir.
+// Örnek: "14-18 Aralık" ve "16-20 Aralık" -> "14-20 Aralık". Böylece takvimde aynı merkez
+// bir günde iki kez yazılmaz. Notlar "; " ile birleştirilir.
+// $closed, date_from'a göre sıralı olmalı (closed_days_between() öyle döndürür).
+function merge_closed_days(array $closed): array
+{
+    $result = [];
+    $last_of_center = [];    // merkez no => o merkezin $result içindeki son kaydının sırası
+    foreach ($closed as $cd) {
+        $cid = (int) $cd['center_id'];
+        if (isset($last_of_center[$cid])) {
+            $i = $last_of_center[$cid];
+            $day_after_prev = date('Y-m-d', strtotime($result[$i]['date_to'] . ' +1 day'));
+            if ($cd['date_from'] <= $day_after_prev) {
+                // Önceki kaydın devamı: bitişi uzat, notu ekle, yeni kayıt açma
+                if ($cd['date_to'] > $result[$i]['date_to']) {
+                    $result[$i]['date_to'] = $cd['date_to'];
+                }
+                if (!empty($cd['note']) && $cd['note'] !== $result[$i]['note']) {
+                    $result[$i]['note'] = empty($result[$i]['note']) ? $cd['note'] : $result[$i]['note'] . '; ' . $cd['note'];
+                }
+                continue;
+            }
+        }
+        $result[] = $cd;
+        $last_of_center[$cid] = count($result) - 1;
+    }
+    return $result;
+}
 
 // Tarih aralığını okunur yazar:
 //  aynı gün: "5 December 2026"   aynı ay: "5–7 December 2026"

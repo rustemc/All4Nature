@@ -3,6 +3,7 @@
 // tarih ve süre, "Details" düğmesi. Takvimin liste görünümü, merkez sayfası ve
 // ana sayfa bunu kullanır. Çağırmadan önce $ev (calendar_events() satırı) ayarlanır.
 // $card_heading: başlık etiketi (h2/h3/h4); $card_show_center: merkez adı gösterilsin mi.
+// İkisini de her require'dan ÖNCE ayarla: değişkenler önceki kullanımdan kalabilir.
 
 // Etiket adı ekrana kaçırılmadan basıldığı için yalnızca bu listedekilerden biri olabilir
 $card_heading     = in_array($card_heading ?? '', ['h2', 'h3', 'h4'], true) ? $card_heading : 'h3';
@@ -19,7 +20,7 @@ $card_ts          = strtotime($ev['start_date']);
     </div>
     <div class="event-body">
         <p class="event-type"><?= e($ev['type_name']) ?></p>
-        <<?= $card_heading ?> class="event-title"><a href="<?= e($card_link) ?>"><?= e($ev['title']) ?></a></<?= $card_heading ?>>
+        <<?= $card_heading ?> class="event-title"<?= lang_attr($ev['title_lang']) ?>><a href="<?= e($card_link) ?>"><?= e($ev['title']) ?></a></<?= $card_heading ?>>
         <ul class="event-facts">
             <li>
                 <?= e(format_date_range($ev['start_date'], $ev['end_date'])) ?><?php if (format_time($ev['start_time']) !== ''): ?>, <?= e(format_time($ev['start_time'])) ?><?php endif; ?>

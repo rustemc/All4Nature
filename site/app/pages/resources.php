@@ -105,11 +105,12 @@ require APP_DIR . '/templates/header.php';
                     $rid       = (int) $r['id'];
                     $res_files = $all_files[$rid] ?? [];
                     $desc      = (string) ($r['description'] ?? '');
+                    $res_title_en = $r['title_en'];   // indirilen dosyanın adı için
                 ?>
                     <div class="col-md-6 col-lg-4">
                         <article class="center-card resource-card h-100">
                             <p class="center-country"><?= e(t('resources.type.' . $r['resource_type'])) ?></p>
-                            <h2 class="h5"><a href="<?= e(url('r/' . $rid)) ?>"><?= e($r['title']) ?></a></h2>
+                            <h2 class="h5"<?= lang_attr($r['title_lang']) ?>><a href="<?= e(url('r/' . $rid)) ?>"><?= e($r['title']) ?></a></h2>
                             <p class="resource-meta">
                                 <?= e($r['center_id'] === null ? t('resources.project_wide') : $r['center_name']) ?>
                                 <?php if ($r['age_group'] !== null): ?>
@@ -118,7 +119,7 @@ require APP_DIR . '/templates/header.php';
                             </p>
                             <?php if ($desc !== ''): ?>
                                 <!-- Kartta açıklamanın yalnızca başı görünür; tamamı /r/{id} sayfasında -->
-                                <p class="resource-desc"><?= e(mb_strimwidth($desc, 0, 220, '…')) ?></p>
+                                <p class="resource-desc"<?= lang_attr($r['description_lang']) ?>><?= e(excerpt($desc, 220)) ?></p>
                             <?php endif; ?>
                             <div class="mt-auto">
                                 <h3 class="resource-dl-title"><?= e(t('resources.downloads')) ?></h3>
