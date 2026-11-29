@@ -118,7 +118,8 @@ Site e-postayı SMTP ile gönderir (PHPMailer, `site/app/lib/PHPMailer/`). Ayarl
 - E-posta gönderilemezse başvuru yine kaydedilir; hata `logs/app.log` dosyasına yazılır.
 
 ## Kişisel verinin silinmesi (KVKK)
-Etkinlik/ziyaret tarihi 30 günden eski başvurular silinir; silmeden önce anonim sayılar saklanır.
+Etkinlik/ziyaret tarihinden 150 gün sonra onaysız başvurular silinir; onaylıların iletişim bilgileri
+silinip ad + tarih denetim arşivinde kalır. Önce anonim sayılar saklanır.
 Laragon Terminal'de, site klasöründe:
 ```
 php app\tools\purge.php

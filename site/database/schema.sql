@@ -201,12 +201,14 @@ CREATE TABLE bookings (
   lang            CHAR(2)      NOT NULL DEFAULT 'en',
   status          ENUM('new','read','processed','cancelled') NOT NULL DEFAULT 'new',
   admin_note      TEXT         NULL,
+  archived_at     DATETIME     NULL,                       -- denetim arşivi: iletişim bilgisi silindiği an (boş = normal)
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME     NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_bookings_center_created (center_id, created_at),
   KEY idx_bookings_event (event_id),
   KEY idx_bookings_visit (center_id, visit_date, slot_id),
+  KEY idx_bookings_archived (archived_at),
   CONSTRAINT fk_bookings_center FOREIGN KEY (center_id) REFERENCES centers (id),
   CONSTRAINT fk_bookings_event  FOREIGN KEY (event_id)  REFERENCES events (id) ON DELETE SET NULL,
   CONSTRAINT fk_bookings_slot   FOREIGN KEY (slot_id)   REFERENCES visit_slots (id) ON DELETE SET NULL

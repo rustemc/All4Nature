@@ -1,7 +1,8 @@
 <?php
 // Kişisel veri periyodik silme betiği (KVKK). Komut satırından veya cron'dan çalışır:
 //   php app/tools/purge.php          DENEME (dry run): hiçbir şey silinmez, yalnızca ne silineceğini yazar
-//   php app/tools/purge.php --run    GERÇEK silme: başvuruları siler, anonim sayıları ve silme kaydını yazar
+//   php app/tools/purge.php --run    GERÇEK çalıştırma: onaysızları siler, onaylıların iletişim bilgisini
+//                                    silip arşive alır, anonim sayıları ve silme kaydını yazar
 // cPanel cron (ayda bir, ör. her ayın 1'i 03:00): php /home/KULLANICI/.../app/tools/purge.php --run
 // Web'den çalışmaz (app/ klasörü internete kapalı; ayrıca aşağıdaki kontrol).
 
@@ -37,7 +38,12 @@ try {
 echo ($r['dry_run'] ? "DRY RUN (nothing deleted). Add --run to delete.\n" : "PURGE DONE.\n");
 echo 'Rule: applications whose event/visit date is before ' . $r['cutoff']
     . ' (kept ' . $r['keep_days'] . " days after the date)\n";
-echo 'Applications ' . ($r['dry_run'] ? 'to delete' : 'deleted') . ': ' . $r['bookings'] . "\n";
+$will = $r['dry_run'] ? 'will be ' : '';
+echo 'Not confirmed / cancelled, ' . $will . 'deleted completely: ' . $r['deleted'] . "\n";
+echo 'Confirmed, ' . $will . 'archived (phone, email, city, notes removed; name, date, participants kept until '
+    . $r['archive_until'] . '): ' . $r['archived'] . "\n";
+echo 'Deleted from archive (archive date passed): ' . $r['archive_deleted'] . "\n";
+echo "Per center (deleted + archived):\n";
 foreach ($r['by_center'] as $center_id => $n) {
     echo '  center #' . $center_id . ': ' . $n . "\n";
 }

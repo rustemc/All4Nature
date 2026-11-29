@@ -12,7 +12,7 @@ if (is_post()) {
     if (post_str('action') === 'purge') {
         try {
             $r = purge_run(false, $me['username']);
-            flash('success', at('retention.done', ['n' => $r['bookings']]));
+            flash('success', at('retention.done', ['n' => $r['deleted'], 'a' => $r['archived']]));
         } catch (Throwable $ex) {
             // Güvenlik: teknik ayrıntı ekrana değil log'a
             app_log('ERROR', 'Purge from panel failed: ' . $ex->getMessage());
@@ -29,6 +29,7 @@ foreach (managed_centers() as $c) {
     $center_names[(int) $c['id']] = $c['name'];
 }
 $last_run = purge_last_run();
+$archive_count = purge_archive_count();
 
 // --- Silme kayıtları (en yeni 50) ---------------------------------------------
 $logs = db()->query('SELECT run_at, run_by, deleted_count, rule FROM purge_log ORDER BY run_at DESC, id DESC LIMIT 50')->fetchAll();
@@ -55,7 +56,7 @@ require __DIR__ . '/templates/top.php';
 <div class="admin-page-head">
     <h1 class="h3 mb-0"><?= e(at('retention.title')) ?></h1>
 </div>
-<p class="text-muted"><?= e(at('retention.intro', ['days' => $preview['keep_days']])) ?></p>
+<p class="text-muted"><?= e(at('retention.intro', ['days' => $preview['keep_days'], 'until' => admin_date($preview['archive_until'])])) ?></p>
 
 <?php if (purge_overdue()): ?>
     <div class="alert alert-warning" role="status"><?= e(at('retention.overdue')) ?></div>
@@ -65,7 +66,7 @@ require __DIR__ . '/templates/top.php';
     <section class="col-lg-6" aria-labelledby="ret-now">
         <div class="admin-card h-100">
             <h2 class="h5" id="ret-now"><?= e(at('retention.waiting_title')) ?></h2>
-            <p class="mb-2"><?= e(at('retention.waiting', ['n' => $preview['bookings'], 'date' => admin_date($preview['cutoff'])])) ?></p>
+            <p class="mb-2"><?= e(at('retention.waiting', ['n' => $preview['total'], 'date' => admin_date($preview['cutoff'])])) ?></p>
             <?php if ($preview['by_center']): ?>
                 <ul class="small mb-3">
                     <?php foreach ($preview['by_center'] as $center_id => $n): ?>
@@ -73,12 +74,18 @@ require __DIR__ . '/templates/top.php';
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-            <?php if ($preview['bookings'] > 0): ?>
+            <?php if ($preview['total'] > 0): ?>
+            <ul class="small mb-2">
+                <li><?= e(at('retention.will_delete', ['n' => $preview['deleted']])) ?></li>
+                <li><?= e(at('retention.will_archive', ['n' => $preview['archived']])) ?></li>
+            </ul>
+            <?php endif; ?>
+            <?php if ($preview['total'] > 0 || $preview['archive_deleted'] > 0): ?>
             <form method="post" action="<?= e(url('admin/data-retention')) ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="purge">
                 <button type="submit" class="btn btn-danger btn-sm"
-                        data-confirm="<?= e(at('retention.confirm', ['n' => $preview['bookings']])) ?>"><?= e(at('retention.run')) ?></button>
+                        data-confirm="<?= e(at('retention.confirm', ['n' => $preview['deleted'], 'a' => $preview['archived']])) ?>"><?= e(at('retention.run')) ?></button>
             </form>
             <?php endif; ?>
             <p class="small text-muted mt-2 mb-0"><?= e(at('retention.run_help')) ?></p>
@@ -89,7 +96,10 @@ require __DIR__ . '/templates/top.php';
             <h2 class="h5" id="ret-auto"><?= e(at('retention.auto_title')) ?></h2>
             <p class="mb-2"><?= e(at('retention.last_run')) ?>
                 <strong><?= e($last_run !== null ? admin_datetime($last_run) : at('common.never')) ?></strong></p>
-            <p class="small text-muted mb-0"><?= e(at('retention.auto_help')) ?></p>
+            <p class="small text-muted"><?= e(at('retention.auto_help')) ?></p>
+            <h3 class="h6 mt-3"><?= e(at('retention.archive_title')) ?></h3>
+            <p class="small mb-0"><?= e(at('retention.archive_text', ['n' => $archive_count, 'until' => admin_date($preview['archive_until'])])) ?>
+                <a href="<?= e(url('admin/bookings?status=processed&when=past')) ?>"><?= e(at('retention.archive_link')) ?></a></p>
         </div>
     </section>
 </div>

@@ -163,7 +163,7 @@ require __DIR__ . '/templates/top.php';
                             <td class="admin-col-center"><?= e($b['center_name']) ?></td>
                         <?php endif; ?>
                         <td class="text-end"><?= (int) $b['participants'] ?></td>
-                        <td><?= booking_status_badge($b['status']) ?></td>
+                        <td><?= booking_status_badge($b['status']) ?> <?= booking_archived_badge($b) ?></td>
                         <td class="text-nowrap small"><?= e(admin_datetime($b['created_at'])) ?></td>
                     </tr>
                 <?php endforeach; ?>

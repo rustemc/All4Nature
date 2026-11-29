@@ -1,21 +1,30 @@
 <?php
 // Kişisel veri saklama ve periyodik silme (KVKK / GDPR, Aşama 5b).
-// Etkinlik / ziyaret tarihi geçmiş ve bekleme süresi dolmuş başvuruları siler; silmeden önce
-// anonim sayılarını (booking_stats) saklar ve kişisel veri içermeyen bir silme kaydı (purge_log) yazar.
-// Hem komut satırı betiği (app/tools/purge.php, cron) hem panel sayfası (/admin/data-retention) bunu kullanır.
+// Etkinlik / ziyaret tarihi geçmiş ve bekleme süresi dolmuş başvurular için:
+//  - "Confirmed" (processed) olanlar ARŞİVLENİR: ad/kurum, merkez, tarih, kişi sayısı, ülke kalır
+//    (proje denetimi için kanıt); telefon, e-posta, şehir ve notlar silinir.
+//  - Diğerleri (new, read, cancelled) tamamen SİLİNİR.
+//  - Arşiv tarihi (archive_until) geçince arşivdeki kayıtlar da silinir.
+// Her işlemde önce anonim sayılar (booking_stats) saklanır, sonra kişisel veri içermeyen bir silme
+// kaydı (purge_log) yazılır. Komut satırı betiği (app/tools/purge.php, cron) ve panel sayfası
+// (/admin/data-retention) bunu kullanır.
 
-// Tarih geçtikten sonra başvuru kaç gün daha tutulur (personelin son işleri için: iptal,
-// teşekkür, rapor). config.php'de 'purge_keep_days' ile değiştirilebilir.
-const PURGE_KEEP_DAYS_DEFAULT = 30;
-// KVKK kararı (Rüstem, 2026-11-28): veri tarih geçtikten sonra en geç 6 ay içinde silinir.
+// Tarih geçtikten sonra iletişim bilgileri kaç gün daha tutulur (personelin son işleri için:
+// teşekkür, geri bildirim, rapor). config.php'de 'purge_keep_days' ile değiştirilebilir.
+const PURGE_KEEP_DAYS_DEFAULT = 150;
+// KVKK kararı (Rüstem, 2026-11-28): iletişim bilgisi tarih geçtikten sonra en geç 6 ay içinde silinir.
 // Ayar ne yazılırsa yazılsın bekleme süresi 150 günü geçemez: ayda bir çalışan cron ile
 // en kötü durumda 150 + 30 = 180 gün (6 ay). Yanlış ayarla verinin yıllarca kalmasını önler.
 const PURGE_KEEP_DAYS_MAX = 150;
+// Arşiv (onaylı başvuruların ad + tarih kaydı) bu tarihe kadar tutulur (Rüstem, 2026-11-29:
+// Interreg denetimi için). Proje Nisan 2028'de biter; belgeler bitişten sonra yıllarca saklanır.
+// Kesin süre JTS'ye sorulmalı; config.php'de 'archive_until' ile değiştirilebilir.
+const PURGE_ARCHIVE_UNTIL_DEFAULT = '2033-12-31';
 // Silme kayıtları (purge_log) en az 3 yıl tutulur; daha eskileri temizlenir.
 const PURGE_LOG_KEEP_YEARS = 3;
 // Otomatik silme en fazla bu kadar gün çalışmazsa panelde uyarı çıkar (6 ay kuralı).
 const PURGE_WARN_AFTER_DAYS = 180;
-// Bir seferde silinen kimlik sayısı (çok uzun SQL olmasın diye parça parça)
+// Bir seferde işlenen kimlik sayısı (çok uzun SQL olmasın diye parça parça)
 const PURGE_CHUNK = 500;
 
 // Geçerli bekleme süresi (gün): 0 ile PURGE_KEEP_DAYS_MAX arasına sıkıştırılır
@@ -25,19 +34,26 @@ function purge_keep_days(): int
     return max(0, min(PURGE_KEEP_DAYS_MAX, $days));
 }
 
-// Bu tarihten ÖNCEKİ (etkinlik/ziyaret tarihi) başvurular silinir: bugün - bekleme süresi
+// Bu tarihten ÖNCEKİ (etkinlik/ziyaret tarihi) başvurular işlenir: bugün - bekleme süresi
 function purge_cutoff_date(): string
 {
     return date('Y-m-d', strtotime('-' . purge_keep_days() . ' days'));
 }
 
+// Arşivin son günü (YYYY-MM-DD). Ayar geçersizse varsayılan kullanılır.
+function purge_archive_until(): string
+{
+    $value = (string) config('archive_until', PURGE_ARCHIVE_UNTIL_DEFAULT);
+    return valid_date($value) ? $value : PURGE_ARCHIVE_UNTIL_DEFAULT;
+}
+
 // Başvurunun "tarihi": ziyarette ziyaret günü, etkinlikte etkinliğin BİTİŞ günü (çok günlü
-// etkinlik bitmeden silinmesin). Etkinlik panelden silinmişse (event_id boş) başvuru günü.
+// etkinlik bitmeden işlenmesin). Etkinlik panelden silinmişse (event_id boş) başvuru günü.
 // Sabit SQL parçası; içine dışarıdan değer girmez.
 const PURGE_DATE_SQL = 'COALESCE(b.visit_date, ev.end_date, ev.start_date, DATE(b.created_at))';
 
-// Silinecek başvurular (yalnızca istatistik için gereken, kişisel olmayan sütunlar).
-// Ad, telefon, e-posta, şehir, not burada okunmaz bile.
+// İşlenecek (henüz arşivlenmemiş) başvurular. Yalnızca istatistik ve karar için gereken,
+// kişisel olmayan sütunlar okunur; ad, telefon, e-posta, not burada okunmaz bile.
 function purge_candidates(string $cutoff): array
 {
     $stmt = db()->prepare(
@@ -45,7 +61,7 @@ function purge_candidates(string $cutoff): array
                 ' . PURGE_DATE_SQL . ' AS booking_date
            FROM bookings b
       LEFT JOIN events ev ON ev.id = b.event_id
-          WHERE ' . PURGE_DATE_SQL . ' < ?
+          WHERE b.archived_at IS NULL AND ' . PURGE_DATE_SQL . ' < ?
        ORDER BY b.id'
     );
     $stmt->execute([$cutoff]);
@@ -85,27 +101,50 @@ function purge_group_stats(array $rows): array
     return array_values($groups);
 }
 
-// Silmeyi çalıştırır.
-//  $dry_run = true: hiçbir şey silinmez/yazılmaz, yalnızca ne olacağı hesaplanır (deneme).
-//  $run_by : kaydı kimin başlattığı ('cron' veya panel kullanıcı adı) — kişisel veri değil, personel hesabı.
-// Dönen: ['dry_run', 'cutoff', 'keep_days', 'bookings', 'by_center' => [center_id => sayı],
-//          'logs_removed', 'resets_removed']
+// Kimlik listesi için "?, ?, ?" metni (yalnızca sayıya göre üretilir; değerler yine "?" ile gider)
+function purge_marks(array $ids): string
+{
+    return implode(', ', array_fill(0, count($ids), '?'));
+}
+
+// Silmeyi / arşivlemeyi çalıştırır.
+//  $dry_run = true: hiçbir şey değişmez, yalnızca ne olacağı hesaplanır (deneme).
+//  $run_by : kaydı kimin başlattığı ('cron' veya panel kullanıcı adı) — personel hesabı, kişisel veri değil.
+// Dönen: ['dry_run', 'cutoff', 'keep_days', 'archive_until',
+//         'deleted'  => tamamen silinen (onaysız/iptal) başvuru,
+//         'archived' => iletişim bilgisi silinip arşive alınan onaylı başvuru,
+//         'total'    => deleted + archived, 'by_center' => [center_id => total],
+//         'archive_deleted' => arşiv tarihi geçtiği için arşivden silinen,
+//         'logs_removed', 'resets_removed']
 function purge_run(bool $dry_run, string $run_by): array
 {
-    $cutoff = purge_cutoff_date();
-    $rows   = purge_candidates($cutoff);
-    $by_center = [];
+    $cutoff  = purge_cutoff_date();
+    $until   = purge_archive_until();
+    $rows    = purge_candidates($cutoff);
+    // Arşiv süresi dolduysa onaylılar da artık arşivlenmez, doğrudan silinir
+    $archive_expired = date('Y-m-d') > $until;
+    $archive_ids = [];
+    $delete_ids  = [];
+    $by_center   = [];
     foreach ($rows as $r) {
+        if ($r['status'] === 'processed' && !$archive_expired) {
+            $archive_ids[] = (int) $r['id'];
+        } else {
+            $delete_ids[] = (int) $r['id'];
+        }
         $by_center[(int) $r['center_id']] = ($by_center[(int) $r['center_id']] ?? 0) + 1;
     }
     $log_cutoff = date('Y-m-d H:i:s', strtotime('-' . PURGE_LOG_KEEP_YEARS . ' years'));
     $result = [
-        'dry_run' => $dry_run, 'cutoff' => $cutoff, 'keep_days' => purge_keep_days(),
-        'bookings' => count($rows), 'by_center' => $by_center,
-        'logs_removed' => 0, 'resets_removed' => 0,
+        'dry_run' => $dry_run, 'cutoff' => $cutoff, 'keep_days' => purge_keep_days(), 'archive_until' => $until,
+        'deleted' => count($delete_ids), 'archived' => count($archive_ids), 'total' => count($rows),
+        'by_center' => $by_center, 'archive_deleted' => 0, 'logs_removed' => 0, 'resets_removed' => 0,
     ];
 
     if ($dry_run) {
+        if ($archive_expired) {
+            $result['archive_deleted'] = (int) db()->query('SELECT COUNT(*) FROM bookings WHERE archived_at IS NOT NULL')->fetchColumn();
+        }
         $stmt = db()->prepare('SELECT COUNT(*) FROM purge_log WHERE run_at < ?');
         $stmt->execute([$log_cutoff]);
         $result['logs_removed'] = (int) $stmt->fetchColumn();
@@ -119,11 +158,12 @@ function purge_run(bool $dry_run, string $run_by): array
     }
     $pdo = db();
     try {
-        // Tek işlem (transaction): sayılar kaydedilip başvurular silinir; arada hata olursa
-        // HİÇBİRİ yapılmaz. Böylece istatistik ile silinen kayıt sayısı hep tutarlı kalır.
+        // Tek işlem (transaction): sayılar, arşivleme ve silme birlikte yapılır; arada hata olursa
+        // HİÇBİRİ yapılmaz. Böylece istatistik ile işlenen kayıt sayısı hep tutarlı kalır.
         $pdo->beginTransaction();
 
-        // 1) Anonim sayılar: aynı grup daha önce varsa üstüne eklenir
+        // 1) Anonim sayılar (arşivlenenler de dahil; her başvuru yalnızca bir kez sayılır,
+        //    çünkü arşivlenen başvuru bir daha aday olmaz). Aynı grup varsa üstüne eklenir.
         $stat = $pdo->prepare(
             'INSERT INTO booking_stats (center_id, month, booking_type, country, bookings, participants, confirmed, cancelled)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -138,36 +178,62 @@ function purge_run(bool $dry_run, string $run_by): array
             ]);
         }
 
-        // 2) Başvuruları sil. "?, ?, ?" listesi yalnızca sayıya göre üretilir; değerler "?" ile gider.
-        // Tarih koşulu DELETE'te tekrar edilir: okuma ile silme arasında tarihi değişen
-        // (ör. ziyaret günü ileri alınan) bir başvuru yanlışlıkla silinmesin.
-        $deleted = 0;
-        foreach (array_chunk(array_column($rows, 'id'), PURGE_CHUNK) as $chunk) {
-            $marks = implode(', ', array_fill(0, count($chunk), '?'));
-            $del = $pdo->prepare(
-                'DELETE b FROM bookings b LEFT JOIN events ev ON ev.id = b.event_id
-                  WHERE b.id IN (' . $marks . ') AND ' . PURGE_DATE_SQL . ' < ?'
+        // 2) Onaylı başvurular: iletişim bilgileri silinir, kayıt arşive alınır.
+        // Durum ve tarih koşulu tekrar edilir: okuma ile yazma arasında durumu/tarihi değişen
+        // bir başvuru yanlış işlenmesin.
+        $archived = 0;
+        foreach (array_chunk($archive_ids, PURGE_CHUNK) as $chunk) {
+            $upd = $pdo->prepare(
+                "UPDATE bookings b LEFT JOIN events ev ON ev.id = b.event_id
+                    SET b.phone = '', b.email = NULL, b.city = '', b.notes = NULL, b.admin_note = NULL,
+                        b.archived_at = NOW()
+                  WHERE b.id IN (" . purge_marks($chunk) . ") AND b.status = 'processed'
+                    AND b.archived_at IS NULL AND " . PURGE_DATE_SQL . ' < ?'
             );
-            $del->execute(array_merge(array_map('intval', $chunk), [$cutoff]));
+            $upd->execute(array_merge($chunk, [$cutoff]));
+            $archived += $upd->rowCount();
+        }
+
+        // 3) Diğerleri tamamen silinir
+        $deleted = 0;
+        foreach (array_chunk($delete_ids, PURGE_CHUNK) as $chunk) {
+            $del = $pdo->prepare(
+                "DELETE b FROM bookings b LEFT JOIN events ev ON ev.id = b.event_id
+                  WHERE b.id IN (" . purge_marks($chunk) . ") AND (b.status <> 'processed' OR ?)
+                    AND b.archived_at IS NULL AND " . PURGE_DATE_SQL . ' < ?'
+            );
+            $del->execute(array_merge($chunk, [$archive_expired ? 1 : 0, $cutoff]));
             $deleted += $del->rowCount();
         }
-        $result['bookings'] = $deleted;
 
-        // 3) Silme kaydı: her otomatik çalışma kaydedilir (0 silinse bile; periyodik silmenin
-        //    yapıldığının kanıtı). İçinde kişisel veri yok: yalnızca sayı, kural ve kim çalıştırdı.
+        // 4) Arşiv süresi dolduysa arşiv de silinir (sayıları 1. adımda zaten alınmıştı)
+        $archive_deleted = 0;
+        if ($archive_expired) {
+            $archive_deleted = $pdo->exec('DELETE FROM bookings WHERE archived_at IS NOT NULL');
+        }
+        $result['archived'] = $archived;
+        $result['deleted']  = $deleted;
+        $result['total']    = $archived + $deleted;
+        $result['archive_deleted'] = $archive_deleted;
+
+        // 5) Silme kaydı: her otomatik çalışma kaydedilir (0 olsa bile; periyodik silmenin
+        //    yapıldığının kanıtı). Kişisel veri yok: yalnızca sayı, kural ve kim çalıştırdı.
+        $rule = 'Automatic purge: date before ' . $cutoff . ' (kept ' . $result['keep_days'] . ' days). '
+            . $deleted . ' deleted, ' . $archived . ' confirmed archived without contact details'
+            . ($archive_deleted > 0 ? ', ' . $archive_deleted . ' deleted from archive (archive ended ' . $until . ')' : '');
         $pdo->prepare('INSERT INTO purge_log (run_by, deleted_count, rule) VALUES (?, ?, ?)')
-            ->execute([mb_substr($run_by, 0, 60), $deleted,
-                'Automatic purge: event/visit date before ' . $cutoff . ' (kept ' . $result['keep_days'] . ' days after the date)']);
+            ->execute([mb_substr($run_by, 0, 60), $deleted + $archived + $archive_deleted, mb_substr($rule, 0, 255)]);
 
-        // 4) 3 yıldan eski silme kayıtları ve süresi dolmuş şifre sıfırlama kodları
+        // 6) 3 yıldan eski silme kayıtları ve süresi dolmuş şifre sıfırlama kodları
         $stmt = $pdo->prepare('DELETE FROM purge_log WHERE run_at < ?');
         $stmt->execute([$log_cutoff]);
         $result['logs_removed'] = $stmt->rowCount();
         $result['resets_removed'] = $pdo->exec('DELETE FROM password_resets WHERE expires_at < NOW()');
 
-        // 5) Son çalışma zamanı (panelde "6 aydır silme yapılmadı" uyarısı için)
+        // 7) Son çalışma zamanı (panelde "6 aydır silme yapılmadı" uyarısı için)
+        $now = date('Y-m-d H:i:s');
         $pdo->prepare('INSERT INTO settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = ?')
-            ->execute(['last_purge_at', date('Y-m-d H:i:s'), date('Y-m-d H:i:s')]);
+            ->execute(['last_purge_at', $now, $now]);
 
         $pdo->commit();
     } catch (Throwable $ex) {
@@ -179,9 +245,16 @@ function purge_run(bool $dry_run, string $run_by): array
         db()->query("SELECT RELEASE_LOCK('a4n_purge')");
     }
 
-    // Teknik log: yalnızca sayı (kişisel veri yok)
-    app_log('INFO', 'Purge by ' . $run_by . ': ' . $result['bookings'] . ' applications deleted (cutoff ' . $cutoff . ')');
+    // Teknik log: yalnızca sayılar (kişisel veri yok)
+    app_log('INFO', 'Purge by ' . $run_by . ': ' . $result['deleted'] . ' deleted, ' . $result['archived']
+        . ' archived, ' . $result['archive_deleted'] . ' deleted from archive (cutoff ' . $cutoff . ')');
     return $result;
+}
+
+// Arşivdeki (iletişim bilgisi silinmiş, onaylı) başvuru sayısı
+function purge_archive_count(): int
+{
+    return (int) db()->query('SELECT COUNT(*) FROM bookings WHERE archived_at IS NOT NULL')->fetchColumn();
 }
 
 // Son otomatik silmenin zamanı ('Y-m-d H:i:s') veya hiç çalışmadıysa null

@@ -362,7 +362,7 @@ return [
     'privacy.recipients_title' => 'Who can see it',
     'privacy.recipients_text'  => "Your application can be seen only by the staff of the nature center you apply to (a partner organisation of the project in Türkiye, Bulgaria, Georgia, Moldova or Romania) and by the site administrators of the Lead Partner. It is not shared with anyone else for any other purpose. The data is stored on the website's server.",
     'privacy.retention_title' => 'How long we keep it',
-    'privacy.retention_text'  => "When the date of the event or visit has passed and the data is no longer needed, it is deleted in the next periodic deletion. Periodic deletion runs at least every six months. A record of each deletion, without any personal data, is kept for three years.",
+    'privacy.retention_text'  => "When the date of the event or visit has passed, your phone number, email, city and notes are deleted within six months at the latest. If your application was not confirmed or was cancelled, it is deleted completely at that time. If it was confirmed, only your name or organisation, the center, the date, the number of participants and the country are kept until {until} as proof for the audit of this EU-funded project, and are then deleted. Periodic deletion runs at least every six months. A record of each deletion, without any personal data, is kept for three years.",
     'privacy.rights_title'   => 'Your rights',
     'privacy.rights_text'    => "You can ask whether we hold your data, ask for a copy, ask us to correct or delete it, and withdraw your consent at any time. Please write to {email} and include your reference number if you have one. We answer within 30 days.",
     'privacy.cookies_title'  => 'Cookies',
