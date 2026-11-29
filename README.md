@@ -99,6 +99,7 @@ cd /d C:\laragon\www\all4nature
 mysql -u root all4nature < database\updates\2026-11-28-center-map.sql
 mysql -u root all4nature < database\updates\2026-11-29-stage3.sql
 mysql -u root all4nature < database\updates\2026-11-29-users-full-name.sql
+mysql -u root all4nature < database\updates\2026-11-29-center-addresses.sql
 ```
 (Her dosya bir kez çalıştırılır. Yanlışlıkla iki kez çalıştırırsan hata verebilir; sorun değil, değişiklik zaten yapılmış demektir.)
 

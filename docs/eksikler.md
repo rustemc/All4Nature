@@ -91,3 +91,10 @@
 | kvkk.md | Aydınlatma metni (TR, BG, RO, KA) |
 | Site arayüzü (lang/*.php) | Menü, butonlar, form etiketleri, hata mesajları, çerez bandı, onay e-postası şablonu (yönetim paneli çevrilmez, yalnızca İngilizce) |
 | icerik-tr.md / Yasal beyanlar | Fon ibaresi, disclaimer [DOĞRULA: Programın bu metinlerin resmî çevirileri var mı?] |
+
+## Merkez adresleri (2026-11-29)
+- Sulina Visitor Center'ın sokak adresi kaynaklarda yok. Sitede şimdilik adres boş,
+  harita linki Sulina kasabasını gösteriyor. DDBRA'dan adres gelince panelden
+  (Centers → Sulina) girilecek.
+- Yıldız Dağı merkezi için belgede yalnızca "Derekoy Village" yazıyor; harita köyü gösterir.
+  Tam konum (pin) bilinirse panelden harita metni güncellenebilir.

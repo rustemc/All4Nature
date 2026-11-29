@@ -68,6 +68,8 @@ return [
     'about.programme'    => 'The programme',
     'about.programme_text' => 'All4Nature (Project ID: BSB00963) is co-funded by the European Union through the Interreg NEXT Black Sea Basin Programme, under the programme priority "Clean and Green Region". The project runs from 11/04/2026 to 10/04/2028 (24 months).',
     'about.lead'         => 'Lead Partner',
+    'about.fact_budget'  => 'Total budget',
+    'about.fact_eu'      => 'Interreg funds (90%)',
 
     // --- Merkezler ---
     'centers.title'      => 'Nature Centers',
