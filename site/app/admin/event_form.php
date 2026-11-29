@@ -44,6 +44,7 @@ if (!$is_new) {
         'booking_until' => (string) $row['booking_until'],
         'status'        => $row['status'],
     ];
+    $original_center_id = (int) $row['center_id'];   // kayıttaki merkez (başvurulu etkinlik taşınamaz)
     $stmt = db()->prepare('SELECT lang, title, description FROM event_translations WHERE event_id = ?');
     $stmt->execute([$id]);
     $translations = translations_by_lang($stmt->fetchAll());
@@ -115,6 +116,10 @@ if (is_post()) {
     // --- Sunucu tarafı doğrulama (tarayıcıdaki kontrollere güvenilmez) ---
     if (!in_array($event['center_id'], $center_ids, true)) {
         $errors['center_id'] = at('events.err_center');
+    } elseif (!$is_new && $booking_count > 0 && $event['center_id'] !== $original_center_id) {
+        // Başvurusu olan etkinlik başka merkeze taşınamaz: başvurular eski merkezde kalır,
+        // iki merkezin editörü arasında bölünürdü
+        $errors['center_id'] = at('events.err_center_has_bookings');
     }
     if (!in_array($event['event_type_id'], $type_ids, true)) {
         $errors['event_type_id'] = at('events.err_type');

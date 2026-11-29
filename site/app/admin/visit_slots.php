@@ -100,6 +100,21 @@ if (is_post()) {
             $add_errors['weekdays'] = at('slots.err_weekday');
         }
         if (!$add_errors) {
+            // Aynı gün, saatleri çakışan ikinci bir ziyaret saati eklenemez
+            // (yoksa o saatin kontenjanı sitede iki kez sayılırdı)
+            $stmt = db()->prepare(
+                'SELECT COUNT(*) FROM visit_slots
+                  WHERE center_id = ? AND weekday = ? AND start_time < ? AND end_time > ?'
+            );
+            foreach ($add['weekdays'] as $day) {
+                $stmt->execute([$center_id, $day, $add['end_time'], $add['start_time']]);
+                if ((int) $stmt->fetchColumn() > 0) {
+                    $add_errors['weekdays'] = at('slots.err_overlap', ['day' => at('day.' . $day)]);
+                    break;
+                }
+            }
+        }
+        if (!$add_errors) {
             // Her seçilen gün için bir satır; hepsi birlikte kaydedilir ya da hiçbiri
             $pdo = db();
             $pdo->beginTransaction();

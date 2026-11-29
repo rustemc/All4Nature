@@ -22,6 +22,7 @@ return [
     'common.prev'         => 'Previous',
     'common.next'         => 'Next',
     'common.page_of'      => 'Page {page} of {pages}',
+    'common.form_expired' => 'This form has expired. Please go back, reload the page and try again.',
     'common.fix_errors'   => 'Please correct the highlighted fields.',
     'common.not_found'    => 'The page or record you are looking for does not exist.',
     'common.forbidden'    => 'You do not have permission to open this page.',
@@ -372,6 +373,9 @@ return [
     'centers.err_email'   => 'Enter a valid e-mail address (at most 190 characters).',
     'centers.err_capacity' => 'Leave empty or enter a whole number from 0 to {max}.',
     'centers.err_sort'    => 'Enter a whole number from 0 to 9999.',
+
+    'slots.err_overlap'   => 'There is already a time slot on {day} that overlaps these hours. Edit that slot instead.',
+    'events.err_center_has_bookings' => 'This event already has bookings, so its center cannot be changed.',
 
     // === AŞAMA 3: HABERLER ===
     'news.title'          => 'News',

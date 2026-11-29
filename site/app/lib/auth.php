@@ -43,15 +43,17 @@ function make_password_hash(string $password): string
 // hızla kilitlenir; ama bir yabancı başka yerden 5 yanlış deneme yaparak gerçek
 // admini sürekli dışarıda bırakamaz (kullanıcı adı sınırı daha yüksek).
 // Süre SQL içinde hesaplanır: PHP ile MySQL saat dilimi farklı olsa da doğru çıkar.
-function login_lock_remaining(string $username, int $allowed = LOGIN_MAX_FAILURES): int
+// $including_current: şu anki deneme zaten kaydedildiyse true (sınırlar 1 artar).
+function login_lock_remaining(string $username, bool $including_current = false): int
 {
+    $extra = $including_current ? 1 : 0;
     $checks = [
         ['SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, NOW(), MIN(attempted_at) + INTERVAL ? SECOND) AS wait_s
              FROM login_attempts WHERE ip_hash = ? AND attempted_at > (NOW() - INTERVAL ? SECOND)',
-         [LOGIN_LOCK_SECONDS, ip_hash(), LOGIN_LOCK_SECONDS], $allowed],
+         [LOGIN_LOCK_SECONDS, ip_hash(), LOGIN_LOCK_SECONDS], LOGIN_MAX_FAILURES + $extra],
         ['SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, NOW(), MIN(attempted_at) + INTERVAL ? SECOND) AS wait_s
              FROM login_attempts WHERE username = ? AND attempted_at > (NOW() - INTERVAL ? SECOND)',
-         [LOGIN_LOCK_SECONDS, $username, LOGIN_LOCK_SECONDS], LOGIN_MAX_PER_USER],
+         [LOGIN_LOCK_SECONDS, $username, LOGIN_LOCK_SECONDS], LOGIN_MAX_PER_USER + $extra],
     ];
     $wait = 0;
     foreach ($checks as [$sql, $args, $limit]) {
@@ -88,7 +90,7 @@ function attempt_login(string $username, string $password): array
 {
     $attempt_id = record_login_attempt($username);
     // Bu deneme dahil sayılır: 6. deneme (5 hatadan sonra) kilide takılır
-    $wait = login_lock_remaining($username, LOGIN_MAX_FAILURES + 1);
+    $wait = login_lock_remaining($username, true);
     if ($wait > 0) {
         return ['locked' => $wait];           // kilitliyken şifre hiç kontrol edilmez
     }

@@ -36,6 +36,8 @@ function csrf_check(): void
     if (!csrf_valid()) {
         app_log('WARNING', 'CSRF token mismatch on ' . current_path());
         http_response_code(400);
-        exit(e(t('form.expired')));
+        // Panel yalnızca İngilizce olduğu için panelde panel metni kullanılır
+        $in_admin = current_path() === 'admin' || strpos(current_path(), 'admin/') === 0;
+        exit(e($in_admin ? at('common.form_expired') : t('form.expired')));
     }
 }

@@ -20,7 +20,7 @@ if (!app_key_ok()) {
 } elseif (is_post()) {
     csrf_check();
     $username = mb_substr(post_str('username'), 0, 60);
-    $password = (string) ($_POST['password'] ?? '');
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
     $result = attempt_login($username, $password);
     if (isset($result['user'])) {
