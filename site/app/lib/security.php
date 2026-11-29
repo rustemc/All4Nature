@@ -14,8 +14,12 @@ function send_security_headers(): void
     header('Referrer-Policy: strict-origin-when-cross-origin'); // başka siteye giderken tam adres (ör. şifre sıfırlama kodu) gönderilmesin
     // Site kamera, mikrofon, konum vb. kullanmıyor; sayfaya sızan bir kod da kullanamasın
     header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
-    // Başka bir sitenin açtığı pencere bu sayfaya erişemesin
-    header('Cross-Origin-Opener-Policy: same-origin');
+    // Başka bir sitenin açtığı pencere bu sayfaya erişemesin. Tarayıcı bunu yalnızca
+    // HTTPS'te dikkate alır; http://...test adresinde konsola gereksiz hata yazmasın diye
+    // yalnızca HTTPS'te gönderilir.
+    if (is_https()) {
+        header('Cross-Origin-Opener-Policy: same-origin');
+    }
     header('Content-Security-Policy: ' . content_security_policy());
 
     // HSTS: tarayıcı bu siteye bundan sonra 1 yıl yalnızca HTTPS ile bağlanır.
