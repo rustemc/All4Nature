@@ -8,7 +8,7 @@ etkinlik/rezervasyon sistemi.
 - Kod: [site/](site/)
 
 > Bu dosya aşama aşama büyüyecek. Şu an: **Aşama 4** (başvuru ve ziyaret randevusu formları, e-postalar, paneldeki başvuru listesi).
-> cPanel'e yükleme, HTTPS, ilk admin ve yedek alma bölümleri ilgili aşamalarda eklenecek.
+> **Canlıya alma** (cPanel, HTTPS, veritabanı, SMTP, cron, yedek, geri alma): [docs/yayina-alma.md](docs/yayina-alma.md)
 
 ---
 
@@ -126,7 +126,7 @@ php app\tools\purge.php
 php app\tools\purge.php --run
 ```
 İlki yalnızca DENEME'dir (hiçbir şey silinmez); ikincisi gerçekten siler. Panelde: **Veri saklama**
-(yalnızca site yöneticisi). Canlıda cron ile ayda bir `--run` çalışacak (Aşama 6). Ayrıntı: docs/kararlar.md.
+(yalnızca site yöneticisi). Canlıda cron ile ayda bir `--run` çalışır (kurulumu: docs/yayina-alma.md, 10. bölüm). Ayrıntı: docs/kararlar.md.
 
 ## Klasörler (kısa)
 | Klasör | Ne var |

@@ -9,6 +9,10 @@ if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_U
     return false;
 }
 
+// Bu klasörün (internete açık klasör) yolu. cPanel'de içerik public_html'e konsa da
+// yüklenen dosyalar ve CSS/JS doğru yerde aranır (bkz. docs/yayina-alma.md).
+define('PUBLIC_DIR', __DIR__);
+
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 $routes = require APP_DIR . '/routes.php';

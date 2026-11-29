@@ -34,7 +34,7 @@ function url(string $path = ''): string
 // değişince tarayıcı eski kopyayı kullanmaz.
 function asset(string $path): string
 {
-    $file = dirname(APP_DIR) . '/public/assets/' . ltrim($path, '/');
+    $file = PUBLIC_DIR . '/assets/' . ltrim($path, '/');
     $version = is_file($file) ? filemtime($file) : 0;
     return '/assets/' . ltrim($path, '/') . '?v=' . $version;
 }

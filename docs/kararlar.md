@@ -464,3 +464,18 @@
 - GA hesabı açılınca (Aşama 6): GA'da veri saklama süresini en kısa seçeneğe (2 ay) ayarla; kimliği
   config.php `analytics_id`'ye yaz.
 - DB güncellemesi: `2026-11-29-visitor-counter.sql` (Aşama 1'deki boş visitor_stats tablosunu değiştirir).
+
+## 2026-11-29 — Aşama 6: yayına alma rehberi
+- Rehber: `docs/yayina-alma.md` (cPanel'li paylaşımlı hosting varsayımıyla; hosting henüz seçilmedi).
+- Sıra kuralı: **önce SSL, sonra ilk admin.** `env=production` oturum çerezini yalnızca HTTPS'te gönderir.
+- Yükleme paketi: `git archive --format=zip ... HEAD:site` (config.php, loglar, yerel yüklemeler pakete girmez).
+- İki klasör düzeni: A) belge kökü `site/public` (önerilen), B) `public/` içeriği `public_html`'e, `app/` ve
+  `database/` bir üst klasöre. B için kod düzeltmesi: `PUBLIC_DIR` sabiti (`public/index.php` tanımlar;
+  `asset()` ve `upload_path()` bunu kullanır). Önceden yol `../public` olarak sabitti; B düzeninde yüklenen
+  dosyalar yanlış yere yazılırdı.
+- Yeni kurulumda yalnızca `schema.sql` + `seed.sql`; `database/updates/` yalnızca eski kurulumları günceller
+  (temiz kurulumda panel eksik güncelleme göstermiyor, bulutta doğrulandı).
+- Tek cron: ayda bir `purge.php --run` (önce deneme). Yedekler 6 aydan eski olmamalı (KVKK).
+- Önerilen PHP: 8.3 (8.2'nin güvenlik desteği 2026 sonunda bitiyor). E-posta: hosting posta kutusu
+  (`noreply@alanadi`), SPF/DKIM/DMARC zorunlu adım.
+
