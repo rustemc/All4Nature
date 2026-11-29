@@ -82,7 +82,7 @@ function upload_path(string $kind, string $stored_name): string
     if (!preg_match('/^[a-f0-9]{32}\.(pdf|jpg|png)$/', $stored_name)) {
         throw new InvalidArgumentException('Invalid stored file name');
     }
-    return dirname(APP_DIR) . '/public/uploads/' . UPLOAD_KINDS[$kind]['dir'] . '/' . $stored_name;
+    return PUBLIC_DIR . '/uploads/' . UPLOAD_KINDS[$kind]['dir'] . '/' . $stored_name;
 }
 
 // Sitede kullanılacak adres: /uploads/resources/a1b2...pdf

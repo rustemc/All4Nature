@@ -5,6 +5,11 @@
 
 define('APP_DIR', __DIR__);
 define('LOG_DIR', APP_DIR . '/logs');
+// İnternete açık klasör. Normalde public/index.php tanımlar (cPanel'de public_html olabilir);
+// tanımlanmamışsa yerel klasör düzeni varsayılır.
+if (!defined('PUBLIC_DIR')) {
+    define('PUBLIC_DIR', dirname(APP_DIR) . '/public');
+}
 
 // --- Ayar dosyası -------------------------------------------------------
 if (!is_file(APP_DIR . '/config.php')) {
