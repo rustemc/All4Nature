@@ -1233,6 +1233,12 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     .book-aside { position: static; }
 }
 
+/* Tarayıcının kendi çizdiği öğeler (tarih seçici takvim simgesi, kaydırma çubuğu) sitenin
+   seçili temasına uysun. Yoksa işletim sistemi karanlıkken site açık temada kalınca takvim
+   simgesi beyaz çıkıp beyaz alanda görünmez olur. Karanlık temada Bootstrap color-scheme: dark verir. */
+:root { color-scheme: light; }
+[data-bs-theme="dark"] { color-scheme: dark; }
+
 /* === KARANLIK TEMA ===
    <html data-bs-theme="dark"> olduğunda geçerli (header.php'deki betik ve main.js ayarlar).
    Bootstrap'in kendi karanlık renkleri (form alanları, açılır menü) otomatik gelir; burada
@@ -1306,6 +1312,11 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 [data-bs-theme="dark"] .book-check .form-check-input:checked { background-color: #3E7A62; border-color: #3E7A62; }
 [data-bs-theme="dark"] .btn-check:checked + .slot-label { background: #3E7A62; border-color: #3E7A62; }
 [data-bs-theme="dark"] .book-form { box-shadow: none; }
+
+/* Footer'daki ortak logoları beyaz kutuda kalır; kutudaki kısa adlar koyu kalmalı
+   (karanlıktaki açık gri beyaz üstünde okunmuyordu) */
+[data-bs-theme="dark"] .partner-strip a { color: #4F5F59; }
+[data-bs-theme="dark"] .partner-strip a:hover .partner-strip-name { color: #1E3B30; }
 
 /* Düğme ve gölgeler: karanlıkta gölge gereksiz */
 [data-bs-theme="dark"] .center-card, [data-bs-theme="dark"] .news-card, [data-bs-theme="dark"] .event-card { box-shadow: none; }
