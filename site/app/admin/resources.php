@@ -40,14 +40,14 @@ foreach ($stmt->fetchAll() as $row) {
 
 require __DIR__ . '/templates/top.php';
 ?>
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+<div class="admin-page-head">
     <h1 class="h3 mb-0"><?= e(at('resources.title')) ?></h1>
-    <a class="btn btn-accent btn-sm" href="<?= e(url('admin/resources/new')) ?>"><?= e(at('resources.new')) ?></a>
+    <a class="btn btn-accent btn-sm admin-btn-icon" href="<?= e(url('admin/resources/new')) ?>"><?= admin_icon('plus') ?><?= e(at('resources.new')) ?></a>
 </div>
 <p class="text-muted"><?= e(at('resources.intro')) ?></p>
 
 <?php if (!$resources): ?>
-    <p><?= e(at('resources.none')) ?></p>
+    <p class="admin-empty"><?= e(at('resources.none')) ?></p>
 <?php else: ?>
     <div class="table-responsive admin-table-wrap">
         <table class="table align-middle admin-table">

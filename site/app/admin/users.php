@@ -14,13 +14,13 @@ $users = db()->query(
 
 require __DIR__ . '/templates/top.php';
 ?>
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+<div class="admin-page-head">
     <h1 class="h3 mb-0"><?= e(at('users.title')) ?></h1>
-    <a class="btn btn-accent btn-sm" href="<?= e(url('admin/users/new')) ?>"><?= e(at('users.new')) ?></a>
+    <a class="btn btn-accent btn-sm admin-btn-icon" href="<?= e(url('admin/users/new')) ?>"><?= admin_icon('plus') ?><?= e(at('users.new')) ?></a>
 </div>
 
 <?php if (!$users): ?>
-    <p><?= e(at('users.none')) ?></p>
+    <p class="admin-empty"><?= e(at('users.none')) ?></p>
 <?php else: ?>
     <div class="table-responsive admin-table-wrap">
         <table class="table align-middle admin-table">

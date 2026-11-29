@@ -30,7 +30,7 @@
     });
 })();
 
-// 3) Yazarken anlık kontrol: data-live="full_name|username|email|password|confirm|key" yazılı
+// 3) Yazarken anlık kontrol: data-live="full_name|username|email|password|confirm" yazılı
 //    alanlarda her tuşa basıldığında alanın altında yeşil (uygun) veya kırmızı
 //    (uygun değil) bir not çıkar. Kurallar ve metinler sayfanın altındaki
 //    #live-check-config JSON'undan gelir (lang/admin.php + sunucudaki sınırlar).
@@ -117,15 +117,6 @@
             }
             return { ok: true, text: cfg.msg.ok };
         }
-        if (kind === 'key') {
-            if (value !== value.trim()) {
-                return { ok: false, text: cfg.msg.key_space };
-            }
-            if (value.length < cfg.key_min) {
-                return { ok: false, text: fill(cfg.msg.key_short, { count: value.length, n: cfg.key_min }) };
-            }
-            return { ok: true, text: cfg.msg.key_note };
-        }
         return null;
     }
 
@@ -154,6 +145,14 @@
         if (serverError) {
             serverError.remove();
         }
+
+        // Alanın altındaki açıklama (form-text) not görünürken gizlenir; aynı şey iki kez yazmasın
+        (input.getAttribute('aria-describedby') || '').split(' ').forEach(function (id) {
+            var help = id ? document.getElementById(id) : null;
+            if (help && help.classList.contains('form-text')) {
+                help.hidden = result !== null;
+            }
+        });
 
         input.classList.remove('is-valid', 'is-invalid');
         if (result === null) {

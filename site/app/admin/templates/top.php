@@ -42,7 +42,7 @@ $flash = take_flash();
 <a class="visually-hidden-focusable skip-link" href="#main"><?= e(at('panel.skip')) ?></a>
 
 <header class="admin-top">
-    <div class="container-fluid d-flex align-items-center gap-3">
+    <div class="admin-top-inner">
         <a class="admin-brand" href="<?= e(url('admin')) ?>">
             <img src="<?= e(asset('img/logo-programme-all4nature.jpg')) ?>"
                  alt="Interreg NEXT Black Sea Basin, Co-funded by the European Union | All4Nature"
@@ -50,12 +50,19 @@ $flash = take_flash();
             <span><?= e(at('panel.name')) ?></span>
         </a>
         <?php if ($me): ?>
-            <button class="btn btn-sm btn-outline-secondary d-lg-none ms-auto" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav"
-                    aria-expanded="false"><?= e(at('panel.menu')) ?></button>
-            <div class="ms-lg-auto d-none d-lg-flex align-items-center gap-3 small">
-                <span class="text-muted"><?= e(at('panel.signed_in_as', ['name' => user_display_name($me)])) ?></span>
-                <a href="<?= e(url('')) ?>" target="_blank" rel="noopener"><?= e(at('panel.view_site')) ?></a>
+            <div class="admin-top-actions">
+                <a class="btn btn-ghost btn-sm admin-btn-icon" href="<?= e(url('')) ?>" target="_blank" rel="noopener">
+                    <?= admin_icon('external') ?><span class="d-none d-sm-inline"><?= e(at('panel.view_site')) ?></span>
+                    <span class="visually-hidden d-sm-none"><?= e(at('panel.view_site')) ?></span>
+                </a>
+                <span class="admin-user d-none d-lg-flex" title="<?= e(at('panel.signed_in_as', ['name' => user_display_name($me)])) ?>">
+                    <span class="admin-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(user_display_name($me), 0, 1))) ?></span>
+                    <span class="visually-hidden"><?= e(at('panel.signed_in_as', ['name' => user_display_name($me)])) ?></span>
+                    <span aria-hidden="true"><?= e(user_display_name($me)) ?></span>
+                </span>
+                <button class="btn btn-accent btn-sm admin-btn-icon d-lg-none" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav"
+                        aria-expanded="false"><?= admin_icon('menu') ?><?= e(at('panel.menu')) ?></button>
             </div>
         <?php endif; ?>
     </div>
@@ -69,15 +76,15 @@ $flash = take_flash();
                     <?php if ($nav_admin_only && $me['role'] !== 'admin') { continue; } ?>
                     <li>
                         <a href="<?= e(url($nav_path)) ?>" class="<?= $active === $nav_id ? 'active' : '' ?>"
-                           <?= $active === $nav_id ? 'aria-current="page"' : '' ?>><?= e(at($nav_label)) ?></a>
+                           <?= $active === $nav_id ? 'aria-current="page"' : '' ?>><?= admin_icon($nav_id) ?><?= e(at($nav_label)) ?></a>
                     </li>
                 <?php endforeach; ?>
-                <li class="mt-3">
+                <li class="admin-nav-end">
                     <!-- Çıkış POST ile yapılır (CSRF korumalı): başka bir site
                          gizli bir linkle seni panelden çıkaramaz -->
                     <form method="post" action="<?= e(url('admin/logout')) ?>">
                         <?= csrf_field() ?>
-                        <button type="submit" class="admin-nav-logout"><?= e(at('nav.logout')) ?></button>
+                        <button type="submit" class="admin-nav-logout"><?= admin_icon('logout') ?><?= e(at('nav.logout')) ?></button>
                     </form>
                 </li>
             </ul>

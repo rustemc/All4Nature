@@ -186,7 +186,6 @@ function live_check_config(): array
         'full_name_min'    => 2,
         'password_min'     => PASSWORD_MIN_LENGTH,
         'password_max'     => PASSWORD_MAX_LENGTH,
-        'key_min'          => 32,                      // app_key_ok() ile aynı
         'msg' => [
             'too_short'      => at('live.too_short'),
             'username_chars' => at('live.username_chars'),
@@ -194,11 +193,8 @@ function live_check_config(): array
             'email'          => at('live.email'),
             'ok'             => at('live.ok'),
             'match'          => at('live.match'),
-            'mismatch'       => at('password.mismatch'),
-            'too_long'       => at('password.too_long', ['n' => PASSWORD_MAX_LENGTH]),
-            'key_short'      => at('live.key_short'),
-            'key_space'      => at('live.key_space'),
-            'key_note'       => at('live.key_note'),
+            'mismatch'       => at('live.mismatch'),
+            'too_long'       => at('live.too_long'),
         ],
     ];
 }

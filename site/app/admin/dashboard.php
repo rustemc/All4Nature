@@ -70,31 +70,27 @@ function dashboard_range(string $from, string $to): string
 
 require __DIR__ . '/templates/top.php';
 ?>
-<h1 class="h3 mb-2"><?= e(at('dashboard.title')) ?></h1>
-<p class="mb-4">
-    <?= e(at('dashboard.welcome', ['name' => user_display_name($me)])) ?>
-    <span class="text-muted">
-        <?= e(at('dashboard.role', ['role' => at('role.' . $me['role'])])) ?><?php if ($scope !== null): ?>,
-        <?= e(at('dashboard.center', ['center' => $me['center_name'] ?? '—'])) ?><?php endif; ?>
-    </span>
-</p>
+<h1 class="h3 mb-4"><?= e(at('dashboard.welcome', ['name' => user_display_name($me)])) ?></h1>
 
 <!-- Kısa sayılar: her kutu ilgili listeye gider -->
 <div class="row g-3 mb-4">
     <div class="col-sm-4">
         <a class="admin-stat" href="<?= e(url('admin/events')) ?>">
+            <span class="admin-stat-icon"><?= admin_icon('events') ?></span>
             <span class="admin-stat-number"><?= $events_this_month ?></span>
             <span class="admin-stat-label"><?= e(at('dashboard.events_month')) ?></span>
         </a>
     </div>
     <div class="col-sm-4">
         <a class="admin-stat" href="<?= e(url('admin/news')) ?>">
+            <span class="admin-stat-icon"><?= admin_icon('news') ?></span>
             <span class="admin-stat-number"><?= $news_published ?></span>
             <span class="admin-stat-label"><?= e(at('dashboard.news_published')) ?></span>
         </a>
     </div>
     <div class="col-sm-4">
         <a class="admin-stat" href="<?= e(url('admin/resources')) ?>">
+            <span class="admin-stat-icon"><?= admin_icon('resources') ?></span>
             <span class="admin-stat-number"><?= $resources_count ?></span>
             <span class="admin-stat-label"><?= e(at('dashboard.resources')) ?></span>
         </a>
@@ -106,7 +102,7 @@ require __DIR__ . '/templates/top.php';
         <div class="admin-card h-100">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                 <h2 class="h5 mb-0" id="dash-events"><?= e(at('dashboard.upcoming_events')) ?></h2>
-                <a class="small" href="<?= e(url('admin/events/new')) ?>"><?= e(at('events.new')) ?></a>
+                <a class="btn btn-ghost btn-sm admin-btn-icon" href="<?= e(url('admin/events/new')) ?>"><?= admin_icon('plus') ?><?= e(at('events.new')) ?></a>
             </div>
             <?php if (!$upcoming): ?>
                 <p class="mb-0 text-muted"><?= e(at('dashboard.no_events')) ?></p>
@@ -114,7 +110,7 @@ require __DIR__ . '/templates/top.php';
                 <ul class="list-unstyled mb-2 admin-dash-list">
                     <?php foreach ($upcoming as $ev): ?>
                         <li>
-                            <a href="<?= e(url('admin/events/' . (int) $ev['id'])) ?>"><?= e($ev['title']) ?></a>
+                            <a class="admin-row-link" href="<?= e(url('admin/events/' . (int) $ev['id'])) ?>"><?= e($ev['title']) ?></a>
                             <div class="small text-muted">
                                 <?= e(dashboard_range($ev['start_date'], $ev['end_date'])) ?>
                                 <?= $ev['start_time'] !== null ? ' · ' . e(format_time($ev['start_time'])) : '' ?>
@@ -129,7 +125,7 @@ require __DIR__ . '/templates/top.php';
                         </li>
                     <?php endforeach; ?>
                 </ul>
-                <a class="small" href="<?= e(url('admin/events')) ?>"><?= e(at('dashboard.all_events')) ?></a>
+                <a class="btn btn-ghost btn-sm admin-btn-icon mt-2" href="<?= e(url('admin/events')) ?>"><?= e(at('dashboard.all_events')) ?><?= admin_icon('arrow') ?></a>
             <?php endif; ?>
         </div>
     </section>
@@ -138,7 +134,7 @@ require __DIR__ . '/templates/top.php';
         <div class="admin-card h-100">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                 <h2 class="h5 mb-0" id="dash-closed"><?= e(at('dashboard.closed_soon')) ?></h2>
-                <a class="small" href="<?= e(url('admin/closed-days')) ?>"><?= e(at('closed.add')) ?></a>
+                <a class="btn btn-ghost btn-sm admin-btn-icon" href="<?= e(url('admin/closed-days')) ?>"><?= admin_icon('plus') ?><?= e(at('closed.add')) ?></a>
             </div>
             <?php if (!$closed): ?>
                 <p class="mb-0 text-muted"><?= e(at('dashboard.no_closed')) ?></p>

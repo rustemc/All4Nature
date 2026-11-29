@@ -254,7 +254,7 @@ $fixed_center_name = $scope !== null && $centers ? $centers[0]['name'] : '';
 $title = $is_new ? at('events.new') : at('events.edit');
 require __DIR__ . '/templates/top.php';
 ?>
-<p><a href="<?= e(url('admin/events')) ?>">&larr; <?= e(at('events.title')) ?></a></p>
+<p><a class="admin-back" href="<?= e(url('admin/events')) ?>"><?= admin_icon('back') ?><?= e(at('events.title')) ?></a></p>
 <h1 class="h3 mb-3"><?= e($title) ?></h1>
 
 <?php if ($errors): ?>

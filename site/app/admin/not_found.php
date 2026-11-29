@@ -9,5 +9,5 @@ require __DIR__ . '/templates/top.php';
 ?>
 <h1 class="h3"><?= e(at('common.not_found_title')) ?></h1>
 <p><?= e(at('common.not_found')) ?></p>
-<p><a href="<?= e(url('admin')) ?>"><?= e(at('nav.dashboard')) ?></a></p>
+<p><a class="btn btn-accent btn-sm" href="<?= e(url('admin')) ?>"><?= e(at('nav.dashboard')) ?></a></p>
 <?php require __DIR__ . '/templates/bottom.php';

@@ -23,6 +23,7 @@ require APP_DIR . '/lib/lang.php';
 require APP_DIR . '/lib/centers.php';
 require APP_DIR . '/lib/csrf.php';
 require APP_DIR . '/lib/admin.php';
+require APP_DIR . '/lib/icons.php';
 require APP_DIR . '/lib/auth.php';
 require APP_DIR . '/lib/content.php';
 require APP_DIR . '/lib/uploads.php';

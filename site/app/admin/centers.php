@@ -24,7 +24,7 @@ require __DIR__ . '/templates/top.php';
 <p class="text-muted mb-3"><?= e(at('centers.intro')) ?></p>
 
 <?php if (!$rows): ?>
-    <p><?= e(at('centers.none')) ?></p>
+    <p class="admin-empty"><?= e(at('centers.none')) ?></p>
 <?php else: ?>
     <div class="table-responsive admin-table-wrap">
         <table class="table align-middle admin-table">

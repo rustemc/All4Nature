@@ -279,7 +279,7 @@ $resource_id = (int) $id;
 $title = $is_new ? at('resources.new') : at('resources.edit');
 require __DIR__ . '/templates/top.php';
 ?>
-<p><a href="<?= e(url('admin/resources')) ?>">&larr; <?= e(at('resources.title')) ?></a></p>
+<p><a class="admin-back" href="<?= e(url('admin/resources')) ?>"><?= admin_icon('back') ?><?= e(at('resources.title')) ?></a></p>
 <h1 class="h3 mb-3"><?= e($title) ?></h1>
 
 <?php if ($errors): ?>

@@ -81,9 +81,9 @@ $status_badge = ['scheduled' => 'text-bg-primary', 'completed' => 'text-bg-secon
 
 require __DIR__ . '/templates/top.php';
 ?>
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+<div class="admin-page-head">
     <h1 class="h3 mb-0"><?= e(at('events.title')) ?></h1>
-    <a class="btn btn-accent btn-sm" href="<?= e(url('admin/events/new')) ?>"><?= e(at('events.new')) ?></a>
+    <a class="btn btn-accent btn-sm admin-btn-icon" href="<?= e(url('admin/events/new')) ?>"><?= admin_icon('plus') ?><?= e(at('events.new')) ?></a>
 </div>
 
 <!-- Filtre formu GET ile gönderilir: yalnızca listeyi süzer, hiçbir şeyi değiştirmez -->
@@ -125,7 +125,7 @@ require __DIR__ . '/templates/top.php';
 <p class="small text-muted mb-2"><?= e(at('events.count', ['n' => $total])) ?></p>
 
 <?php if (!$events): ?>
-    <p><?= e(at('events.none')) ?></p>
+    <p class="admin-empty"><?= e(at('events.none')) ?></p>
 <?php else: ?>
     <div class="table-responsive admin-table-wrap">
         <table class="table align-middle admin-table admin-table-events">

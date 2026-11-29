@@ -234,7 +234,20 @@
 - Kurulum, kullanıcı ve şifre formlarında **yazarken anlık kontrol** (admin.js): her tuşta
   alan yeşil/kırmızı olur ve altında kısa not çıkar (çok kısa, geçersiz karakter, şifreler
   uyuşuyor mu...). Metinler lang/admin.php'den gelir. Asıl kontrol yine sunucuda.
-  Kurulum anahtarının DOĞRU olup olmadığı yazarken kontrol edilmez (yalnızca uzunluğu ve
-  baştaki/sondaki boşluk); yoksa sayfa anahtar tahmin etmeye yarardı. Kullanıcı adının
+  Kurulum anahtarı (setup key) yazarken hiç kontrol edilmez (sahibinin isteği; doğru/yanlış
+  demek sayfayı anahtar tahmin aracına çevirirdi). Notlar kısa: "Valid", "Too short (6/10)"
+  gibi; not görünürken alanın açıklama yazısı gizlenir. Kullanıcı adının
   "alınmış" olması da yalnızca kaydederken söylenir (aynı sebeple).
 - Güncelleme dosyası: database/updates/2026-11-29-users-full-name.sql
+
+### Yönetim paneli görünümü — 2026-11-29
+- Panel sitenin tasarım dilini kullanır: beyaz zemin, koyu orman yeşili sol menü (sitenin
+  alt şeridi gibi), seçili menü logodaki açık yeşil, Montserrat başlık/etiket/düğme,
+  hap şeklinde düğmeler, hafif gölgeli kartlar. Animasyon yok.
+- Simgeler dışarıdan indirilmez; app/lib/icons.php içinde elle çizilmiş küçük SVG'ler.
+- Düz link bırakılmadı: "View site", "geri" ve panodaki eylemler düğme. Sayfanın ana
+  düğmesi (ör. New event) başlığın hemen yanında.
+- Pano yalnızca "Welcome, Ad Soyad" der; rol yazısı kaldırıldı.
+- Açıklama metinleri kısaltıldı; renkleri koyulaştırıldı (okunurluk).
+- Şifresini unutan editörün şifresini site yöneticisi Users → kullanıcı → "Reset password"
+  ile yeniler. E-postayla "Şifremi unuttum" bağlantısı Aşama 4'te (e-posta kurulunca).

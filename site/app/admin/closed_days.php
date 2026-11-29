@@ -186,13 +186,13 @@ require __DIR__ . '/templates/top.php';
     <div class="mb-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
             <h2 class="h5 mb-0"><?= e($show_past ? at('closed.past') : at('closed.upcoming')) ?></h2>
-            <a class="small" href="<?= e(url(closed_days_page_path($filter, !$show_past))) ?>">
+            <a class="btn btn-ghost btn-sm" href="<?= e(url(closed_days_page_path($filter, !$show_past))) ?>">
                 <?= e($show_past ? at('closed.hide_past') : at('closed.show_past')) ?>
             </a>
         </div>
 
         <?php if (!$rows): ?>
-            <div class="admin-card"><p class="mb-0"><?= e(at('closed.none')) ?></p></div>
+            <p class="admin-empty"><?= e(at('closed.none')) ?></p>
         <?php else: ?>
             <div class="table-responsive admin-table-wrap">
                 <table class="table align-middle admin-table admin-table-closed">

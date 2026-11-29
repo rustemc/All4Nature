@@ -71,8 +71,7 @@ $bare  = true;
 require __DIR__ . '/templates/top.php';
 ?>
 <div class="admin-card admin-card-wide">
-    <h1 class="h4 mb-2"><?= e(at('setup.title')) ?></h1>
-    <p class="text-muted"><?= e(at('setup.intro')) ?></p>
+    <h1 class="h4 mb-4"><?= e(at('setup.title')) ?></h1>
     <?php if (isset($errors['general'])): ?>
         <div class="alert alert-danger" role="alert"><?= e($errors['general']) ?></div>
     <?php endif; ?>
@@ -82,7 +81,7 @@ require __DIR__ . '/templates/top.php';
             <div class="mb-3">
                 <label class="form-label" for="setup_key"><?= e(at('setup.key')) ?></label>
                 <input class="form-control<?= invalid_class($errors, 'setup_key') ?>" id="setup_key" name="setup_key"
-                       type="password" autocomplete="off" required data-live="key">
+                       type="password" autocomplete="off" required>
                 <?= field_error($errors, 'setup_key') ?>
             </div>
             <div class="mb-3">

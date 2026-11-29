@@ -145,7 +145,7 @@ if (is_post()) {
 $title = $is_new ? at('users.new') : at('users.edit');
 require __DIR__ . '/templates/top.php';
 ?>
-<p><a href="<?= e(url('admin/users')) ?>">&larr; <?= e(at('users.title')) ?></a></p>
+<p><a class="admin-back" href="<?= e(url('admin/users')) ?>"><?= admin_icon('back') ?><?= e(at('users.title')) ?></a></p>
 <h1 class="h3 mb-3"><?= e($title) ?></h1>
 
 <?php if ($errors): ?>

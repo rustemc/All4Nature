@@ -130,7 +130,7 @@ if (is_post()) {
 $title = at('centers.edit');
 require __DIR__ . '/templates/top.php';
 ?>
-<p><a href="<?= e(url('admin/centers')) ?>">&larr; <?= e(at('centers.title')) ?></a></p>
+<p><a class="admin-back" href="<?= e(url('admin/centers')) ?>"><?= admin_icon('back') ?><?= e(at('centers.title')) ?></a></p>
 <h1 class="h3 mb-3"><?= e($title) ?>: <?= e($translations['en']['name'] ?? '') ?></h1>
 
 <?php if ($errors): ?>
