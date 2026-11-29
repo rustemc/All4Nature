@@ -111,6 +111,7 @@ return [
     'footer.links'       => 'Quick links',
     'footer.contact'     => 'Contact',
     'footer.partners'    => 'Project partners',
+    'footer.visitors'   => "Site visitors",
     'footer.funding'     => 'The Interreg NEXT Black Sea Basin Programme is co-financed by the European Union through European funds.',
     'footer.disclaimer'  => 'The responsibility for the content of this material is that of the author(s). The content of this material does not necessarily represent the official position of the European Union. Reproduction is authorized, provided the source is acknowledged, and any changes are indicated.',
 
@@ -366,7 +367,7 @@ return [
     'privacy.rights_title'   => 'Your rights',
     'privacy.rights_text'    => "You can ask whether we hold your data, ask for a copy, ask us to correct or delete it, and withdraw your consent at any time. Please write to {email} and include your reference number if you have one. We answer within 30 days.",
     'privacy.cookies_title'  => 'Cookies',
-    'privacy.cookies_text'   => "The site uses one necessary cookie to remember your language and to protect the forms. Google Analytics cookies are only set if you choose \"Accept\" in the cookie banner. You can change your choice at any time with \"Cookie settings\" at the bottom of the page. The visitor counter on this site does not use cookies.",
+    'privacy.cookies_text'   => "The site uses one necessary cookie (a4n_session) to remember your language and to protect the forms. It is deleted when you close your browser. A second cookie (a4n_consent) remembers your choice in the cookie banner for six months.\nGoogle Analytics is loaded, and sets its cookies (_ga), only if you choose \"Accept\" in the cookie banner. These cookies are kept for at most six months and are used only for visitor statistics, not for advertising. If you choose \"Reject\", Google Analytics is not loaded at all. You can change your choice at any time with \"Cookie settings\" at the bottom of the page; if you withdraw your consent, the Google Analytics cookies are deleted.\nThe \"Site visitors\" counter at the bottom of the page does not use cookies and does not store your IP address. To count each visitor only once a day, your IP address and browser type are turned into a one-way code with a random key that changes every day. The codes of a day are deleted after that day; only the daily totals are kept.",
     'privacy.programme_title' => 'Personal data statement of the Interreg NEXT Black Sea Basin Programme',
     'privacy.updated'        => 'Last updated: {date}',
 ];

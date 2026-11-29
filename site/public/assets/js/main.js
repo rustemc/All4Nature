@@ -2,7 +2,7 @@
 // 1) Kaydırma efektleri: header gölgesi, ana sayfadaki manzara katmanları (parallax) ve
 //    merkezler patikası. JS kapalıysa sayfa efektsiz ama eksiksiz görünür.
 // 2) Çerez bandı: seçimi 'a4n_consent' çerezinde 6 ay saklar; "Accept"
-//    denirse Google Analytics'i yükler.
+//    denirse Google Analytics'i yükler, "Reject" denirse GA çerezlerini siler.
 
 (function () {
     'use strict';
@@ -94,14 +94,48 @@
             return;
         }
         window.a4nAnalyticsLoaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        // Ziyaretçi yalnızca istatistiğe izin verdi: reklam amaçlı depolama ve kişiselleştirme kapalı
+        window.gtag('consent', 'default', {
+            analytics_storage: 'granted',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied'
+        });
+        window.gtag('js', new Date());
+        window.gtag('config', id, {
+            allow_google_signals: false,              // Google hesabıyla eşleştirme yok
+            allow_ad_personalization_signals: false,  // reklam kişiselleştirme yok
+            cookie_expires: SIX_MONTHS                // _ga çerezi en fazla 6 ay (varsayılan 2 yıl)
+        });
         var s = document.createElement('script');
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
         document.head.appendChild(s);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { window.dataLayer.push(arguments); };
-        window.gtag('js', new Date());
-        window.gtag('config', id, { anonymize_ip: true });
+    }
+
+    // Google Analytics çerezlerini (_ga, _ga_XXXX, _gid, _gat) siler. GA çerezi
+    // "example.org" gibi üst alan adına da yazabildiği için her olası alan adı denenir.
+    function deleteAnalyticsCookies() {
+        var names = document.cookie.split(';').map(function (c) {
+            return c.split('=')[0].trim();
+        }).filter(function (n) {
+            return /^_ga($|_)|^_gid$|^_gat/.test(n);
+        });
+        if (!names.length) {
+            return;
+        }
+        var parts = location.hostname.split('.');
+        var domains = [''];                                   // alan adı belirtmeden
+        for (var i = 0; i < parts.length - 1; i++) {
+            domains.push('; domain=.' + parts.slice(i).join('.'));
+        }
+        names.forEach(function (n) {
+            domains.forEach(function (d) {
+                document.cookie = n + '=; Max-Age=0; Path=/' + d;
+            });
+        });
     }
 
     function showBanner() {
@@ -111,8 +145,11 @@
     var consent = getConsent();
     if (consent === 'yes') {
         loadAnalytics();
-    } else if (consent === null) {
-        showBanner();                    // henüz seçim yapılmamış
+    } else {
+        deleteAnalyticsCookies();        // reddedildiyse veya seçim yoksa GA çerezi kalmasın
+        if (consent === null) {
+            showBanner();                // henüz seçim yapılmamış
+        }
     }
 
     // Accept / Reject butonları
@@ -127,15 +164,21 @@
         banner.hidden = true;
         if (value === 'yes') {
             loadAnalytics();
-        } else if (wasAccepted) {
-            // Önceden kabul edilmişti, şimdi reddedildi: Analytics'i kapatmak için sayfayı yenile
-            location.reload();
+        } else {
+            deleteAnalyticsCookies();
+            if (wasAccepted && window.a4nAnalyticsLoaded) {
+                // Analytics bu sayfada çalışıyordu: tamamen durması için sayfayı yenile
+                location.reload();
+            }
         }
     });
 
-    // Footer'daki "Cookie settings" bağlantısı bandı tekrar açar
+    // Footer'daki "Cookie settings" bağlantısı bandı tekrar açar; klavye odağı banda geçer
     document.querySelectorAll('[data-cookie-settings]').forEach(function (el) {
-        el.addEventListener('click', showBanner);
+        el.addEventListener('click', function () {
+            showBanner();
+            banner.focus();
+        });
     });
 })();
 

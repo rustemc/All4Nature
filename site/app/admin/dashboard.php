@@ -1,6 +1,6 @@
 <?php
 // Panelin ilk sayfası (pano): kısa sayılar (yeni başvurular, bu ayki etkinlikler,
-// yayındaki haberler, materyaller), yaklaşan 5 etkinlik ve önümüzdeki 30 gündeki kapalı günler.
+// yayındaki haberler, materyaller), site ziyaretçi sayısı, yaklaşan 5 etkinlik ve önümüzdeki 30 gündeki kapalı günler.
 // Admin tüm merkezleri, merkez editörü yalnızca kendi merkezini görür.
 $me     = require_login();
 $title  = at('dashboard.title');
@@ -65,6 +65,10 @@ $stmt = db()->prepare(
 $stmt->execute([$today, date('Y-m-d', strtotime('+30 days')), $scope, $scope]);
 $closed = $stmt->fetchAll();
 
+// --- Site ziyaretçileri (çerezsiz sayaç, bkz. lib/visitors.php). Kişisel veri yok, herkes görebilir.
+// null = sayaç tablosu yok (veritabanı güncellemesi çalıştırılmamış)
+$visitors = visitor_summary();
+
 // Tarih aralığını kısa yazar: "5 Dec 2026" veya "5 Dec 2026 – 7 Dec 2026"
 function dashboard_range(string $from, string $to): string
 {
@@ -124,6 +128,20 @@ require __DIR__ . '/templates/top.php';
         </a>
     </div>
 </div>
+
+<?php if ($visitors !== null): ?>
+    <!-- Sitenin kendi ziyaretçi sayacı (footer'daki "Total visitors" ile aynı kaynak) -->
+    <section class="admin-card mb-4" aria-labelledby="dash-visitors">
+        <h2 class="h6 mb-1" id="dash-visitors"><?= e(at('dashboard.visitors')) ?></h2>
+        <p class="mb-1"><?= e(at('dashboard.visitors_line', [
+            'today'  => format_count($visitors['today']),
+            'last30' => format_count($visitors['last30']),
+            'views'  => format_count($visitors['views30']),
+            'total'  => format_count($visitors['total']),
+        ])) ?></p>
+        <p class="small text-muted mb-0"><?= e(at('dashboard.visitors_help')) ?></p>
+    </section>
+<?php endif; ?>
 
 <div class="row g-4">
     <section class="col-xl-7" aria-labelledby="dash-events">

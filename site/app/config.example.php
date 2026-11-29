@@ -46,7 +46,8 @@ return [
         'from_name' => 'All4Nature',
     ],
 
-    // Google Analytics ölçüm kimliği (ör. G-XXXXXXX). Boşsa Analytics hiç yüklenmez.
+    // Google Analytics ölçüm kimliği (ör. G-XXXXXXX). Boşsa veya "G-" ile başlamıyorsa Analytics hiç
+    // yüklenmez. Doluysa da yalnızca ziyaretçi çerez bandında "Accept" derse yüklenir.
     'analytics_id' => '',
 
     // Sosyal medya hesapları. Boşsa footer'daki "Follow us" şeridi görünmez.
