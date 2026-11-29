@@ -343,3 +343,7 @@
 - **Ziyaret saatlerinde "Delete all"**: seçili merkezin bütün haftalık saatlerini onay sorarak siler.
   Yaklaşan (iptal edilmemiş) randevusu olan saatler tek tek silmedeki gibi korunur ve kaç tanesinin
   korunduğu yazılır. Editör yalnızca kendi merkezini silebilir (merkez oturumdan alınır).
+- **Panel metinleri sadeleştirildi** (2026-11-29): "internal note", "Handle", "panel" gibi karışık ifadeler
+  Başvurular (Applications) ekranında ve e-postalarda daha açık yazıldı; status açıklaması başvuranın
+  otomatik bilgilendirilmediğini belirtir. Panelin 5 dile çevrilmesi ve onay/iptal e-postası AYRI işler
+  (panel yalnızca İngilizce kuralı o iş açılırken değiştirilecek).
