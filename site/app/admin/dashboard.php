@@ -1,6 +1,6 @@
 <?php
-// Panelin ilk sayfası (pano): kısa sayılar (bu ayki etkinlikler, yayındaki haberler,
-// materyaller), yaklaşan 5 etkinlik ve önümüzdeki 30 gündeki kapalı günler.
+// Panelin ilk sayfası (pano): kısa sayılar (yeni başvurular, bu ayki etkinlikler,
+// yayındaki haberler, materyaller), yaklaşan 5 etkinlik ve önümüzdeki 30 gündeki kapalı günler.
 // Admin tüm merkezleri, merkez editörü yalnızca kendi merkezini görür.
 $me     = require_login();
 $title  = at('dashboard.title');
@@ -12,6 +12,9 @@ $today  = date('Y-m-d');
 // Güvenlik: bu kapsam her sorguda sunucuda uygulanır.
 
 // --- Sayılar ---
+// Yeni (henüz açılmamış) başvurular
+$new_bookings = booking_new_count();
+
 // Bu ay yapılan etkinlikler (ay içinde başlayan veya süren; iptal edilenler hariç)
 $month_start = date('Y-m-01');
 $month_end   = date('Y-m-t');             // t = ayın son günü
@@ -84,21 +87,28 @@ require __DIR__ . '/templates/top.php';
 
 <!-- Kısa sayılar: her kutu ilgili listeye gider -->
 <div class="row g-3 mb-4">
-    <div class="col-sm-4">
+    <div class="col-sm-6 col-xl-3">
+        <a class="admin-stat<?= $new_bookings > 0 ? ' admin-stat-alert' : '' ?>" href="<?= e(url('admin/bookings?status=new')) ?>">
+            <span class="admin-stat-icon"><?= admin_icon('bookings') ?></span>
+            <span class="admin-stat-number"><?= $new_bookings ?></span>
+            <span class="admin-stat-label"><?= e(at('dashboard.new_bookings')) ?></span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
         <a class="admin-stat" href="<?= e(url('admin/events')) ?>">
             <span class="admin-stat-icon"><?= admin_icon('events') ?></span>
             <span class="admin-stat-number"><?= $events_this_month ?></span>
             <span class="admin-stat-label"><?= e(at('dashboard.events_month')) ?></span>
         </a>
     </div>
-    <div class="col-sm-4">
+    <div class="col-sm-6 col-xl-3">
         <a class="admin-stat" href="<?= e(url('admin/news')) ?>">
             <span class="admin-stat-icon"><?= admin_icon('news') ?></span>
             <span class="admin-stat-number"><?= $news_published ?></span>
             <span class="admin-stat-label"><?= e(at('dashboard.news_published')) ?></span>
         </a>
     </div>
-    <div class="col-sm-4">
+    <div class="col-sm-6 col-xl-3">
         <a class="admin-stat" href="<?= e(url('admin/resources')) ?>">
             <span class="admin-stat-icon"><?= admin_icon('resources') ?></span>
             <span class="admin-stat-number"><?= $resources_count ?></span>

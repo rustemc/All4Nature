@@ -31,6 +31,9 @@ require APP_DIR . '/lib/visits.php';
 require APP_DIR . '/lib/calendar.php';
 require APP_DIR . '/lib/news.php';
 require APP_DIR . '/lib/resources.php';
+require APP_DIR . '/lib/mail.php';
+require APP_DIR . '/lib/booking.php';
+require APP_DIR . '/lib/booking_admin.php';
 
 // --- Hata yönetimi -------------------------------------------------------
 // Güvenlik: ziyaretçiye teknik hata detayı gösterilmez (saldırgana bilgi

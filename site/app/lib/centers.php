@@ -28,6 +28,15 @@ function get_center_by_slug(string $slug): ?array
     return $row ?: null;
 }
 
+// Numarasına göre tek AKTİF merkez; bulunamazsa null (başvuru özetleri için)
+function get_center_by_id(int $id): ?array
+{
+    $stmt = db()->prepare(CENTER_SELECT . ' WHERE c.is_active = 1 AND c.id = :id');
+    $stmt->execute(['lang' => current_lang(), 'id' => $id]);
+    $row = $stmt->fetch();
+    return $row ?: null;
+}
+
 // Panel için merkez listesi (id, name = İngilizce ad, is_active); pasif merkezler dahil.
 // Admin: tüm merkezler. Editör: yalnızca kendi merkezi. Panelin bütün merkez seçim
 // kutuları bunu kullanır.

@@ -123,3 +123,16 @@ function slot_overlaps(int $center_id, int $weekday, string $start, string $end,
     return (int) $stmt->fetchColumn() > 0;
 }
 
+
+// Merkezin ziyaret kabul ettiği haftanın günleri (1 = Pazartesi ... 7 = Pazar), sıralı.
+// Ziyaret formunda "Visiting days: Mon, Wed" bilgisi için. Saat tanımlı değilse boş dizi.
+function center_visit_weekdays(int $center_id): array
+{
+    $stmt = db()->prepare(
+        'SELECT DISTINCT weekday FROM visit_slots
+          WHERE center_id = ? AND is_active = 1 AND capacity > 0
+       ORDER BY weekday'
+    );
+    $stmt->execute([$center_id]);
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}

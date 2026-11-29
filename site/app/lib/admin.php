@@ -93,6 +93,31 @@ function field_error(array $errors, string $field): string
 const MAX_CAPACITY      = 100000;         // etkinlik kontenjanı, merkezin konaklama kapasitesi
 const SLOT_MAX_CAPACITY = 10000;          // bir ziyaret saatine gelebilecek en fazla kişi
 
+// 24 saatlik saat seçimi (açılır liste). <input type="time"> tarayıcının/Windows'un diline göre
+// 12 saatli (AM/PM) görünebiliyor; açılır liste herkesin ekranında aynı 24 saatli görünür.
+// 30 dakikalık adımlar; listede olmayan mevcut bir değer (ör. 09:10) kaybolmasın diye eklenir.
+// Güvenlik: sunucu yine de gelen değeri valid_time() ile doğrular (liste dışı değer gönderilebilir).
+function time_select(string $id, string $name, string $value, bool $required = false, string $extra_class = '', string $aria = '', string $form = ''): string
+{
+    $options = [];
+    for ($h = 5; $h <= 23; $h++) {
+        foreach (['00', '30'] as $m) {
+            $options[] = sprintf('%02d:%s', $h, $m);
+        }
+    }
+    if ($value !== '' && !in_array($value, $options, true)) {
+        $options[] = $value;
+        sort($options);
+    }
+    $html = '<select class="form-select' . $extra_class . '" id="' . e($id) . '" name="' . e($name) . '"'
+          . ($required ? ' required' : '') . ($form !== '' ? ' form="' . e($form) . '"' : '') . ($aria !== '' ? ' aria-describedby="' . e($aria) . '"' : '') . '>';
+    $html .= '<option value=""' . ($value === '' ? ' selected' : '') . '>' . ($required ? '--:--' : '—') . '</option>';
+    foreach ($options as $o) {
+        $html .= '<option value="' . e($o) . '"' . ($o === $value ? ' selected' : '') . '>' . e($o) . '</option>';
+    }
+    return $html . '</select>';
+}
+
 // Zorunlu alan işareti: etiketin yanına kırmızı yıldız. Ekran okuyucular yıldızı okumaz
 // (aria-hidden); alanın "required" özelliği zaten "zorunlu" diye okunur.
 function required_mark(): string
@@ -238,6 +263,9 @@ function missing_db_updates(): array
         '2026-11-29-users-full-name.sql' =>
             "SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'full_name'",
+        '2026-11-29-password-resets.sql' =>
+            "SELECT COUNT(*) = 0 FROM information_schema.TABLES
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'password_resets'",
         // Veri güncellemesi: eski harita metni hâlâ duruyorsa çalıştırılmamış demektir
         '2026-11-29-center-addresses.sql' =>
             "SELECT COUNT(*) FROM centers WHERE maps_query IN ('Malko Tarnovo, Bulgaria', 'Sulina Visitor Center, Danube Delta, Romania')",

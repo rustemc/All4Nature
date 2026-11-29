@@ -301,3 +301,37 @@ body.admin input[type="file"]:hover::file-selector-button { background: #DCEBCB;
     .admin-card, .admin-form { padding: 1.25rem; }      /* telefonda kenar boşluğu daha az */
     .admin-bare .admin-main { padding-top: 2rem; }
 }
+
+/* --- AŞAMA 4: başvurular (Applications) --- */
+.admin-filters-flex { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; }
+.admin-filters-flex > div { min-width: 9.5rem; }
+.admin-nav-badge {                                   /* menüde yeni başvuru sayısı */
+    margin-left: auto;
+    min-width: 1.6rem;
+    padding: .05rem .45rem;
+    border-radius: 999px;
+    background: var(--a4n-leaf);
+    color: #14261F;
+    font-size: .78rem;
+    font-weight: 700;
+    text-align: center;
+}
+.admin-col-check { width: 2.5rem; }
+.admin-row-new td { background: #FFFBEA; }          /* açılmamış başvuru: hafif sarı satır */
+.admin-row-new .admin-row-link { font-weight: 700; }
+.admin-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+.admin-stat-alert { border-color: #F0C24B; background: #FFFBEA; }
+.admin-dl { display: grid; grid-template-columns: minmax(8rem, 32%) 1fr; gap: .55rem 1rem; }
+.admin-dl dt { font-weight: 600; color: var(--a4n-muted); font-size: .9rem; }
+.admin-dl dd { margin: 0; overflow-wrap: anywhere; }
+.admin-notes { white-space: normal; }
+@media (max-width: 575.98px) {
+    .admin-dl { grid-template-columns: 1fr; gap: .1rem; }
+    .admin-dl dd { margin-bottom: .5rem; }
+}

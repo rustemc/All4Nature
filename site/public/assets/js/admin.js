@@ -1,4 +1,4 @@
-// Yönetim panelinin küçük JavaScript'i (çerçeve yok). İki iş yapar:
+// Yönetim panelinin küçük JavaScript'i (çerçeve yok). Dört iş yapar (3 ve 4 aşağıda):
 // 1) Kullanıcı formunda rol "Site administrator" seçilince merkez seçimi gizlenir,
 //    çünkü admin tüm merkezleri görür.
 // 2) data-confirm="..." yazılı düğmeler (ör. Delete) form gönderilmeden önce onay sorar.
@@ -178,4 +178,51 @@
             }
         });
     });
+})();
+
+// 4) Başvuru listesi: başlıktaki kutu (data-check-all) aynı formdaki bütün satırları seçer/bırakır.
+(function () {
+    'use strict';
+    document.querySelectorAll('[data-check-all]').forEach(function (all) {
+        var boxes = all.form.querySelectorAll('input[name="ids[]"]');
+        all.addEventListener('change', function () {
+            boxes.forEach(function (box) {
+                box.checked = all.checked;
+            });
+        });
+    });
+})();
+
+// 5) Ziyaret saatleri formu: hazır gün seçimleri (Mon-Fri, Every day, Weekend) ve "başka saat aralığı ekle".
+// JS kapalıysa bu düğmeler görünmez; form yine de çalışır (günler elle işaretlenir, 2 satır hazırdır).
+(function () {
+    'use strict';
+    var presets = document.querySelector('.day-presets');
+    if (presets) {
+        presets.hidden = false;
+        presets.querySelectorAll('button[data-days]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var days = btn.getAttribute('data-days').split(',');
+                for (var d = 1; d <= 7; d++) {
+                    var box = document.getElementById('add-day-' + d);
+                    if (box) {
+                        box.checked = days.indexOf(String(d)) !== -1;
+                    }
+                }
+            });
+        });
+    }
+    var addBtn = document.getElementById('add-range');
+    if (addBtn) {
+        addBtn.hidden = !document.querySelector('#ranges .range-row[hidden]');
+        addBtn.addEventListener('click', function () {
+            var hiddenRow = document.querySelector('#ranges .range-row[hidden]');
+            if (hiddenRow) {
+                hiddenRow.hidden = false;
+            }
+            if (!document.querySelector('#ranges .range-row[hidden]')) {
+                addBtn.hidden = true;     // en fazla satıra ulaşıldı
+            }
+        });
+    }
 })();

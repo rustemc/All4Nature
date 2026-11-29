@@ -321,8 +321,7 @@ require __DIR__ . '/templates/top.php';
             </div>
             <div class="col-sm-6 col-md-3">
                 <label class="form-label" for="start_time"><?= e(at('events.start_time')) ?></label>
-                <input class="form-control<?= invalid_class($errors, 'start_time') ?>" id="start_time" name="start_time"
-                       type="time" value="<?= e($event['start_time']) ?>" aria-describedby="time-help">
+                <?= time_select('start_time', 'start_time', $event['start_time'], false, invalid_class($errors, 'start_time'), 'time-help') ?>
                 <div class="form-text" id="time-help"><?= e(at('events.start_time_help')) ?></div>
                 <?= field_error($errors, 'start_time') ?>
             </div>

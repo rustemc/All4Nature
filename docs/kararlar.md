@@ -257,3 +257,93 @@
   ve çalıştırılacak komut gösterilir (lib/admin.php → missing_db_updates()). Her yeni
   güncelleme dosyası için oraya "yapıldı mı?" kontrolü eklenir.
 - 2026-11-28-center-map.sql gereksiz (harita kullanılmıyor); listeden çıkarıldı.
+
+### Aşama 4 (başvuru, ziyaret randevusu, e-postalar, başvuru paneli) — 2026-11-29
+- **Etkinlik başvurusu** ayrı sayfada: `/events/{id}/apply` (etkinlik sayfasındaki "Apply now"
+  düğmesi). Başvuru yalnızca durum "open" iken alınır.
+- **Ziyaret randevusu**: `/visit` (üstteki "Book a visit" düğmesi; merkez sayfasındaki düğme
+  `/visit?center=...` ile merkezi seçili açar). Merkez + tarih + saat seçilir. Tarih en erken
+  yarın, en geç 1 yıl sonrası. Saatler o günün boş yeriyle gösterilir; dolu saat seçilemez.
+  JS açıkken saatler tarih seçilince anında gelir (`/visit/slots`, JSON); JS kapalıyken
+  "Show available times" düğmesi aynı sayfayı yazılanları kaybetmeden yeniden açar.
+- **Kontenjan yarışı**: iki kişi aynı anda son yere başvurursa ikisi birden kabul edilmesin
+  diye kayıt sırasında etkinlik / saat satırı kilitlenir (`SELECT ... FOR UPDATE`) ve boş yer
+  kilit altında yeniden hesaplanır. "Cancelled" başvurular kontenjandan düşer.
+- **Katılımcı sayısı zorunlu** (1-500, varsayılan 1). docs/kvkk.md'de "isteğe bağlı"
+  yazıyordu; kontenjan hesabı için gerekli olduğundan zorunlu yapıldı. Kişisel veri değil.
+- **Spam**: gizli honeypot alanı ("website") doluysa başvuru kaydedilmez ama ziyaretçiye
+  normal teşekkür sayfası gösterilir (bot fark etmesin). Aynı IP'den saatte en fazla 5
+  başvuru (IP'nin kendisi değil, özeti; 1 günden eski satırlar silinir). Cloudflare Turnstile
+  eklenecekse yeri `booking_spam_check_passed()`.
+- **Başvuru numarası**: `A4N-00042` (veritabanı numarası). Teşekkür sayfasında ve onay
+  e-postasında yazar; panelde de aynısı görünür.
+- **Teşekkür sayfası** (`/booking/thanks`): özet oturumda yalnızca bir kez durur; sayfa
+  yenilenirse yalnızca genel metin görünür. Kişisel bilgi adreste (URL) yer almaz.
+- **E-postalar** (PHPMailer, SMTP; yerelde `mail.log`):
+  - Personele: başvurulan merkezin aktif editörleri + aktif site yöneticileri. İngilizce.
+    İçinde kişisel veri YOK: yalnızca "yeni başvuru", merkez adı ve panel linki.
+  - Başvurana (e-posta yazdıysa): başvurduğu dilde HTML onay e-postası; yalnızca kendi
+    yazdığı bilgiler + merkezin kurumsal telefon/e-postası. Üstte program + All4Nature logo
+    bloğu, altta fon ibaresi.
+  - E-posta gönderilemezse başvuru yine kaydedilir, hata `app.log`'a yazılır.
+  - PHPMailer 7.2.0, yalnızca gerçekten gönderim yapılacakken yüklenir.
+- **Rıza**: programın kişisel veri metni formda kaydırılabilir kutuda; altında önceden
+  işaretli OLMAYAN onay kutusu ve aydınlatma metni (`/privacy`) linki. Onay zamanı
+  `consent_at` sütununda. Yetişkin / kurum onayı ayrı kutu.
+- **Aydınlatma metni** (`/privacy`): docs/kvkk.md kararlarından hazırlanan TASLAK; kurumun
+  hukuk birimi onaylamalı. İletişim adresi şimdilik Lead Partner'ın kurumsal e-postası.
+- **Panel → Applications**: liste (en yeni üstte; durum, tür, tarih, merkez filtresi; ad /
+  telefon / e-posta araması), detay (durum + iç not; açılınca "New" → "Seen"), toplu
+  "confirmed / cancelled", toplu ve tek silme, CSV. Menüde yeni başvuru sayısı rozeti,
+  panoda "new applications" kutusu. Durum adları: New, Seen, Confirmed, Cancelled.
+- **Silme kaydı**: her silmede `purge_log` tablosuna kim, ne zaman, kaç kayıt yazılır
+  (kişisel veri yok). Otomatik periyodik silme Aşama 5'te.
+- **CSV**: ayırıcı noktalı virgül (;) ve başta UTF-8 BOM, çünkü Türkçe/Avrupa ayarlı
+  Excel virgülü ayırıcı saymaz ve BOM olmadan ş, ğ, Gürcü harflerini bozar. `= + - @` ile
+  başlayan hücrelerin başına `'` konur (Excel formül enjeksiyonu koruması); bu yüzden
+  telefonlar CSV'de `'+90 ...` görünebilir. Her indirme log'a yazılır (kim, ne zaman).
+- **Şifremi unuttum** (panel girişinde link): hesabın e-postasına 1 saat geçerli, tek
+  kullanımlık bağlantı. Veritabanında kodun yalnızca SHA-256 özeti durur. Adres kayıtlı
+  olsun olmasın aynı cevap verilir; IP başına saatte 5 istek. Şifre değişince açık
+  oturumlar kapanır. Güncelleme dosyası: database/updates/2026-11-29-password-resets.sql
+- **Ortak logoları**: Rüstem'in gönderdiği tek SVG'den altı logo ayrı PNG olarak kesildi
+  (görüntüleri değiştirilmedi). Footer'da beyaz şeritte logo + altında kısa ad, her biri
+  ortağın sitesine link; Partners sayfasında her kartın üstünde.
+
+### Çeviriler — 2026-11-29
+- Arayüz çevirilerini (tr, bg, ro, ka) Claude yaptı (Rüstem'in kararı). Ortakların ana dili
+  konuşan çalışanları docs/ceviri-kontrol.md listesiyle kontrol edecek.
+- Resmî metinler: fon ibaresi ve disclaimer'ın programdan resmî çevirisi bulunamadı
+  (görünürlük kılavuzunda yalnızca İngilizce) → **Claude çevirisi**, JTS'ye teyit ettirilmeli.
+- Programın rıza metni: Türkçesi programın metni (docs/kvkk.md, birebir); yalnızca
+  "imzalayarak" yerine "göndererek" yazıldı (İngilizcedeki "by submitting" kararıyla aynı
+  sebep: web formunda imza yok). BG, RO, KA: İngilizceden **Claude çevirisi**.
+- Ortaklara PHP dosyası değil Excel tablosu gönderilir:
+  `php app/tools/translation_sheet.php ka > ceviri-kontrol-ka.csv` (İngilizce, çeviri ve boş
+  "Correction" sütunu).
+- **Üst menü ve uzun çeviriler**: logo (Interreg bloğu) hiçbir dilde küçülmez. Menü logonun
+  yanına sığmazsa masaüstünde logonun altına ikinci satıra iner (yalnızca CSS, ek JS yok).
+  Bu nedenle 1200–1399 px genişlikte İngilizce dahil, 1400 px üstünde ise tr/bg/ro/ka
+  menüsü iki satırdır. Daha önce İngilizce menü bu genişlikte logoyu sıkıştırıyordu.
+  Menüde birkaç kısa ad kullanıldı (bg "Центрове", ka "პროექტი", "ცენტრები").
+
+## 2026-11-29 — Aşama 4 sonrası kullanım düzeltmeleri (Rüstem'in Laragon denemesi)
+- **Merkez adları dile göre**: tr/bg/ro/ka merkez adı çevirileri veritabanına eklendi
+  (`database/updates/2026-11-29-center-names.sql`, seed.sql'e de işlendi). `INSERT IGNORE`
+  kullanıldığı için panelden girilmiş bir ad ezilmez. Çeviriler Claude çevirisidir
+  (docs/ceviri-kontrol.md ile ortaklar kontrol eder).
+- **Admin'de 24 saat**: `<input type="time">` Windows diline göre AM/PM gösteriyordu. Yerine
+  `time_select()` (lib/admin.php) açılır listesi: 30 dk adımlarla 05:00–23:30, listede olmayan
+  mevcut değer korunur. Etkinlik başlangıç saati ve ziyaret saatleri formu bunu kullanır.
+- **Takvimde kapalı gün**: "Kapalı: Türkiye" yerine merkezin kısa adı (`center.short.<slug>`,
+  lang dosyalarında). Hücre dar olduğu için tam ad yerine kısa ad; tam ad title/ekran okuyucuda.
+- **Ziyaret saatleri toplu ekleme**: günler (hazır: Mon-Fri / Every day / Weekend) x en çok
+  6 saat aralığı tek formda eklenir; hepsi ya birlikte kaydedilir ya hiçbiri. Çakışma hem form içinde
+  hem mevcut saatlerle denetlenir. JS kapalıyken de çalışır (2 satır görünür, günler elle işaretlenir).
+- **Ziyaret saatlerinde "Delete all"**: seçili merkezin bütün haftalık saatlerini onay sorarak siler.
+  Yaklaşan (iptal edilmemiş) randevusu olan saatler tek tek silmedeki gibi korunur ve kaç tanesinin
+  korunduğu yazılır. Editör yalnızca kendi merkezini silebilir (merkez oturumdan alınır).
+- **Panel metinleri sadeleştirildi** (2026-11-29): "internal note", "Handle", "panel" gibi karışık ifadeler
+  Başvurular (Applications) ekranında ve e-postalarda daha açık yazıldı; status açıklaması başvuranın
+  otomatik bilgilendirilmediğini belirtir. Panelin 5 dile çevrilmesi ve onay/iptal e-postası AYRI işler
+  (panel yalnızca İngilizce kuralı o iş açılırken değiştirilecek).

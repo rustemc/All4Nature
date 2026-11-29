@@ -13,6 +13,7 @@ $me     = $bare ? null : current_user();
 // Sonraki aşamalarda yeni bölümler buraya eklenir.
 $admin_nav = [
     ['admin',          'nav.dashboard', 'dashboard', false],
+    ['admin/bookings',    'nav.bookings',    'bookings',    false],
     ['admin/events',      'nav.events',      'events',      false],
     ['admin/closed-days', 'nav.closed_days', 'closed_days', false],
     ['admin/visit-slots', 'nav.visit_slots', 'visit_slots', false],
@@ -24,6 +25,8 @@ $admin_nav = [
     ['admin/password', 'nav.password',  'password',  false],
 ];
 $flash = take_flash();
+// Menüde "Applications" yanındaki rozet: kullanıcının görebildiği yeni (açılmamış) başvuru sayısı
+$nav_new_bookings = $me ? booking_new_count() : 0;
 ?>
 <!doctype html>
 <html lang="en">
@@ -76,7 +79,9 @@ $flash = take_flash();
                     <?php if ($nav_admin_only && $me['role'] !== 'admin') { continue; } ?>
                     <li>
                         <a href="<?= e(url($nav_path)) ?>" class="<?= $active === $nav_id ? 'active' : '' ?>"
-                           <?= $active === $nav_id ? 'aria-current="page"' : '' ?>><?= admin_icon($nav_id) ?><?= e(at($nav_label)) ?></a>
+                           <?= $active === $nav_id ? 'aria-current="page"' : '' ?>><?= admin_icon($nav_id) ?><?= e(at($nav_label)) ?><?php if ($nav_id === 'bookings' && $nav_new_bookings > 0): ?>
+                            <span class="admin-nav-badge"><?= $nav_new_bookings ?><span class="visually-hidden"> <?= e(at('bookings.new_suffix')) ?></span></span>
+                        <?php endif; ?></a>
                     </li>
                 <?php endforeach; ?>
                 <li class="admin-nav-end">

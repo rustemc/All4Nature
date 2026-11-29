@@ -1,6 +1,7 @@
 <?php
 // Tek merkezin sayfası: /centers/{slug}. Merkez bulunamazsa 404.
-// Altında bu merkezin yaklaşan etkinlikleri listelenir. "Book a visit" formu Aşama 4'te eklenecek.
+// Altında bu merkezin yaklaşan etkinlikleri listelenir. "Book a visit" düğmesi ziyaret
+// randevusu formunu bu merkez seçili olarak açar.
 
 $center = get_center_by_slug($params['slug'] ?? '');
 if ($center === null) {
@@ -66,9 +67,12 @@ require APP_DIR . '/templates/header.php';
                             <dd><a href="mailto:<?= e($center['email']) ?>"><?= e($center['email']) ?></a></dd>
                         <?php endif; ?>
                     </dl>
-                    <a class="btn btn-outline-primary" href="<?= e(maps_link($center['maps_query'])) ?>" target="_blank" rel="noopener">
-                        <?= e(t('centers.map')) ?><span class="visually-hidden"> <?= e(t('opens_new_tab')) ?></span>
-                    </a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-accent" href="<?= e(url('visit') . '?center=' . rawurlencode($center['slug'])) ?>"><?= e(t('nav.book')) ?></a>
+                        <a class="btn btn-outline-primary" href="<?= e(maps_link($center['maps_query'])) ?>" target="_blank" rel="noopener">
+                            <?= e(t('centers.map')) ?><span class="visually-hidden"> <?= e(t('opens_new_tab')) ?></span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

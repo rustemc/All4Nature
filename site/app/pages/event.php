@@ -12,14 +12,7 @@ $state      = event_booking_state($event);
 $seats_left = event_seats_left($event);
 
 // "How to apply" kutusundaki açıklama, duruma göre
-$apply_text = [
-    'open'      => t('calendar.apply_open'),
-    'full'      => t('calendar.apply_full'),
-    'closed'    => t('calendar.apply_closed'),
-    'not_yet'   => t('calendar.apply_not_yet', ['date' => format_date((string) $event['booking_from'])]),
-    'completed' => t('calendar.apply_completed'),
-    'cancelled' => t('calendar.apply_cancelled'),
-][$state];
+$apply_text = booking_state_text($state, $event);
 
 $page_title = $event['title'];
 $active_nav = 'calendar';
@@ -52,8 +45,8 @@ require APP_DIR . '/templates/header.php';
                 <div class="apply-box state-<?= e($state) ?>">
                     <h2 class="h4"><?= e(t('calendar.how_to_apply')) ?></h2>
                     <?php if ($state === 'open'): ?>
-                        <?php // Aşama 4: başvuru formu buraya ?>
-                        <p class="apply-placeholder mb-0"><?= e($apply_text) ?></p>
+                        <p class="mb-3"><?= e($apply_text) ?></p>
+                        <a class="btn btn-accent" href="<?= e(url('events/' . (int) $event['id'] . '/apply')) ?>"><?= e(t('book.apply_button')) ?></a>
                     <?php else: ?>
                         <p class="mb-2"><?= e($apply_text) ?></p>
                         <a href="<?= e(url('centers/' . $event['center_slug'])) ?>"><?= e(t('calendar.apply_questions')) ?></a>

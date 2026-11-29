@@ -80,8 +80,8 @@ $nav_items = [
                     </li>
 
                     <li class="nav-item ms-xl-2 mt-2 mt-xl-0">
-                        <!-- Aşama 4'te ziyaret randevusu formuna (/visit) bağlanacak -->
-                        <a class="btn btn-accent" href="<?= e(url('centers')) ?>"><?= e(t('nav.book')) ?></a>
+                        <!-- Ziyaret randevusu formu -->
+                        <a class="btn btn-accent<?= $active_nav === 'visit' ? ' active' : '' ?>" href="<?= e(url('visit')) ?>"<?= $active_nav === 'visit' ? ' aria-current="page"' : '' ?>><?= e(t('nav.book')) ?></a>
                     </li>
                 </ul>
             </div>

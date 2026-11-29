@@ -32,8 +32,10 @@ return [
         'pass'    => '',
     ],
 
-    // E-posta (Aşama 4'te kullanılacak). 'log' = gerçek gönderim yok,
-    // logs/mail.log dosyasına yazılır. Canlıda 'smtp' olacak.
+    // E-posta. 'log' = gerçek gönderim yok, gönderilecek e-postalar logs/mail.log
+    // dosyasına yazılır (kendi bilgisayarında böyle kalsın). Canlıda 'smtp' olacak ve
+    // hosting firmasının SMTP bilgileri yazılacak. port: 587 (STARTTLS) veya 465 (SSL).
+    // from: gönderen adres, ör. noreply@alanadi.org (sitenin alan adından olmalı).
     'mail' => [
         'mode'      => 'log',
         'host'      => '',

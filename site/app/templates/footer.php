@@ -20,15 +20,17 @@ $social   = config('social', []);
 <?php endif; ?>
 
 <footer class="site-footer">
-    <!-- 1. Ortaklar şeridi (ortak logoları gelince isimlerin yerine logolar konacak) -->
+    <!-- 1. Ortaklar şeridi: beyaz zeminde logo + altında kısa ad; her biri ortağın sitesine gider.
+         Logo alt metni ortağın resmî adı (ekran okuyucu tam adı okur). -->
     <div class="footer-partners">
         <div class="container">
             <h2 class="visually-hidden"><?= e(t('footer.partners')) ?></h2>
             <ul class="partner-strip">
-                <?php foreach ($partners as $p): ?>
+                <?php foreach ($partners as $p): [$logo, $lw, $lh] = $p['logo']; ?>
                     <li>
                         <a href="<?= e($p['website']) ?>" target="_blank" rel="noopener" title="<?= e($p['name']) ?>">
-                            <?= e($p['short']) ?>
+                            <img src="<?= e(asset($logo)) ?>" alt="<?= e($p['name']) ?>" width="<?= (int) $lw ?>" height="<?= (int) $lh ?>" loading="lazy">
+                            <span class="partner-strip-name" aria-hidden="true"><?= e($p['short']) ?></span>
                             <span class="visually-hidden"><?= e(t('opens_new_tab')) ?></span>
                         </a>
                     </li>
@@ -59,6 +61,7 @@ $social   = config('social', []);
                     <li><a href="<?= e(url('resources')) ?>"><?= e(t('nav.resources')) ?></a></li>
                     <li><a href="<?= e(url('partners')) ?>"><?= e(t('nav.partners')) ?></a></li>
                     <li><a href="<?= e(url('contact')) ?>"><?= e(t('nav.contact')) ?></a></li>
+                    <li><a href="<?= e(url('privacy')) ?>"><?= e(t('privacy.title')) ?></a></li>
                     <li><button type="button" class="link-button" data-cookie-settings><?= e(t('cookies.settings')) ?></button></li>
                 </ul>
             </div>
@@ -86,5 +89,8 @@ $social   = config('social', []);
 
 <script src="<?= e(asset('vendor/bootstrap/js/bootstrap.bundle.min.js')) ?>"></script>
 <script src="<?= e(asset('js/main.js')) ?>"></script>
+<?php foreach ($page_scripts ?? [] as $page_script): // yalnızca o sayfaya özel JS (ör. ziyaret formu) ?>
+    <script src="<?= e(asset($page_script)) ?>"></script>
+<?php endforeach; ?>
 </body>
 </html>
