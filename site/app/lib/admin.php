@@ -223,3 +223,35 @@ function user_display_name(array $user): string
     $name = (string) ($user['full_name'] ?? '');
     return $name !== '' ? $name : (string) $user['username'];
 }
+
+// Bilgisayardaki/sunucudaki veritabanında çalıştırılmamış güncelleme dosyaları
+// (database/updates/). Panoda yalnızca site yöneticisine uyarı olarak gösterilir.
+// Her dosya için "bu güncelleme yapıldı mı?" sorusunu soran küçük bir SQL var;
+// sonuç 0'dan büyükse güncelleme EKSİK demektir. Yeni bir güncelleme dosyası
+// eklenince buraya da bir satır eklenir.
+function missing_db_updates(): array
+{
+    $checks = [
+        '2026-11-29-stage3.sql' =>
+            "SELECT COUNT(*) = 0 FROM information_schema.TABLES
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'visit_slot_overrides'",
+        '2026-11-29-users-full-name.sql' =>
+            "SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'full_name'",
+        // Veri güncellemesi: eski harita metni hâlâ duruyorsa çalıştırılmamış demektir
+        '2026-11-29-center-addresses.sql' =>
+            "SELECT COUNT(*) FROM centers WHERE maps_query IN ('Malko Tarnovo, Bulgaria', 'Sulina Visitor Center, Danube Delta, Romania')",
+    ];
+    $missing = [];
+    foreach ($checks as $file => $sql) {
+        try {
+            // Sorgular yalnızca bu dosyada yazılı sabit metin; dışarıdan değer almaz
+            if ((int) db()->query($sql)->fetchColumn() > 0) {
+                $missing[] = $file;
+            }
+        } catch (PDOException $ex) {
+            $missing[] = $file;    // tablo/sütun hiç yoksa sorgu hata verir: güncelleme eksik
+        }
+    }
+    return $missing;
+}

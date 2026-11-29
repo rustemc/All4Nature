@@ -96,11 +96,13 @@ Veritabanını daha önce kurduysan, `site/database/updates/` klasörüne yeni b
 dosya eklendiğinde onu **bir kez** çalıştırman gerekir (Laragon Terminal'de):
 ```
 cd /d C:\laragon\www\all4nature
-mysql -u root all4nature < database\updates\2026-11-28-center-map.sql
 mysql -u root all4nature < database\updates\2026-11-29-stage3.sql
 mysql -u root all4nature < database\updates\2026-11-29-users-full-name.sql
 mysql -u root all4nature < database\updates\2026-11-29-center-addresses.sql
 ```
+Hangisinin eksik olduğunu bilmene gerek yok: site yöneticisi panele girince, eksik
+güncelleme varsa panoda sarı bir kutuda çalıştırman gereken komut yazar.
+(`2026-11-28-center-map.sql` artık gerekmiyor: ana sayfadaki harita kaldırıldı.)
 (Her dosya bir kez çalıştırılır. Yanlışlıkla iki kez çalıştırırsan hata verebilir; sorun değil, değişiklik zaten yapılmış demektir.)
 
 ## Klasörler (kısa)

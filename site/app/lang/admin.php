@@ -67,6 +67,7 @@ return [
     // --- Pano ---
     'dashboard.title'     => 'Dashboard',
     'dashboard.welcome'   => 'Welcome, {name}',
+    'dashboard.db_updates' => 'The database is missing some updates. Run each command below once in the Laragon Terminal, in the site folder (on the live server: import the same files in phpMyAdmin).',
     'dashboard.events_month' => 'events this month',
     'dashboard.news_published' => 'news items on the site',
     'dashboard.resources' => 'materials (Resources)',

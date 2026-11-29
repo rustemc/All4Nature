@@ -251,3 +251,9 @@
 - Açıklama metinleri kısaltıldı; renkleri koyulaştırıldı (okunurluk).
 - Şifresini unutan editörün şifresini site yöneticisi Users → kullanıcı → "Reset password"
   ile yeniler. E-postayla "Şifremi unuttum" bağlantısı Aşama 4'te (e-posta kurulunca).
+
+### Veritabanı güncellemelerinin takibi — 2026-11-29
+- Panoda yalnızca site yöneticisine, çalıştırılmamış güncelleme dosyası varsa sarı uyarı
+  ve çalıştırılacak komut gösterilir (lib/admin.php → missing_db_updates()). Her yeni
+  güncelleme dosyası için oraya "yapıldı mı?" kontrolü eklenir.
+- 2026-11-28-center-map.sql gereksiz (harita kullanılmıyor); listeden çıkarıldı.

@@ -72,6 +72,16 @@ require __DIR__ . '/templates/top.php';
 ?>
 <h1 class="h3 mb-4"><?= e(at('dashboard.welcome', ['name' => user_display_name($me)])) ?></h1>
 
+<?php $missing_updates = $scope === null ? missing_db_updates() : []; ?>
+<?php if ($missing_updates): ?>
+    <!-- Yalnızca site yöneticisi görür: veritabanında çalıştırılmamış güncelleme dosyaları -->
+    <div class="alert alert-warning" role="status">
+        <p class="fw-bold mb-2"><?= e(at('dashboard.db_updates')) ?></p>
+        <pre class="mb-0 small"><?php foreach ($missing_updates as $file): ?>mysql -u root all4nature &lt; database\updates\<?= e($file) ?>
+<?php endforeach; ?></pre>
+    </div>
+<?php endif; ?>
+
 <!-- Kısa sayılar: her kutu ilgili listeye gider -->
 <div class="row g-3 mb-4">
     <div class="col-sm-4">
