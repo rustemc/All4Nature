@@ -1,9 +1,13 @@
 <?php
 // Her sayfanın alt kısmı: sosyal medya şeridi (hesap varsa), ortaklar şeridi,
-// üç sütun (fon ibaresi / hızlı linkler / iletişim), disclaimer, çerez bandı.
+// üç sütun (fon ibaresi / hızlı linkler / iletişim + ziyaretçi sayacı), disclaimer, çerez bandı.
 
 $partners = require APP_DIR . '/data/partners.php';
 $social   = config('social', []);
+
+// Ziyaretçi sayacı: bu sayfa açılışını say (çerezsiz, IP saklamadan; bkz. lib/visitors.php)
+visitor_track();
+$visitor_total = visitor_total();   // null = sayaç tablosu yok (veritabanı güncellemesi bekliyor)
 ?>
 </main>
 
@@ -71,7 +75,10 @@ $social   = config('social', []);
                 <p class="mb-1"><?= e($partners[0]['short']) ?></p>
                 <p class="mb-1"><a href="mailto:<?= e($partners[0]['email']) ?>"><?= e($partners[0]['email']) ?></a></p>
                 <p class="mb-0"><?= e($partners[0]['phone']) ?></p>
-                <!-- "Total visitors" sayacı Aşama 5'te buraya eklenecek -->
+                <?php if ($visitor_total !== null): ?>
+                    <!-- Sitenin kendi sayacı: çerez yok, Google'a veri gitmez -->
+                    <p class="footer-visitors mt-3 mb-0"><?= e(t('footer.visitors')) ?>: <strong><?= e(format_count($visitor_total)) ?></strong></p>
+                <?php endif; ?>
             </div>
         </div>
     </div>

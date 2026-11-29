@@ -448,3 +448,19 @@
 - Hosting'in veritabanı yedeklerinin süresi Aşama 6 konusu. Geliştirmede `logs/mail.log` e-posta içerebilir;
   canlıda (smtp) yazılmaz.
 - Aydınlatma metni (privacy) bu saklama kuralına göre güncellenmeli; hukuk birimine teyit ettirilmeli.
+
+## 2026-11-29 — Aşama 5c: ziyaretçi sayacı ve çerez onaylı Google Analytics
+- **Footer "Total visitors"**: sitenin kendi sayacı (`app/lib/visitors.php`). Çerez yok, IP saklanmaz,
+  Google'a veri gitmez. Her ziyaretçi **günde bir kez** sayılır: IP + tarayıcı türü, her gün yenilenen
+  rastgele bir anahtarla tek yönlü özetlenir (`visitor_hashes`); anahtar ve önceki günlerin özetleri
+  silinir. Kalıcı tabloda (`visitor_stats`) yalnızca gün / ziyaretçi / sayfa görüntüleme toplamı.
+  "Total" = günlük ziyaretçilerin toplamı (aynı kişi 3 farklı gün gelirse 3).
+- Sayılmayanlar: botlar (tarayıcı adına göre), POST, 404, prefetch, panel sayfaları, JSON adresleri.
+- Panoda (tüm kullanıcılar) bugün / son 30 gün / toplam. Kişisel veri olmadığı için editör de görür.
+- **Google Analytics**: yalnızca çerez bandında "Accept" + config'te geçerli `G-...` kimliği varsa yüklenir.
+  Reklam sinyalleri kapalı (consent mode: ad_* denied, Google signals kapalı), `_ga` en fazla 6 ay.
+  "Reject" veya sonradan onayı geri çekme: GA yüklenmez, `_ga*` çerezleri silinir. Footer'daki
+  "Cookie settings" bandı tekrar açar. Hatalı kimlik yazılırsa GA ve CSP izni hiç açılmaz.
+- GA hesabı açılınca (Aşama 6): GA'da veri saklama süresini en kısa seçeneğe (2 ay) ayarla; kimliği
+  config.php `analytics_id`'ye yaz.
+- DB güncellemesi: `2026-11-29-visitor-counter.sql` (Aşama 1'deki boş visitor_stats tablosunu değiştirir).

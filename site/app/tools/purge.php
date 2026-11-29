@@ -23,6 +23,7 @@ date_default_timezone_set($GLOBALS['config']['timezone'] ?? 'Europe/Istanbul');
 require APP_DIR . '/lib/helpers.php';
 require APP_DIR . '/lib/db.php';
 require APP_DIR . '/lib/purge.php';
+require APP_DIR . '/lib/visitors.php';
 
 $run = in_array('--run', $argv, true);
 
@@ -49,4 +50,14 @@ foreach ($r['by_center'] as $center_id => $n) {
 }
 echo 'Deletion log entries older than ' . PURGE_LOG_KEEP_YEARS . ' years: ' . $r['logs_removed'] . "\n";
 echo 'Expired password reset links: ' . $r['resets_removed'] . "\n";
+
+// Ziyaretçi sayacının önceki günlere ait geçici özetleri (normalde ertesi günün ilk
+// ziyaretinde silinir; site hiç ziyaret edilmediyse burada temizlenir)
+if ($run) {
+    try {
+        echo 'Old visitor counter codes removed: ' . visitor_cleanup(date('Y-m-d')) . "\n";
+    } catch (Throwable $ex) {
+        app_log('WARNING', 'Visitor cleanup: ' . $ex->getMessage());   // tablo yoksa (güncelleme çalıştırılmadıysa) sorun değil
+    }
+}
 exit(0);

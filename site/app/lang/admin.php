@@ -84,6 +84,9 @@ return [
     'dashboard.booked_n'  => '{n} booked',
     'dashboard.closed_soon' => 'Closed in the next 30 days',
     'dashboard.no_closed' => 'No closed days in the next 30 days.',
+    'dashboard.visitors' => "Website visitors",
+    'dashboard.visitors_line' => "Today: {today} · last 30 days: {last30} ({views} page views) · since launch: {total}",
+    'dashboard.visitors_help' => "Counted by the site itself, without cookies. Each visitor counts once a day; search engine bots are not counted.",
 
     // --- Kullanıcılar ---
     'users.title'         => 'Users',

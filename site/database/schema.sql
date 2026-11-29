@@ -280,11 +280,21 @@ CREATE TABLE resource_files (
 -- ------------------------------------------------------------
 -- SİSTEM
 -- ------------------------------------------------------------
--- Footer'daki "Total visitors" sayacı: günlük ziyaret sayısı. Çerez ve IP yok.
+-- Footer'daki "Total visitors" sayacı (çerezsiz, IP saklamadan; ayrıntı app/lib/visitors.php)
+-- Kalıcı: yalnızca günlük toplamlar. Kişisel veri İÇERMEZ.
 CREATE TABLE visitor_stats (
-  day    DATE         NOT NULL,
-  visits INT UNSIGNED NOT NULL DEFAULT 0,
+  day        DATE         NOT NULL,
+  visitors   INT UNSIGNED NOT NULL DEFAULT 0,   -- o gün gelen farklı ziyaretçi (kişi başına günde 1)
+  page_views INT UNSIGNED NOT NULL DEFAULT 0,   -- o gün açılan sayfa sayısı
   PRIMARY KEY (day)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Geçici: yalnızca BUGÜNÜN ziyaretçi özetleri (aynı kişiyi günde iki kez saymamak için).
+-- IP saklanmaz; her gün değişen rastgele anahtarla tek yönlü özet. Önceki günler silinir.
+CREATE TABLE visitor_hashes (
+  day  DATE       NOT NULL,
+  hash BINARY(32) NOT NULL,
+  PRIMARY KEY (day, hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Form spam'ine karşı IP başına hız sınırı (IP'nin özeti tutulur)

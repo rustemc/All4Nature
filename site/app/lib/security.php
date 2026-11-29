@@ -45,7 +45,7 @@ function content_security_policy(): string
 
     // Google Analytics yalnızca config'te ölçüm kimliği varsa izinli olur
     // (o da yalnızca çerez bandında "Accept" denince yüklenir, bkz. main.js)
-    if ((string) config('analytics_id', '') !== '') {
+    if (analytics_id() !== '') {
         $script[]  = 'https://www.googletagmanager.com';
         $connect[] = 'https://*.google-analytics.com';
         $connect[] = 'https://*.analytics.google.com';
@@ -67,4 +67,13 @@ function content_security_policy(): string
         "frame-ancestors 'self'",         // site başka sitelerin içine gömülemez (yeni tarayıcılar)
     ];
     return implode('; ', $rules);
+}
+
+// Google Analytics ölçüm kimliği (config.php 'analytics_id'). Yalnızca "G-" ile başlayan
+// geçerli bir GA4 kimliği kabul edilir; boş veya hatalı yazılmışsa '' döner ve Analytics
+// hiç yüklenmez, CSP de Google adreslerine izin vermez.
+function analytics_id(): string
+{
+    $id = trim((string) config('analytics_id', ''));
+    return preg_match('/^G-[A-Z0-9]{4,20}$/', $id) ? $id : '';
 }

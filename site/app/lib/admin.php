@@ -326,6 +326,9 @@ function missing_db_updates(): array
         '2026-11-29-booking-stats.sql' =>
             "SELECT COUNT(*) = 0 FROM information_schema.TABLES
               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'booking_stats'",
+        '2026-11-29-visitor-counter.sql' =>
+            "SELECT COUNT(*) = 0 FROM information_schema.TABLES
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'visitor_hashes'",
         '2026-11-29-password-resets.sql' =>
             "SELECT COUNT(*) = 0 FROM information_schema.TABLES
               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'password_resets'",
