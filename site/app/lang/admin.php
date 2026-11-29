@@ -326,6 +326,10 @@ return [
     'slots.err_capacity'  => 'Enter a number from 1 to {max}.',
     'slots.err_has_bookings' => 'This time slot has upcoming bookings, so it cannot be deleted. Untick "Active" instead: no new bookings will be possible.',
     'slots.weekday_fixed' => 'Untick "Active" to stop new bookings for a time slot. To move a time slot to another day, delete it and add it again.',
+    'slots.delete_all'    => 'Delete all',
+    'slots.confirm_delete_all' => 'Delete ALL weekly time slots of {center}? Their capacity changes on specific dates are deleted too. Time slots with upcoming bookings are kept.',
+    'slots.deleted_all'   => 'All {n} time slot(s) deleted.',
+    'slots.deleted_all_kept' => '{n} time slot(s) deleted. {k} kept because they have upcoming bookings (untick "Active" on them instead).',
     'slots.confirm_delete' => 'Delete this time slot permanently? Its capacity changes on specific dates are deleted too.',
 
     // Belirli bir günde kontenjan değişikliği

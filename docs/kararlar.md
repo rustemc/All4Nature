@@ -340,3 +340,6 @@
 - **Ziyaret saatleri toplu ekleme**: günler (hazır: Mon-Fri / Every day / Weekend) x en çok
   6 saat aralığı tek formda eklenir; hepsi ya birlikte kaydedilir ya hiçbiri. Çakışma hem form içinde
   hem mevcut saatlerle denetlenir. JS kapalıyken de çalışır (2 satır görünür, günler elle işaretlenir).
+- **Ziyaret saatlerinde "Delete all"**: seçili merkezin bütün haftalık saatlerini onay sorarak siler.
+  Yaklaşan (iptal edilmemiş) randevusu olan saatler tek tek silmedeki gibi korunur ve kaç tanesinin
+  korunduğu yazılır. Editör yalnızca kendi merkezini silebilir (merkez oturumdan alınır).

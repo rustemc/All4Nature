@@ -231,6 +231,34 @@ if (is_post()) {
         visit_slots_redirect($center_id);
     }
 
+    // --- Merkezin bütün haftalık saatlerini sil ("Delete all") ---
+    // Yaklaşan (iptal edilmemiş) randevusu olan saatler tek tek silmedeki gibi KORUNUR; gerisi silinir.
+    if ($action === 'delete_all_slots') {
+        // Güvenlik: editörün merkezi oturumdan gelir; admin'in seçtiği merkez var olmalı
+        $target = $is_admin ? post_int('center_id') : $scope;
+        if (!in_array($target, center_ids($centers), true)) {
+            render_admin('not_found');
+            exit;
+        }
+        $center_id = $target;
+        $stmt = db()->prepare(
+            "DELETE FROM visit_slots
+              WHERE center_id = ?
+                AND NOT EXISTS (SELECT 1 FROM bookings b
+                                 WHERE b.booking_type = 'visit' AND b.slot_id = visit_slots.id
+                                   AND b.visit_date >= ? AND b.status <> 'cancelled')"
+        );
+        $stmt->execute([$center_id, $today]);
+        $deleted = $stmt->rowCount();
+        $left = db()->prepare('SELECT COUNT(*) FROM visit_slots WHERE center_id = ?');
+        $left->execute([$center_id]);
+        $kept = (int) $left->fetchColumn();
+        flash($kept > 0 ? 'danger' : 'success', $kept > 0
+            ? at('slots.deleted_all_kept', ['n' => $deleted, 'k' => $kept])
+            : at('slots.deleted_all', ['n' => $deleted]));
+        visit_slots_redirect($center_id);
+    }
+
     // --- Belirli bir günde kontenjan değişikliği (varsa günceller, yoksa ekler) ---
     if ($action === 'save_override') {
         $ovr['slot_id']  = post_int('slot_id');
@@ -466,6 +494,13 @@ require __DIR__ . '/templates/top.php';
             </table>
         </div>
         <p class="form-text mb-3"><?= e(at('slots.weekday_fixed')) ?></p>
+        <form method="post" class="mb-4" action="<?= e(url('admin/visit-slots?center=' . $center_id)) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="delete_all_slots">
+            <input type="hidden" name="center_id" value="<?= $center_id ?>">
+            <button type="submit" class="btn btn-outline-danger btn-sm"
+                    data-confirm="<?= e(at('slots.confirm_delete_all', ['center' => $center_name])) ?>"><?= e(at('slots.delete_all')) ?></button>
+        </form>
     <?php endif; ?>
 
     <!-- Yeni haftalık saat -->
