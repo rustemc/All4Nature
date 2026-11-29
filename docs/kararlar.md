@@ -318,3 +318,11 @@
 - Programın rıza metni: Türkçesi programın metni (docs/kvkk.md, birebir); yalnızca
   "imzalayarak" yerine "göndererek" yazıldı (İngilizcedeki "by submitting" kararıyla aynı
   sebep: web formunda imza yok). BG, RO, KA: İngilizceden **Claude çevirisi**.
+- Ortaklara PHP dosyası değil Excel tablosu gönderilir:
+  `php app/tools/translation_sheet.php ka > ceviri-kontrol-ka.csv` (İngilizce, çeviri ve boş
+  "Correction" sütunu).
+- **Üst menü ve uzun çeviriler**: logo (Interreg bloğu) hiçbir dilde küçülmez. Menü logonun
+  yanına sığmazsa masaüstünde logonun altına ikinci satıra iner (yalnızca CSS, ek JS yok).
+  Bu nedenle 1200–1399 px genişlikte İngilizce dahil, 1400 px üstünde ise tr/bg/ro/ka
+  menüsü iki satırdır. Daha önce İngilizce menü bu genişlikte logoyu sıkıştırıyordu.
+  Menüde birkaç kısa ad kullanıldı (bg "Центрове", ka "პროექტი", "ცენტრები").

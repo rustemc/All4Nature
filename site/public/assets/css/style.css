@@ -44,6 +44,9 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     color: var(--a4n-forest);
     letter-spacing: -0.015em;
     line-height: 1.2;
+    /* Bazı dillerde (ka, bg) çok uzun tek kelimeler var; telefonda taşmasın */
+    overflow-wrap: break-word;
+    hyphens: auto;
 }
 
 /* --- Erişilebilirlik: klavye ile gezenler nerede olduğunu görsün --- */
@@ -159,11 +162,17 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 .site-header .nav-link {
     color: var(--a4n-ink);
     font-weight: 600;
-    padding: .5rem .8rem !important;
+    padding: .5rem .7rem !important;
     position: relative;
     white-space: nowrap;                 /* "Nature Centers" iki satıra bölünmesin */
 }
 .site-header .btn { white-space: nowrap; }
+/* Logo hiçbir zaman küçülmez (Interreg görünürlük kuralı). Menü logonun yanına
+   sığmazsa (uzun çeviriler: tr, bg, ro, ka) logonun altına ikinci satıra iner. */
+.site-header .navbar-brand { flex-shrink: 0; }
+@media (min-width: 1200px) {
+    .site-header .navbar > .container { flex-wrap: wrap; }
+}
 @media (min-width: 1200px) and (max-width: 1399.98px) {
     /* 8 menü öğesi bu genişlikte sığsın diye aralar biraz daralır */
     .site-header .nav-link { padding: .5rem .55rem !important; }
@@ -175,8 +184,8 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
 .site-header .nav-link.active::after {   /* etkin sayfanın altında yaprak yeşili çizgi */
     content: "";
     position: absolute;
-    left: .8rem;
-    right: .8rem;
+    left: .7rem;
+    right: .7rem;
     bottom: .15rem;
     height: 2px;
     border-radius: 2px;
@@ -281,7 +290,8 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     margin: 3.5rem 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* minmax(0, 1fr): uzun tek kelimeli çeviriler (bg, ka) sütunu taşırmasın */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
 }
 .themes li {
@@ -309,6 +319,9 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     font-size: 1.08rem;
     line-height: 1.3;
     color: var(--a4n-forest);
+    /* Dar ekranda uzun kelime gerekirse hecelenip alt satıra geçer */
+    hyphens: auto;
+    overflow-wrap: anywhere;
 }
 
 /* --- Merkezler: patika ---
@@ -675,7 +688,7 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .section-title {
     /* Telefonda manzara üstte kısa bir şerit, başlık altında beyaz zeminde */
     .hero-frame { min-height: 600px; border-radius: var(--a4n-radius); }
     .hero-content { padding-top: 2.5rem; }
-    .themes { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+    .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .hero-lead { margin-top: 2.5rem; padding-left: 1rem; }
     .section { padding: 3.5rem 0; }
     .facts { border-radius: var(--a4n-radius) var(--a4n-radius) 0 0; }
