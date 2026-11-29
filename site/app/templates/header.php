@@ -23,9 +23,23 @@ $nav_items = [
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- Site yalnızca açık renkli: tarayıcının "zorla karanlık mod" özelliği logoyu bozmasın
-         (Interreg kuralı: logo açık zeminde durur) -->
-    <meta name="color-scheme" content="only light">
+    <!-- Açık ve karanlık tema desteklenir. Tarayıcının kendi "zorla karanlık mod" özelliği
+         devreye girmesin diye tema burada açıkça bildirilir; logolar CSS'te beyaz kutuda
+         tutulur (Interreg kuralı: logo değişmeden, açık zeminde durur) -->
+    <meta name="color-scheme" content="light dark">
+    <!-- Tema sayfa çizilmeden ÖNCE ayarlanır (yanıp sönme olmasın). Ziyaretçi düğmeyle
+         seçtiyse o (tarayıcıda 'a4n_theme'), seçmediyse cihazın ayarı geçerli.
+         Bu yalnızca bir görünüm tercihi: çerez değil, sunucuya gitmez. -->
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('a4n_theme'); } catch (e) {}
+            if (t !== 'light' && t !== 'dark') {
+                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-bs-theme', t);
+        })();
+    </script>
     <title><?= e($full_title) ?></title>
     <meta name="description" content="<?= e(t('site.title')) ?>">
     <link rel="stylesheet" href="<?= e(asset('vendor/bootstrap/css/bootstrap.min.css')) ?>">
@@ -60,6 +74,15 @@ $nav_items = [
                             </a>
                         </li>
                     <?php endforeach; ?>
+
+                    <!-- Açık / karanlık tema düğmesi (main.js çalıştırır; JS kapalıysa cihaz ayarı geçerli) -->
+                    <li class="nav-item theme-item">
+                        <button type="button" class="theme-toggle" data-theme-toggle
+                                aria-label="<?= e(t('theme.toggle')) ?>" title="<?= e(t('theme.toggle')) ?>">
+                            <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                            <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                        </button>
+                    </li>
 
                     <!-- Dil seçici -->
                     <li class="nav-item dropdown">

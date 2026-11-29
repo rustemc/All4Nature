@@ -13,6 +13,7 @@ return [
     'home_link_label'    => 'All4Nature home page',
     'opens_new_tab'      => '(opens in a new tab)',
     'language'           => 'Language',
+    'theme.toggle'       => 'Switch between light and dark mode',
 
     // --- Menü ---
     'nav.menu'           => 'Menu',

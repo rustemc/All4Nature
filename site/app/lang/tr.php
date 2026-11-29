@@ -14,6 +14,7 @@ return [
     'home_link_label'    => 'All4Nature ana sayfası',
     'opens_new_tab'      => '(yeni sekmede açılır)',
     'language'           => 'Dil',
+    'theme.toggle'       => 'Açık ve koyu mod arasında geçiş yap',
 
     // --- Menü ---
     'nav.menu'           => 'Menü',
