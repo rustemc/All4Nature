@@ -492,7 +492,7 @@ return [
   'bookings.status_read' => 'Görüldü (açıldı, henüz yanıtlanmadı)',
   'bookings.status_processed' => 'Onaylandı',
   'bookings.status_cancelled' => 'İptal edildi',
-  'bookings.status_help' => 'Yeni: henüz kimse bakmadı. Görüldü: siz açtınız. Onaylandı: başvuranla iletişime geçtiniz ve yer onun için ayrıldı. İptal edildi: başvuru gerçekleşmeyecek; yer diğer ziyaretçiler için yeniden boşalır. (Başvurana otomatik bildirim gitmez; onunla kendiniz iletişime geçin.)',
+  'bookings.status_help' => 'Yeni: henüz kimse açmadı. Görüldü: biri açtı, henüz karar verilmedi. Onaylandı: yer başvuran için ayrıldı. İptal edildi: başvuru gerçekleşmeyecek, yer yeniden boşaldı.',
   'bookings.with_selected' => 'Seçilenler:',
   'bookings.mark_processed' => 'Onaylandı olarak işaretle',
   'bookings.mark_cancelled' => 'İptal edildi olarak işaretle',

@@ -530,7 +530,7 @@ return [
     'bookings.status_read'    => 'Seen (opened, not answered yet)',
     'bookings.status_processed' => 'Confirmed',
     'bookings.status_cancelled' => 'Cancelled',
-    'bookings.status_help'    => 'New: nobody has looked at it yet. Seen: you opened it. Confirmed: you have contacted the applicant and the place is reserved for them. Cancelled: the application is not going ahead; the place is free again for other visitors. (The applicant is not notified automatically; contact them yourself.)',
+    'bookings.status_help'    => 'New: nobody has opened it yet. Seen: someone opened it, no decision yet. Confirmed: the place is reserved for the applicant. Cancelled: the application will not go ahead and the place is free again.',
     'bookings.with_selected'  => 'Selected:',
     'bookings.mark_processed' => 'Mark as confirmed',
     'bookings.mark_cancelled' => 'Mark as cancelled',

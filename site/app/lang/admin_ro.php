@@ -492,7 +492,7 @@ return [
   'bookings.status_read' => 'Văzută (deschisă, încă fără răspuns)',
   'bookings.status_processed' => 'Confirmată',
   'bookings.status_cancelled' => 'Anulată',
-  'bookings.status_help' => 'Nouă: nimeni nu a văzut-o încă. Văzută: ați deschis-o. Confirmată: ați contactat solicitantul și locul este rezervat pentru el. Anulată: cererea nu se mai desfășoară; locul este din nou liber pentru alți vizitatori. (Solicitantul nu este notificat automat; contactați-l dumneavoastră.)',
+  'bookings.status_help' => 'Nouă: nimeni nu a deschis-o încă. Văzută: cineva a deschis-o, nu s-a luat încă o decizie. Confirmată: locul este rezervat pentru solicitant. Anulată: cererea nu se mai desfășoară, iar locul este din nou liber.',
   'bookings.with_selected' => 'Selectate:',
   'bookings.mark_processed' => 'Marchează ca confirmate',
   'bookings.mark_cancelled' => 'Marchează ca anulate',
