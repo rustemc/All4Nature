@@ -36,6 +36,6 @@ function csrf_check(): void
     if (!csrf_valid()) {
         app_log('WARNING', 'CSRF token mismatch on ' . current_path());
         http_response_code(400);
-        exit('Invalid or expired form. Please go back, reload the page and try again.');
+        exit(e(t('form.expired')));
     }
 }

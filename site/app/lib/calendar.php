@@ -172,12 +172,6 @@ function format_date_range(string $from, string $to): string
     return format_date($from) . ' – ' . format_date($to);
 }
 
-// Saat "09:30:00" -> "09:30"; boşsa boş metin
-function format_time(?string $time): string
-{
-    return $time ? substr($time, 0, 5) : '';
-}
-
 // Başvuru durumunun ziyaretçiye görünen metni (ör. "Applications open", "Opens on 1 December 2026")
 function booking_state_label(string $state, array $event): string
 {

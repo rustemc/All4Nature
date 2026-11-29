@@ -59,7 +59,7 @@ function take_flash(): ?array
 function post_str(string $name): string
 {
     $v = $_POST[$name] ?? '';
-    return is_string($v) ? trim($v) : '';
+    return is_string($v) ? trim(clean_utf8($v)) : '';
 }
 
 // Formdan gelen tam sayı (yoksa veya sayı değilse null).

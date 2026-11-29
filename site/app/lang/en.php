@@ -150,6 +150,9 @@ return [
     'weekday_short.6' => 'Sat',
     'weekday_short.7' => 'Sun',
 
+    // Form güvenlik kodu (CSRF) geçersiz veya süresi dolmuşsa
+    'form.expired' => 'This form has expired. Please go back, reload the page and try again.',
+
     // === AŞAMA 3: TAKVİM VE ETKİNLİKLER (ziyaretçi) ===
     'calendar.title'          => 'Calendar',
     'calendar.intro'          => 'Events at the nature centers of the Save Nature network, and the days when a center is closed.',

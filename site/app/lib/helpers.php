@@ -97,3 +97,32 @@ function format_date(string $ymd): string
     return date('j', $ts) . ' ' . t('month.' . date('n', $ts)) . ' ' . date('Y', $ts);
 }
 
+// Saat gösterimi: '09:30:00' -> '09:30' (boşsa boş metin)
+function format_time(?string $time): string
+{
+    return $time ? substr($time, 0, 5) : '';
+}
+
+// Uzun metnin kısa özeti (ör. kartlarda ilk 180 karakter). Kelimenin ortasından
+// kesmemeye çalışır; mb_ fonksiyonları Gürcüce gibi çok baytlı harfleri bölmez.
+function excerpt(string $text, int $max = 180): string
+{
+    $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+    if (mb_strlen($text) <= $max) {
+        return $text;
+    }
+    $cut = mb_substr($text, 0, $max);
+    $space = mb_strrpos($cut, ' ');
+    if ($space !== false && $space > $max * 0.6) {
+        $cut = mb_substr($cut, 0, $space);
+    }
+    return rtrim($cut, " ,.;:-") . '…';
+}
+
+// Formdan gelen metin geçerli UTF-8 mi? Değilse boş sayılır. (Bozuk karakterler
+// veritabanında hata verir; ziyaretçi teknik hata görmesin diye baştan elenir.)
+function clean_utf8(string $value): string
+{
+    return mb_check_encoding($value, 'UTF-8') ? $value : '';
+}
+

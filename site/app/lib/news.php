@@ -82,16 +82,7 @@ function get_public_news_item(int $id): ?array
 // mb_ fonksiyonları: Gürcüce/Bulgarca gibi çok baytlı harfleri bozmamak için.
 function news_excerpt(string $text, int $max = 180): string
 {
-    $text = trim(preg_replace('/\s+/u', ' ', $text));
-    if (mb_strlen($text) <= $max) {
-        return $text;
-    }
-    $cut = mb_substr($text, 0, $max);
-    $space = mb_strrpos($cut, ' ');
-    if ($space !== false && $space > $max * 0.6) {
-        $cut = mb_substr($cut, 0, $space);
-    }
-    return rtrim($cut, " ,.;:-") . '…';
+    return excerpt($text, $max);
 }
 
 // Bağlantı gerçekten http(s) mi? Kayıtta da kontrol edilir; ekrana basarken

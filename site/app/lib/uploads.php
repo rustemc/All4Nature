@@ -67,7 +67,10 @@ function store_upload(array $file, string $kind): array
 
     // Asıl ad yalnızca ekranda göstermek için saklanır; yoldan ve garip karakterlerden arındırılır
     $original = basename(str_replace('\\', '/', (string) ($file['name'] ?? 'file')));
-    $original = mb_substr(preg_replace('/[^\p{L}\p{N} ._()-]/u', '_', $original), 0, 200);
+    $original = mb_substr((string) preg_replace('/[^\p{L}\p{N} ._()-]/u', '_', mb_scrub($original, 'UTF-8')), 0, 200);
+    if ($original === '') {
+        $original = 'file.' . $rules['types'][$mime];
+    }
 
     return ['stored_name' => $stored, 'original_name' => $original, 'size' => $size];
 }

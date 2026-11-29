@@ -24,7 +24,7 @@ function post_translations(array $fields, array $required): array
         $any = false;
         foreach ($fields as $field => $max) {
             $v = $raw[$lang][$field] ?? '';
-            $v = is_string($v) ? trim(str_replace("\r\n", "\n", $v)) : '';
+            $v = is_string($v) ? trim(str_replace("\r\n", "\n", clean_utf8($v))) : '';
             $row[$field] = $v;
             if ($v !== '') {
                 $any = true;
@@ -85,7 +85,9 @@ function lang_is_filled(array $translations, string $lang, array $lang_fields): 
 function valid_date(string $value): bool
 {
     $d = DateTime::createFromFormat('!Y-m-d', $value);
-    return $d !== false && $d->format('Y-m-d') === $value;
+    // Yıl 2000-2100 arasında olmalı (yanlışlıkla 0026 veya 9999 yazılmasın)
+    return $d !== false && $d->format('Y-m-d') === $value
+        && (int) $d->format('Y') >= 2000 && (int) $d->format('Y') <= 2100;
 }
 
 // Saat doğrulama: "09:30" biçimi (00:00 - 23:59)
