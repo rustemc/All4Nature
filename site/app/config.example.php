@@ -52,4 +52,11 @@ return [
     // Sosyal medya hesapları. Boşsa footer'daki "Follow us" şeridi görünmez.
     // Örnek: 'facebook' => 'https://www.facebook.com/...'
     'social' => [],
+
+    // Kişisel veri saklama (KVKK, ayrıntı docs/kararlar.md). Etkinlik/ziyaret tarihinden kaç gün
+    // sonra telefon, e-posta, şehir ve notlar silinir (en fazla 150; ayda bir cron ile en geç 6 ay).
+    'purge_keep_days' => 150,
+    // Onaylı başvuruların ad + tarih kaydı (denetim arşivi) bu güne kadar tutulur, sonra silinir.
+    // Kesin süreyi JTS'ye sorup buraya yaz (YYYY-AA-GG).
+    'archive_until' => '2033-12-31',
 ];

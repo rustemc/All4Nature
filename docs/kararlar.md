@@ -420,3 +420,31 @@
 - **public/.htaccess**: .sql, .log, .bak, .ini, .env, .md, .zip, error_log ve noktalı dosyalar 403.
   CSS/JS/görsel/PDF de nosniff + Referrer-Policy başlığı alır. `.user.ini`: display_errors Off.
 - Yeni bir dış kaynak (başka sitedeki görsel/JS/harita) eklenirse CSP'ye de eklenmeli; yoksa tarayıcı engeller.
+
+## 2026-11-29 — Aşama 5b: kişisel verinin periyodik silinmesi + denetim arşivi
+- **Neden arşiv** (Rüstem, 2026-11-29): Interreg/AB denetimi yıllar sonra "kim geldi, kaç kişi geldi"
+  diye sorabilir; isimli kanıt gerekir. KVKK'nın en az veri ilkesiyle dengelendi.
+- **Kural**: başvurunun tarihi (ziyarette ziyaret günü, etkinlikte BİTİŞ günü; etkinlik silinmişse
+  başvuru günü) geçtikten **150 gün** sonra (config `purge_keep_days`, en fazla 150; ayda bir cron ile en
+  geç 6 ay):
+  - **Onaylandı** (processed) başvurular **arşive** alınır: ad/kurum, merkez, tarih, katılımcı sayısı,
+    ülke, rıza tarihi kalır; telefon, e-posta, şehir, notlar, iç not silinir (`archived_at` dolar).
+  - Diğerleri (yeni, görüldü, iptal) **tamamen silinir**.
+  - Arşiv `archive_until` gününe kadar (varsayılan 2033-12-31, kesin süre JTS'ye sorulacak) tutulur,
+    sonra silinir. Bu tarihten sonra onaylılar da arşivlenmeden silinir.
+  - Tarihi gelecekte olan başvuruya dokunulmaz. Personel, gelen kişileri **Onaylandı** yapmalı.
+- Site başvuruyu kaydeder, katılımı kanıtlamaz; asıl kanıt etkinlikteki imzalı katılım listesidir.
+- **Nasıl çalışır**: `app/tools/purge.php` (parametresiz = DENEME, `--run` = gerçek). Canlıda cPanel cron
+  ile **ayda bir** `--run` (Aşama 6). Panel: **Veri saklama** (/admin/data-retention, yalnızca site
+  yöneticisi). Başvurular listesinde arşivdekiler gri "Archived" rozetiyle görünür (CSV'ye de girer).
+- **Anonim sayılar** (`booking_stats`): işlemden önce merkez + ay + tür + ülke bazında başvuru, katılımcı
+  (iptaller hariç), onaylanan, iptal sayısı. Her başvuru bir kez sayılır. Elle silinenler sayılmaz.
+- **Silme kaydı** (`purge_log`): her otomatik çalışma (0 olsa bile) ve her elle silme; kişisel veri yok.
+  3 yıldan eski kayıtlar ve süresi dolmuş şifre sıfırlama kodları temizlenir.
+- Tek transaction + GET_LOCK. Otomatik silme 180 gündür çalışmadıysa panoda sarı uyarı.
+- **Tek kişinin silme talebi** (30 gün): Başvurular → aç → Sil (silme kaydına yazılır). Arşivdeki bir
+  kaydın silinip silinmeyeceğine (denetim yükümlülüğü) site yöneticisi karar verir.
+- DB güncellemeleri: `2026-11-29-booking-stats.sql`, `2026-11-29-booking-archive.sql`.
+- Hosting'in veritabanı yedeklerinin süresi Aşama 6 konusu. Geliştirmede `logs/mail.log` e-posta içerebilir;
+  canlıda (smtp) yazılmaz.
+- Aydınlatma metni (privacy) bu saklama kuralına göre güncellenmeli; hukuk birimine teyit ettirilmeli.

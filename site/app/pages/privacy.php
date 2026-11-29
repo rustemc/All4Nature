@@ -19,7 +19,8 @@ $sections = [
     ['privacy.rights_title',     'privacy.rights_text'],
     ['privacy.cookies_title',    'privacy.cookies_text'],
 ];
-$replace = ['controller' => $lead['name'], 'address' => $lead['address'], 'email' => $lead['email']];
+$replace = ['controller' => $lead['name'], 'address' => $lead['address'], 'email' => $lead['email'],
+            'until' => format_date(purge_archive_until())];   // denetim arşivinin son günü (lib/purge.php)
 
 require APP_DIR . '/templates/header.php';
 ?>

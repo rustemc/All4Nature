@@ -362,7 +362,7 @@ return [
     'privacy.recipients_title' => 'Verileri kimler görebilir',
     'privacy.recipients_text'  => 'Başvurunuzu yalnızca başvurduğunuz doğa merkezinin çalışanları (projenin Türkiye, Bulgaristan, Gürcistan, Moldova veya Romanya\'daki ortak kurumu) ve Lider Ortağın site yöneticileri görebilir. Başka hiç kimseyle, başka bir amaçla paylaşılmaz. Veriler sitenin sunucusunda saklanır.',
     'privacy.retention_title' => 'Verileri ne kadar saklıyoruz',
-    'privacy.retention_text'  => 'Etkinlik veya ziyaret tarihi geçip veri artık gerekli olmadığında, bir sonraki periyodik silmede silinir. Periyodik silme en az altı ayda bir yapılır. Her silme işleminin kişisel veri içermeyen bir kaydı üç yıl saklanır.',
+    'privacy.retention_text'  => "Etkinlik veya ziyaret tarihi geçtikten sonra telefon numaranız, e-postanız, şehriniz ve notlarınız en geç altı ay içinde silinir. Başvurunuz onaylanmadıysa veya iptal edildiyse o zaman tamamen silinir. Onaylandıysa, AB fonlu bu projenin denetimi için kanıt olarak yalnızca adınız veya kurumunuz, merkez, tarih, katılımcı sayısı ve ülke {until} tarihine kadar saklanır, sonra silinir. Periyodik silme en az altı ayda bir yapılır. Her silmenin kişisel veri içermeyen kaydı üç yıl tutulur.",
     'privacy.rights_title'   => 'Haklarınız',
     'privacy.rights_text'    => 'Verilerinizin işlenip işlenmediğini öğrenmeyi, bir kopyasını, düzeltilmesini veya silinmesini isteyebilir ve izninizi istediğiniz zaman geri çekebilirsiniz. Lütfen {email} adresine yazın; varsa başvuru numaranızı da ekleyin. 30 gün içinde cevap veririz.',
     'privacy.cookies_title'  => 'Çerezler',

@@ -320,6 +320,12 @@ function missing_db_updates(): array
         '2026-11-29-users-full-name.sql' =>
             "SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'full_name'",
+        '2026-11-29-booking-archive.sql' =>
+            "SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bookings' AND COLUMN_NAME = 'archived_at'",
+        '2026-11-29-booking-stats.sql' =>
+            "SELECT COUNT(*) = 0 FROM information_schema.TABLES
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'booking_stats'",
         '2026-11-29-password-resets.sql' =>
             "SELECT COUNT(*) = 0 FROM information_schema.TABLES
               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'password_resets'",

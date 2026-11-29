@@ -201,12 +201,14 @@ CREATE TABLE bookings (
   lang            CHAR(2)      NOT NULL DEFAULT 'en',
   status          ENUM('new','read','processed','cancelled') NOT NULL DEFAULT 'new',
   admin_note      TEXT         NULL,
+  archived_at     DATETIME     NULL,                       -- denetim arşivi: iletişim bilgisi silindiği an (boş = normal)
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME     NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_bookings_center_created (center_id, created_at),
   KEY idx_bookings_event (event_id),
   KEY idx_bookings_visit (center_id, visit_date, slot_id),
+  KEY idx_bookings_archived (archived_at),
   CONSTRAINT fk_bookings_center FOREIGN KEY (center_id) REFERENCES centers (id),
   CONSTRAINT fk_bookings_event  FOREIGN KEY (event_id)  REFERENCES events (id) ON DELETE SET NULL,
   CONSTRAINT fk_bookings_slot   FOREIGN KEY (slot_id)   REFERENCES visit_slots (id) ON DELETE SET NULL
@@ -303,6 +305,23 @@ CREATE TABLE purge_log (
   deleted_count INT UNSIGNED NOT NULL,
   rule          VARCHAR(255) NOT NULL,
   PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Periyodik silmede silinen başvuruların ANONİM sayıları (proje raporları için).
+-- Kişisel veri İÇERMEZ: yalnızca merkez + ay + tür + ülke bazında toplamlar.
+CREATE TABLE booking_stats (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  center_id    INT UNSIGNED NOT NULL,
+  month        CHAR(7)      NOT NULL,                      -- etkinlik/ziyaret ayı, ör. "2026-12"
+  booking_type ENUM('event','visit') NOT NULL,
+  country      VARCHAR(80)  NOT NULL,                      -- başvuranın yazdığı ülke
+  bookings     INT UNSIGNED NOT NULL DEFAULT 0,            -- başvuru sayısı (tüm durumlar)
+  participants INT UNSIGNED NOT NULL DEFAULT 0,            -- katılımcı toplamı (iptaller hariç)
+  confirmed    INT UNSIGNED NOT NULL DEFAULT 0,            -- "Confirmed" durumundakiler
+  cancelled    INT UNSIGNED NOT NULL DEFAULT 0,            -- "Cancelled" durumundakiler
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_stats_group (center_id, month, booking_type, country),
+  CONSTRAINT fk_stats_center FOREIGN KEY (center_id) REFERENCES centers (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE settings (

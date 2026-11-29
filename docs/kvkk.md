@@ -66,7 +66,7 @@ tarihi-saati, IP adresi (yalnızca spam/kötüye kullanım tespiti için).
   bir periyodik silme yapar ve bu kayıtları siler. Silme kayıtları (kişisel
   veri içermeyen log) 3 yıl tutulur. Silme talepleri 30 gün içinde
   cevaplanır.
-- Silme yöntemi: panelden toplu silme + veritabanı yedeklerinin de
+- Silme yöntemi (Aşama 5b, 2026-11-29): tarihten 150 gün sonra otomatik silme (onaylılar ad+tarih ile denetim arşivinde kalır, iletişim bilgisi silinir; bkz. kararlar.md) (app/tools/purge.php, ayda bir cron) + panelden tek tek / toplu silme + veritabanı yedeklerinin de
   aynı süre sonunda silinmesi
 - Silme sorumlusu:
 

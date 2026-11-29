@@ -26,6 +26,7 @@ function admin_icon(string $name): string
         'arrow'       => '<path d="M5 12h14M13 6l6 6-6 6"/>',
         'bookings'    => '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
         'language'    => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+        'retention'   => '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
         'download'    => '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
     ];
     if (!isset($shapes[$name])) {

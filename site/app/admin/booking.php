@@ -89,6 +89,7 @@ require __DIR__ . '/templates/top.php';
         <h1 class="h3 mb-0"><?= e($b['applicant_name']) ?></h1>
     </div>
     <?= booking_status_badge($b['status']) ?>
+    <?= booking_archived_badge($b) ?>
 </div>
 
 <div class="row g-4">

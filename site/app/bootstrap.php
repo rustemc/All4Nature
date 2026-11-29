@@ -35,6 +35,7 @@ require APP_DIR . '/lib/resources.php';
 require APP_DIR . '/lib/mail.php';
 require APP_DIR . '/lib/booking.php';
 require APP_DIR . '/lib/booking_admin.php';
+require APP_DIR . '/lib/purge.php';
 
 // --- Hata yönetimi -------------------------------------------------------
 // Güvenlik: ziyaretçiye teknik hata detayı gösterilmez (saldırgana bilgi

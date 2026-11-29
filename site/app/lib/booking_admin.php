@@ -6,6 +6,16 @@
 
 const BOOKING_STATUSES = ['new', 'read', 'processed', 'cancelled'];
 
+// Denetim arşivindeki başvuru (iletişim bilgileri silinmiş) için gri rozet; değilse boş
+function booking_archived_badge(array $b): string
+{
+    if (empty($b['archived_at'])) {
+        return '';
+    }
+    return '<span class="badge text-bg-light border" title="' . e(at('bookings.archived_help')) . '">'
+        . e(at('bookings.archived')) . '</span>';
+}
+
 // Paneldeki durum adları ve rozet renkleri (Bootstrap sınıfları)
 function booking_status_label(string $status): string
 {
@@ -89,7 +99,7 @@ function booking_admin_where(array $f): array
 const BOOKING_ADMIN_SELECT = "
     SELECT b.id, b.booking_type, b.center_id, b.event_id, b.visit_date, b.slot_label,
            b.applicant_name, b.phone, b.email, b.country, b.city, b.participants, b.notes,
-           b.status, b.lang, b.consent_at, b.created_at,
+           b.status, b.lang, b.consent_at, b.created_at, b.archived_at,
            et.title AS event_title, ev.start_date AS event_start, ev.end_date AS event_end,
            ev.start_time AS event_time, ct.name AS center_name,
            COALESCE(b.visit_date, ev.start_date) AS booking_date";
