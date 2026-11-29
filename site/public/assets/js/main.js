@@ -138,3 +138,34 @@
         el.addEventListener('click', showBanner);
     });
 })();
+
+// 3) Açık / karanlık tema düğmesi. İlk tema <head> içindeki küçük betikle ayarlanır
+//    (sayfa yanıp sönmesin); burada yalnızca düğme ve cihaz ayarı değişimi işlenir.
+//    Seçim tarayıcının localStorage'ında durur (çerez değil, sunucuya gitmez).
+(function () {
+    'use strict';
+    var root = document.documentElement;
+    var button = document.querySelector('[data-theme-toggle]');
+
+    function stored() {
+        try { return localStorage.getItem('a4n_theme'); } catch (e) { return null; }
+    }
+    function apply(theme) { root.setAttribute('data-bs-theme', theme); }
+
+    if (button) {
+        button.addEventListener('click', function () {
+            var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+            apply(next);
+            try { localStorage.setItem('a4n_theme', next); } catch (e) {}
+        });
+    }
+
+    // Ziyaretçi düğmeyle seçim yapmadıysa cihazın ayarı değişince tema da değişir
+    var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    if (media && media.addEventListener) {
+        media.addEventListener('change', function (ev) {
+            var s = stored();
+            if (s !== 'light' && s !== 'dark') { apply(ev.matches ? 'dark' : 'light'); }
+        });
+    }
+})();

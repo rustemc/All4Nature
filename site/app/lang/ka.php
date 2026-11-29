@@ -14,6 +14,7 @@ return [
     'home_link_label'    => 'All4Nature-ის მთავარი გვერდი',
     'opens_new_tab'      => '(იხსნება ახალ ჩანართში)',
     'language'           => 'ენა',
+    'theme.toggle'       => 'გადართვა ღია და მუქ რეჟიმს შორის',
 
     // --- Menü ---
     'nav.menu'           => 'მენიუ',

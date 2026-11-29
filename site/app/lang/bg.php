@@ -14,6 +14,7 @@ return [
     'home_link_label'    => 'Начална страница на All4Nature',
     'opens_new_tab'      => '(отваря се в нов раздел)',
     'language'           => 'Език',
+    'theme.toggle'       => 'Превключване между светъл и тъмен режим',
 
     // --- Menü ---
     'nav.menu'           => 'Меню',

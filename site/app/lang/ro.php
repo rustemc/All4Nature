@@ -14,6 +14,7 @@ return [
     'home_link_label'    => 'Pagina principală All4Nature',
     'opens_new_tab'      => '(se deschide într-o filă nouă)',
     'language'           => 'Limba',
+    'theme.toggle'       => 'Comută între modul luminos și cel întunecat',
 
     // --- Menü ---
     'nav.menu'           => 'Meniu',

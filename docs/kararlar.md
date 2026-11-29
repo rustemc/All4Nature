@@ -362,3 +362,18 @@
   bilinmiyor). Şifre sıfırlama e-postası, isteği yapan kişinin seçili panel dilinde gider.
 - **Çeviri**: Claude çevirisi (545 metin); ortak çalışanlar docs/ceviri-kontrol.md ile kontrol eder.
 - Başvurana giden onay/iptal e-postası bu işin dışında, ayrı iş.
+
+## Karanlık tema (2026-11-29)
+- **Karar (Rüstem)**: tamamen beyaz site gözü yoruyor; yalnızca herkese açık sayfalara karanlık tema.
+  Yönetim paneline dokunulmadı (admin.css ayrı).
+- **Nasıl çalışır**: `<html data-bs-theme="dark|light">`. İlk değer header.php'deki küçük satır içi betikle,
+  sayfa çizilmeden önce ayarlanır: ziyaretçi düğmeyle seçtiyse o (`localStorage['a4n_theme']`), seçmediyse
+  cihazın `prefers-color-scheme` ayarı. Üst menüde ay/güneş düğmesi (main.js). Seçim yalnızca tarayıcıda
+  durur; çerez değil, sunucuya gitmez, çerez bandı gerektirmez. Cihaz ayarı değişince, düğmeyle seçim
+  yapılmadıysa tema da değişir.
+- **CSS**: style.css'in en altındaki "KARANLIK TEMA" bölümü. Renk değişkenlerine `--a4n-surface`, `--a4n-heading`,
+  `--a4n-link` eklendi (başlık/link yazı renkleri artık bunlardan; açık temada görünüm aynı).
+- **Interreg kuralı**: program logosu başlıkta (karanlıkta `.navbar-brand` beyaz kutu) ve footer'da, ortak
+  logoları şeritte/kartlarda hep beyaz kutuda. Hero, footer, çerez bandı zaten koyu yeşil, aynı kaldı.
+- `<meta name="color-scheme">` "only light" idi, "light dark" yapıldı (yukarıdaki not eskidi).
+- Yeni metin: `theme.toggle` (5 dil, Claude çevirisi).
