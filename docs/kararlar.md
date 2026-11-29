@@ -191,3 +191,31 @@
 2026-11-29 — Yüklenen dosyalar: PDF en fazla 20 MB, haber görseli (JPG/PNG)
   en fazla 5 MB; tür dosya içeriğinden anlaşılır, ad rastgele verilir
 2026-11-29 — Menüye Calendar, News, Resources eklendi (site-haritasi.md'deki sıra)
+2026-11-29 — Saat dilimi Europe/Istanbul (Lead Partner); config.php'de
+  'timezone' ile değiştirilebilir. "Bugün", başvuru açılış/kapanış ve haber
+  yayın tarihi buna göre. MySQL bağlantısı da aynı saate ayarlanır
+2026-11-29 — Menü 1200 px altında açılır-kapanır düğmeye döner (8 menü öğesi sığsın)
+2026-11-29 — Etkinlik: başvuru alan bir etkinlik silinemez, "Cancelled" yapılır.
+  Kullanımdaki etkinlik türü silinemez, pasif yapılır. Ziyaret saati: ileride
+  rezervasyonu varsa silinemez, pasif yapılır
+2026-11-29 — "Full" otomatik: iptal edilmemiş başvuruların katılımcı toplamı
+  kontenjana ulaşınca. Kontenjan, başvuru sayısının altına düşürülürse kaydedilir
+  ama uyarı verilir; var olan başvurular iptal edilmez
+2026-11-29 — Başvuru durumu sırası: iptal → tamamlandı/bitti → başladı (kapalı) →
+  dolu → admin kapattı → açılış tarihi gelmedi ("Opens on …") → kapanış geçti → açık
+2026-11-29 — Kapalı gün ile etkinlik çakışırsa kayıt yapılır ama uyarı verilir.
+  Aynı merkez için üst üste binen kapalı gün aralığı eklenemez
+2026-11-29 — Kapalı gün notu herkese açık takvimde görünür; günlük kontenjan
+  değişikliği notu yalnızca panelde
+2026-11-29 — Proje geneli haberler ve materyaller (merkezsiz) yalnızca site
+  yöneticisi tarafından eklenir/düzenlenir; editör yalnızca kendi merkezininkileri
+2026-11-29 — Gelecek tarihli haber o gün gelene kadar sitede görünmez ("Scheduled")
+2026-11-29 — Resources: yalnızca yayında ve en az bir PDF'i olan materyal sitede
+  görünür. PDF'ler indirilirken okunur ad alır (ör. forest-guide-ka.pdf). Yayından
+  kaldırılan materyalin dosyası rastgele adıyla hâlâ açılabilir (adı tahmin edilemez)
+2026-11-29 — Tarih alanları 2000-2100 yılları arasında olmalı
+2026-11-29 — Panelde tarihler sabit İngilizce biçimde (5 Dec 2026); sitede
+  ziyaretçinin dilinde (ay adları dil dosyasından)
+2026-11-29 — İngilizceye düşen metinler lang="en" ile işaretlenir (ekran okuyucu
+  doğru telaffuz etsin)
+2026-11-29 — Yazım: "Center" (resmî merkez adlarındaki gibi Amerikan yazımı)
