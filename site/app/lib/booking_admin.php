@@ -119,6 +119,32 @@ function booking_admin_when(array $b): string
     return $text . ($b['event_time'] !== null ? ', ' . format_time($b['event_time']) : '');
 }
 
+// Bir başvurunun durumunu değiştirir. Durum GERÇEKTEN değiştiyse ve yeni durum
+// "Confirmed" (processed) veya "Cancelled" ise başvurana e-posta gider (başvurduğu dilde).
+// Aynı durumla tekrar kaydetmek e-postayı TEKRAR göndermez: UPDATE yalnızca durum farklıysa
+// bir satırı değiştirir ("status <> ?"); iki personel aynı anda kaydetse bile e-postayı
+// yalnızca satırı gerçekten değiştiren gönderir.
+// Güvenlik: merkez koşulu burada da uygulanır; editör başka merkezin başvurusunu değiştiremez.
+// Dönen: 'unchanged' (değişmedi / bulunamadı), 'changed' (değişti, e-posta gerekmedi veya
+//        başvuranın e-postası yok), 'mailed' (değişti, e-posta gitti), 'mail_failed'.
+function booking_change_status(int $id, string $status): string
+{
+    if (!in_array($status, BOOKING_STATUSES, true)) {
+        return 'unchanged';
+    }
+    $scope = user_center_scope();
+    $stmt = db()->prepare('UPDATE bookings SET status = ? WHERE id = ? AND status <> ? AND (? IS NULL OR center_id = ?)');
+    $stmt->execute([$status, $id, $status, $scope, $scope]);
+    if ($stmt->rowCount() !== 1) {
+        return 'unchanged';
+    }
+    $sent = booking_send_status_mail($id, $status);
+    if ($sent === null) {
+        return 'changed';
+    }
+    return $sent ? 'mailed' : 'mail_failed';
+}
+
 // Seçilen başvuruları siler ve kişisel veri içermeyen bir silme kaydı (purge_log) yazar.
 // Güvenlik: merkez koşulu DELETE'te de uygulanır; editör başka merkezin kaydını silemez.
 // Dönen: silinen kayıt sayısı.

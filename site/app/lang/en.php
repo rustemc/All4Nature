@@ -339,6 +339,15 @@ return [
     'mail.confirm_next'      => 'The center will review your application and contact you to confirm. Your application is not final until the center confirms it.',
     'mail.confirm_contact'   => 'Contact the center',
     'mail.confirm_footer'    => 'You received this email because this address was written in an application form on',
+    // Panelde durum değişince başvurana giden e-posta (onaylandı / iptal edildi)
+    'mail.confirmed_subject' => 'Your application is confirmed ({ref})',
+    'mail.confirmed_heading' => 'Good news: your application is confirmed',
+    'mail.confirmed_intro' => 'The center has confirmed your application. Here are the details:',
+    'mail.confirmed_next' => 'If your plans change or you cannot come, please let the center know as soon as possible.',
+    'mail.cancelled_subject' => 'Your application has been cancelled ({ref})',
+    'mail.cancelled_heading' => 'Your application has been cancelled',
+    'mail.cancelled_intro' => 'The center has cancelled this application:',
+    'mail.cancelled_next' => 'If you have questions or would like to choose another date, please contact the center.',
 
     // Aydınlatma metni (privacy notice). Taslak: docs/kvkk.md kararlarına dayanır;
     // kurumun hukuk birimi onaylamalı.

@@ -340,6 +340,15 @@ return [
     'mail.confirm_next'      => 'Merkez başvurunuzu inceleyip onaylamak için sizinle iletişime geçecek. Merkez onaylayana kadar başvurunuz kesinleşmiş sayılmaz.',
     'mail.confirm_contact'   => 'Merkezle iletişim',
     'mail.confirm_footer'    => 'Bu e-postayı, bu adres şu sitedeki bir başvuru formuna yazıldığı için aldınız:',
+    // Panelde durum değişince başvurana giden e-posta (onaylandı / iptal edildi)
+    'mail.confirmed_subject' => 'Başvurunuz onaylandı ({ref})',
+    'mail.confirmed_heading' => 'Güzel haber: başvurunuz onaylandı',
+    'mail.confirmed_intro' => 'Merkez başvurunuzu onayladı. Ayrıntılar:',
+    'mail.confirmed_next' => 'Planınız değişirse veya gelemeyecekseniz lütfen merkeze en kısa sürede haber verin.',
+    'mail.cancelled_subject' => 'Başvurunuz iptal edildi ({ref})',
+    'mail.cancelled_heading' => 'Başvurunuz iptal edildi',
+    'mail.cancelled_intro' => 'Merkez şu başvuruyu iptal etti:',
+    'mail.cancelled_next' => 'Sorunuz varsa veya başka bir tarih seçmek isterseniz lütfen merkezle iletişime geçin.',
 
     // Aydınlatma metni
     'privacy.title'          => 'Aydınlatma metni',

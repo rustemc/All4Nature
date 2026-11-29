@@ -56,9 +56,17 @@ if (is_post()) {
         }
         if (!$errors) {
             // Güvenlik: merkez koşulu UPDATE'te de tekrar edilir
-            db()->prepare('UPDATE bookings SET status = ?, admin_note = ? WHERE id = ? AND (? IS NULL OR center_id = ?)')
-                ->execute([$status, $note !== '' ? $note : null, $id, $scope, $scope]);
-            flash('success', at('bookings.saved'));
+            db()->prepare('UPDATE bookings SET admin_note = ? WHERE id = ? AND (? IS NULL OR center_id = ?)')
+                ->execute([$note !== '' ? $note : null, $id, $scope, $scope]);
+            // Durum ayrı kaydedilir: değiştiyse ve Confirmed/Cancelled olduysa başvurana e-posta gider
+            $result = booking_change_status($id, $status);
+            if ($result === 'mailed') {
+                flash('success', at('bookings.saved_mailed'));
+            } elseif ($result === 'mail_failed') {
+                flash('warning', at('bookings.saved_mail_failed'));
+            } else {
+                flash('success', at('bookings.saved'));
+            }
             redirect('admin/bookings/' . $id);
         }
     }

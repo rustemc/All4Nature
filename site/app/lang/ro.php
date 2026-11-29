@@ -339,6 +339,15 @@ return [
     'mail.confirm_next'      => 'Centrul vă va analiza cererea și vă va contacta pentru confirmare. Cererea nu este definitivă până când centrul nu o confirmă.',
     'mail.confirm_contact'   => 'Contactați centrul',
     'mail.confirm_footer'    => 'Ați primit acest e-mail deoarece această adresă a fost scrisă într-un formular de înscriere pe',
+    // Panelde durum değişince başvurana giden e-posta (onaylandı / iptal edildi)
+    'mail.confirmed_subject' => 'Cererea dumneavoastră a fost confirmată ({ref})',
+    'mail.confirmed_heading' => 'Vești bune: cererea dumneavoastră a fost confirmată',
+    'mail.confirmed_intro' => 'Centrul a confirmat cererea dumneavoastră. Iată detaliile:',
+    'mail.confirmed_next' => 'Dacă planurile se schimbă sau nu puteți veni, vă rugăm să anunțați centrul cât mai curând.',
+    'mail.cancelled_subject' => 'Cererea dumneavoastră a fost anulată ({ref})',
+    'mail.cancelled_heading' => 'Cererea dumneavoastră a fost anulată',
+    'mail.cancelled_intro' => 'Centrul a anulat următoarea cerere:',
+    'mail.cancelled_next' => 'Dacă aveți întrebări sau doriți să alegeți o altă dată, vă rugăm să contactați centrul.',
 
     // Aydınlatma metni
     'privacy.title'          => 'Notă de informare privind confidențialitatea',

@@ -30,6 +30,26 @@ function current_lang(): string
     return $_SESSION['lang'] ?? DEFAULT_LANG;
 }
 
+// Bir işi geçici olarak başka bir dilde çalıştırır, sonra eski dile döner.
+// Ör. panelde personel durumu değiştirince başvurana giden e-posta, personelin değil
+// BAŞVURANIN dilinde olmalı: with_language('ka', function () { ... t(...) ... }).
+// Geçersiz dil kodu gelirse İngilizce kullanılır.
+function with_language(string $lang, callable $work)
+{
+    $previous = $_SESSION['lang'] ?? null;
+    $_SESSION['lang'] = array_key_exists($lang, LANGUAGES) ? $lang : DEFAULT_LANG;
+    try {
+        return $work();
+    } finally {
+        // finally: iş hata verse bile eski dil geri konur
+        if ($previous === null) {
+            unset($_SESSION['lang']);
+        } else {
+            $_SESSION['lang'] = $previous;
+        }
+    }
+}
+
 // Bir dil dosyasını (app/lang/xx.php) okur; her dosya bir kez okunur.
 function lang_strings(string $lang): array
 {
