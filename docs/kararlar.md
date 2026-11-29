@@ -403,3 +403,20 @@
 - Başvuru ve ziyaret formlarında alanlar yazılırken/terk edilirken kontrol edilir (booking.js); hatalı alan kırmızı olur, altına kısa not çıkar, düzelince yeşil/normal olur.
 - Kurallar sunucudakiyle aynıdır; bu yalnızca kolaylıktır. Sunucu doğrulaması (booking_read_form) değişmedi ve gönderimde yine tam çalışır.
 - Metinler mevcut book.err_* anahtarlarından gelir (5 dil, yeni çeviri yok); form data-live-messages özniteliğiyle JS'e verir.
+
+## 2026-11-29 — Aşama 5a: güvenlik sıkılaştırma
+- **Güvenlik başlıkları** tek yerde: `app/lib/security.php` (bootstrap her istekte çağırır). CSP
+  (İçerik Güvenlik Politikası): kod/stil/görsel/font yalnızca sitenin kendisinden; sayfa içine yazılmış
+  `<script>` ve `onclick=` çalışmaz. Google Analytics adresleri yalnızca config'te `analytics_id` doluysa
+  izinli. Ayrıca Permissions-Policy, Cross-Origin-Opener-Policy, `X-Powered-By` silinir.
+- **HSTS** yalnızca `env=production` VE sayfa HTTPS ile açıldıysa PHP'den gönderilir (1 yıl,
+  includeSubDomains yok). .htaccess'teki elle açılan HSTS satırı kaldırıldı.
+- Karanlık mod için `<head>` içindeki küçük kod `assets/js/theme.js` dosyasına taşındı (CSP yüzünden);
+  `defer` yok, sayfa çizilmeden çalışır, yanıp sönme olmaz.
+- **Oturum**: 30 dk boşta kalma sınırına ek olarak girişten 8 saat sonra her durumda yeniden şifre.
+  Oturum kimliği yalnızca çerezden okunur (adresten asla).
+- **Yükleme klasörü** beyaz liste: yalnızca sistemin verdiği `32 karakter.pdf/jpg/png` adlı dosyalar
+  açılır; FTP ile yanlışlıkla atılan .html/.svg/.php vb. 403 verir.
+- **public/.htaccess**: .sql, .log, .bak, .ini, .env, .md, .zip, error_log ve noktalı dosyalar 403.
+  CSS/JS/görsel/PDF de nosniff + Referrer-Policy başlığı alır. `.user.ini`: display_errors Off.
+- Yeni bir dış kaynak (başka sitedeki görsel/JS/harita) eklenirse CSP'ye de eklenmeli; yoksa tarayıcı engeller.

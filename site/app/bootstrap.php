@@ -18,6 +18,7 @@ $GLOBALS['config'] = require APP_DIR . '/config.php';
 date_default_timezone_set($GLOBALS['config']['timezone'] ?? 'Europe/Istanbul');
 
 require APP_DIR . '/lib/helpers.php';
+require APP_DIR . '/lib/security.php';
 require APP_DIR . '/lib/db.php';
 require APP_DIR . '/lib/lang.php';
 require APP_DIR . '/lib/centers.php';
@@ -51,15 +52,15 @@ set_exception_handler(function (Throwable $e) {
     if (config('env') === 'development') {
         echo '<pre>' . e((string) $e) . '</pre>';
     } else {
+        // Satır içi stil yok: güvenlik başlığı (CSP) onu zaten engellerdi
         echo '<!doctype html><meta charset="utf-8"><title>Error</title>'
-            . '<p style="font-family:sans-serif;padding:2rem">Sorry, something went wrong. Please try again later.</p>';
+            . '<p>Sorry, something went wrong. Please try again later.</p>';
     }
 });
 
 // --- Güvenlik başlıkları -------------------------------------------------
-header('X-Content-Type-Options: nosniff');               // tarayıcı dosya türünü tahmin etmesin
-header('X-Frame-Options: SAMEORIGIN');                  // site başka sitelerin içine gömülemesin (clickjacking)
-header('Referrer-Policy: strict-origin-when-cross-origin');
+// Ayrıntı ve nedenleri: lib/security.php
+send_security_headers();
 
 // --- Oturum (session) ----------------------------------------------------
 // Oturum: ziyaretçinin seçtiği dili sayfalar arasında hatırlamak için.
@@ -75,6 +76,8 @@ session_set_cookie_params([
 ]);
 ini_set('session.gc_maxlifetime', '3600');            // sunucu oturumu 30 dk hareketsizlik sınırından önce silmesin
 ini_set('session.use_strict_mode', '1');                // sahte oturum kimliklerini kabul etme
+ini_set('session.use_only_cookies', '1');               // oturum kimliği yalnızca çerezden okunur, adresten (?a4n_session=...) asla
+ini_set('session.use_trans_sid', '0');                  // PHP oturum kimliğini linklere eklemesin (adres paylaşılınca oturum çalınmasın)
 session_start();
 
 // --- Dil -----------------------------------------------------------------

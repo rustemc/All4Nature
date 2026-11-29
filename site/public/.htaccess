@@ -6,6 +6,12 @@ Options -Indexes
 # Sitenin varsayılan karakter seti
 AddDefaultCharset UTF-8
 
+# Yanlışlıkla buraya kopyalanabilecek yedek/ayar/kayıt dosyaları internetten açılamaz
+# (ör. config.php.bak, yedek.sql, error_log, .user.ini). mod_rewrite olmasa da çalışır.
+<FilesMatch "(?i)(^\.|\.(sql|log|bak|old|orig|save|swp|ini|env|md|dist|zip|tar|gz)$|~$|^error_log$)">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -33,8 +39,12 @@ AddDefaultCharset UTF-8
     ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 
-# Canlıda HTTPS sorunsuz çalıştıktan sonra alttaki satırın başındaki # işaretini sil (HSTS:
-# tarayıcı bu siteye bundan sonra yalnızca HTTPS ile bağlanır)
-# <IfModule mod_headers.c>
-#     Header always set Strict-Transport-Security "max-age=31536000"
-# </IfModule>
+# Güvenlik başlıkları (CSP, HSTS vb.) PHP tarafından gönderilir: app/lib/security.php
+# PHP'den geçmeyen dosyalar (CSS, JS, görsel, font, PDF) için en temel ikisi burada
+# (yalnızca bu dosya türlerine; PHP sayfalarında iki kez gönderilmesin diye):
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)\.(css|js|png|jpe?g|svg|woff2|pdf|txt)$">
+        Header set X-Content-Type-Options "nosniff"
+        Header set Referrer-Policy "strict-origin-when-cross-origin"
+    </FilesMatch>
+</IfModule>

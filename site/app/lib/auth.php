@@ -7,6 +7,7 @@ const LOGIN_MAX_FAILURES   = 5;       // aynı IP'den bu kadar hatalı denemeden
 const LOGIN_LOCK_SECONDS   = 120;     // ...bu kadar saniye beklenir (2 dk)
 const LOGIN_MAX_PER_USER   = 20;      // bir kullanıcı adına TÜM IP'lerden 2 dk'da en fazla deneme (dağıtık saldırıya karşı)
 const SESSION_IDLE_SECONDS = 1800;    // 30 dk işlem yapılmazsa oturum kapanır
+const SESSION_MAX_SECONDS  = 28800;   // işlem yapılsa bile girişten 8 saat sonra yeniden şifre istenir
 const PASSWORD_MIN_LENGTH  = 10;
 const PASSWORD_MAX_LENGTH  = 72;      // password_hash (bcrypt) 72 bayttan sonrasını dikkate almaz
 const PASSWORD_COST        = 12;      // şifre özetinin "zorluğu"; PHP sürümü değişse de hep aynı kalsın diye sabit
@@ -129,6 +130,7 @@ function login_user(array $user): void
     $_SESSION['user_id']       = (int) $user['id'];
     $_SESSION['pw_fingerprint'] = password_fingerprint($user['password_hash']);
     $_SESSION['last_activity'] = time();
+    $_SESSION['login_at']      = time();
     unset($_SESSION['csrf_token']);           // yeni oturum, yeni CSRF token
 }
 
@@ -173,7 +175,10 @@ function current_user(): ?array
         return null;
     }
     // 30 dk hareketsizlikten sonra oturum kapanır (açık unutulan bilgisayarlar için)
-    if (time() - (int) ($_SESSION['last_activity'] ?? 0) > SESSION_IDLE_SECONDS) {
+    // Ayrıca girişten 8 saat sonra her durumda kapanır: çalınmış bir oturum çerezi
+    // sürekli kullanılarak sonsuza kadar açık tutulamasın
+    if (time() - (int) ($_SESSION['last_activity'] ?? 0) > SESSION_IDLE_SECONDS
+        || time() - (int) ($_SESSION['login_at'] ?? 0) > SESSION_MAX_SECONDS) {
         logout_user();
         $_SESSION['flash'] = ['type' => 'info', 'text' => at('login.expired')];
         return null;

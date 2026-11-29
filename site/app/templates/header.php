@@ -27,19 +27,9 @@ $nav_items = [
          devreye girmesin diye tema burada açıkça bildirilir; logolar CSS'te beyaz kutuda
          tutulur (Interreg kuralı: logo değişmeden, açık zeminde durur) -->
     <meta name="color-scheme" content="light dark">
-    <!-- Tema sayfa çizilmeden ÖNCE ayarlanır (yanıp sönme olmasın). Ziyaretçi düğmeyle
-         seçtiyse o (tarayıcıda 'a4n_theme'), seçmediyse cihazın ayarı geçerli.
-         Bu yalnızca bir görünüm tercihi: çerez değil, sunucuya gitmez. -->
-    <script>
-        (function () {
-            var t = null;
-            try { t = localStorage.getItem('a4n_theme'); } catch (e) {}
-            if (t !== 'light' && t !== 'dark') {
-                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            }
-            document.documentElement.setAttribute('data-bs-theme', t);
-        })();
-    </script>
+    <!-- Tema sayfa çizilmeden ÖNCE ayarlanır (yanıp sönme olmasın). Bilerek "defer" yok:
+         bu küçük dosya sayfa çizilmeden çalışmalı. Ayrıntı: assets/js/theme.js -->
+    <script src="<?= e(asset('js/theme.js')) ?>"></script>
     <title><?= e($full_title) ?></title>
     <meta name="description" content="<?= e(t('site.title')) ?>">
     <link rel="stylesheet" href="<?= e(asset('vendor/bootstrap/css/bootstrap.min.css')) ?>">
